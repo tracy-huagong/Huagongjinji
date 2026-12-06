@@ -14,6 +14,6 @@
 // 用浏览器本地数据模拟注册和出价，方便先预览和自测流程，
 // 但数据只存在你这一台设备的浏览器里，别人看不到。
 window.HGJ_CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT-REF.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR-ANON-PUBLISHABLE-KEY",
+  SUPABASE_URL: "https://rkhtbwfzmiekcbngjqyy.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_aEFmioQv7aPCzT_vkEBlPA_U3myMEn2",
 };
