@@ -1,0 +1,19 @@
+*{box-sizing:border-box}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#faf7f2;color:#222}
+.banner{text-align:center;padding:16px 12px 4px}.banner-slots{display:flex;gap:6px;justify-content:center}
+.photo-slot{flex:1;max-width:220px;aspect-ratio:4/3;background:#e8dfd2;border:1px dashed #a68b64;display:flex;align-items:center;justify-content:center;text-align:center;color:#7a6748;font-size:13px;padding:6px}
+h1{font-size:22px;margin:12px 0 4px}.sub{color:#666;font-size:13px}.mode-note{color:#a33;font-size:12px}
+main{max-width:980px;margin:0 auto;padding:10px}
+.card{background:#fff;border:1px solid #e3d9c8;border-radius:10px;padding:14px;margin-bottom:14px}
+.card label{display:block;margin:6px 0;font-size:14px}.card input{width:100%;padding:8px;margin-top:2px;border:1px solid #ccc;border-radius:6px}
+button{background:#8a6d3b;color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:14px;cursor:pointer}
+.linklike{background:none;color:#8a6d3b;text-decoration:underline;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.item-card{background:#fff;border:1px solid #e3d9c8;border-radius:10px;overflow:hidden;cursor:pointer}
+.item-card .cover{aspect-ratio:1;background:#e8dfd2;display:flex;align-items:center;justify-content:center;color:#7a6748;font-size:12px;text-align:center;padding:6px}
+.item-card img{width:100%;height:100%;object-fit:cover}
+.item-card .body{padding:8px}.item-card h3{font-size:14px;margin:4px 0}
+.badge{background:#b3862c;color:#fff;font-size:11px;border-radius:4px;padding:2px 6px}
+.meta{font-size:12px;color:#555;margin:2px 0}.hidden{display:none}.msg{color:#a33;font-size:13px;min-height:18px}
+footer{max-width:980px;margin:0 auto;padding:16px 10px 30px;color:#777;font-size:12px;text-align:center}
+.detail-photo{aspect-ratio:4/3;background:#e8dfd2;display:flex;align-items:center;justify-content:center;color:#7a6748;margin-bottom:8px}
