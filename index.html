@@ -24,12 +24,10 @@
 
 <main id="buyerView">
   <section class="card" id="registerCard">
-    <h2>注册</h2>
-    <div id="registerForm">
-      <label>姓名 <input id="regName" autocomplete="name"></label>
-      <label>电话 <input id="regPhone" autocomplete="tel"></label>
-      <label>邮箱 <input id="regEmail" type="email" autocomplete="email"></label>
-      <button id="regBtn">注册</button>
+    <div id="authBar">
+      <button id="openRegBtn">注册</button>
+      <button id="openLoginBtn" class="btn-secondary">登录</button>
+      <span class="auth-hint">出价前请先注册或登录</span>
     </div>
     <div id="buyerBox" class="hidden">
       <p id="buyerInfo"></p>
@@ -42,14 +40,33 @@
         <label>国家 <input id="addrCountry"></label>
         <button id="addrBtn">保存地址</button>
       </div>
+      <p id="addrMsg" class="msg"></p>
       <button id="logoutBuyer" class="linklike">退出当前买家</button>
     </div>
-    <div class="identify">
-      <p>已注册过？输入邮箱或电话识别身份：</p>
-      <input id="idInput" placeholder="邮箱或电话"><button id="idBtn">识别</button>
-    </div>
-    <p id="regMsg" class="msg"></p>
   </section>
+
+  <div id="regModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="regModal" aria-label="关闭">×</button>
+      <h2>注册</h2>
+      <label>姓名 <input id="regName" autocomplete="name"></label>
+      <label>电话 <input id="regPhone" autocomplete="tel"></label>
+      <label>邮箱 <input id="regEmail" type="email" autocomplete="email"></label>
+      <button id="regBtn">注册</button>
+      <p id="regMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="loginModal" aria-label="关闭">×</button>
+      <h2>登录</h2>
+      <p>输入注册时用的邮箱或电话：</p>
+      <input id="idInput" placeholder="邮箱或电话">
+      <button id="idBtn">登录</button>
+      <p id="loginMsg" class="msg"></p>
+    </div>
+  </div>
 
   <section id="gridView">
     <div id="grid" class="grid"></div>

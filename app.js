@@ -135,8 +135,8 @@
 
   async function placeBid(it) {
     const msg = $("bidMsg");
-    if (!buyer) { msg.textContent = "请先在上方注册或识别身份。"; return; }
-    if (!buyer.address_street) { msg.textContent = "出价前请先在上方填写收货地址。"; return; }
+    if (!buyer) { msg.textContent = "请先注册或登录。"; return; }
+    if (!buyer.address_street) { msg.textContent = "出价前请先在首页填写收货地址。"; return; }
     const amount = Number($("bidAmount").value);
     if (!amount || amount <= 0) { msg.textContent = "请输入有效金额。"; return; }
     if (!live) {
@@ -154,10 +154,16 @@
     if (data === "ok") showDetail(it.id);
   }
 
-  // ---------------- 注册 / 识别 / 地址 ----------------
+  // ---------------- 注册 / 登录 / 地址 ----------------
+  function openModal(id) { $(id).classList.remove("hidden"); }
+  function closeModal(id) { $(id).classList.add("hidden"); }
+  $("openRegBtn").onclick = () => openModal("regModal");
+  $("openLoginBtn").onclick = () => openModal("loginModal");
+  document.querySelectorAll(".modal-close").forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.add("hidden"); }));
   function showBuyer() {
     const has = !!buyer;
-    $("registerForm").classList.toggle("hidden", has);
+    $("authBar").classList.toggle("hidden", has);
     $("buyerBox").classList.toggle("hidden", !has);
     if (has) {
       $("buyerInfo").textContent = `${buyer.name} · ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}`;
@@ -166,7 +172,7 @@
       $("addrCountry").value = buyer.address_country || "";
     }
   }
-  function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); showBuyer(); }
+  function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); }
   $("regBtn").onclick = async () => {
     const name = $("regName").value.trim(), phone = $("regPhone").value.trim(), email = $("regEmail").value.trim();
     if (!name || !phone || !email) { $("regMsg").textContent = "姓名、电话、邮箱都必填。"; return; }
@@ -183,22 +189,22 @@
     const v = $("idInput").value.trim(); if (!v) return;
     if (!live) {
       const b = loadDemo().buyers.find(x => x.email === v || x.phone === v);
-      if (b) { setBuyer(b); $("regMsg").textContent = "已识别。"; } else $("regMsg").textContent = "没找到这个买家，请先注册。";
+      if (b) { setBuyer(b); } else $("loginMsg").textContent = "没找到这个买家，请先注册。";
       return;
     }
     const { data } = await sb.rpc("get_buyer", { p_identifier: v });
-    if (data && data.length) { setBuyer(data[0]); $("regMsg").textContent = "已识别。"; }
-    else $("regMsg").textContent = "没找到这个买家，请先注册。";
+    if (data && data.length) { setBuyer(data[0]); }
+    else $("loginMsg").textContent = "没找到这个买家，请先注册。";
   };
   $("addrBtn").onclick = async () => {
     if (!buyer) return;
     const a = { address_street: $("addrStreet").value.trim(), address_city: $("addrCity").value.trim(),
       address_state: $("addrState").value.trim(), address_postal: $("addrPostal").value.trim(), address_country: $("addrCountry").value.trim() };
-    if (!a.address_street || !a.address_city || !a.address_country) { $("regMsg").textContent = "地址请至少填街道、城市、国家。"; return; }
+    if (!a.address_street || !a.address_city || !a.address_country) { $("addrMsg").textContent = "地址请至少填街道、城市、国家。"; return; }
     Object.assign(buyer, a);
     if (!live) { const d = loadDemo(); const b = d.buyers.find(x => x.id === buyer.id); if (b) Object.assign(b, a); saveDemo(d); }
     else await sb.rpc("update_buyer_address", { p_buyer_id: buyer.id, p_street: a.address_street, p_city: a.address_city, p_state: a.address_state, p_postal: a.address_postal, p_country: a.address_country });
-    setBuyer(buyer); $("regMsg").textContent = "地址已保存。";
+    setBuyer(buyer); $("addrMsg").textContent = "地址已保存。";
   };
   $("logoutBuyer").onclick = () => { buyer = null; localStorage.removeItem("hgj_buyer"); showBuyer(); };
 
