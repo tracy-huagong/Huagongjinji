@@ -13,6 +13,8 @@
 
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n == null ? "没有参考价" : "$" + Number(n).toLocaleString("en-US");
+  // 公开显示的价格只给约数：向下取整到千（不足千取整到百）再加 +，如 8999 → $8,000+，不露具体金额
+  const fmtApprox = (n) => { const v = Number(n); const step = v >= 1000 ? 1000 : 100; return "$" + (Math.floor(v / step) * step).toLocaleString("en-US") + "+"; };
   const itemLabel = (n) => "Item #" + String(n).padStart(3, "0");
   const paddleLabel = (n) => "Buyer #" + String(n).padStart(3, "0");
 
@@ -86,7 +88,7 @@
           <p class="meta">${itemLabel(it.item_no)}</p>
           <h3>${it.title}</h3>
           <p class="meta">参考价：${it.reference_price == null ? "没有参考价" : fmt(it.reference_price)}</p>
-          <p class="meta">当前最高：${top == null ? "暂无出价" : fmt(top)}</p>
+          <p class="meta">当前最高：${top == null ? "暂无出价" : fmtApprox(top)}${bids.length ? ` · 已有 ${bids.length} 位买家出价` : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
         </div>`;
       card.onclick = () => showDetail(it.id);
@@ -119,8 +121,8 @@
       <p>出价截止：${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span></p>
       <p>参考价：${it.reference_price == null ? "没有参考价" : fmt(it.reference_price)}</p>
       <ul>${(it.comps || []).map(c => `<li><a href="${c.source_url}" target="_blank" rel="noopener">${c.title} ↗</a> — ${fmt(c.price)}（来源：${c.source_name || ""}）</li>`).join("")}</ul>
-      <h3>公开出价记录（只显示竞拍号和金额）</h3>
-      <ul>${bids.length ? bids.map(b => `<li>${b.bidder_label} · ${fmt(b.amount)} · ${b.status === "confirmed" ? "已确认" : "待联系"}</li>`).join("") : "<li>暂无出价</li>"}</ul>
+      <h3>出价情况</h3>
+      <p>${bids.length ? `已有 ${bids.length} 位买家出价 · 当前最高 ${fmtApprox(Math.max(...bids.map(b => Number(b.amount))))}` : "暂无出价"}</p>
       <h3>出价</h3>
       <p class="meta">出价只有一次机会，请慎重出价。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废。不收押金、页面内不付款，验货满意后再付款。</p>
       ${expired ? "<p class='msg'>已到期，不再接受新出价。</p>" : `
