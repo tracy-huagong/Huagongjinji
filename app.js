@@ -165,6 +165,7 @@
     const has = !!buyer;
     $("authBar").classList.toggle("hidden", has);
     $("buyerBox").classList.toggle("hidden", !has);
+    $("pinBox").classList.toggle("hidden", !(has && !buyer.pin_set));
     if (has) {
       $("buyerInfo").textContent = `${buyer.name} · ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}`;
       $("addrStreet").value = buyer.address_street || ""; $("addrCity").value = buyer.address_city || "";
@@ -175,26 +176,46 @@
   function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); }
   $("regBtn").onclick = async () => {
     const name = $("regName").value.trim(), phone = $("regPhone").value.trim(), email = $("regEmail").value.trim();
+    const pin = $("regPin").value.trim();
     if (!name || !phone || !email) { $("regMsg").textContent = "姓名、电话、邮箱都必填。"; return; }
+    if (!/^\d{4,6}$/.test(pin)) { $("regMsg").textContent = "请设置 4–6 位数字 PIN 码。"; return; }
     if (!live) {
-      const d = loadDemo(); let b = d.buyers.find(x => x.email === email);
-      if (!b) { b = { id: "demo-b" + d.nextPaddle, paddle_no: d.nextPaddle++, name, phone, email, address_street: null, address_city: null, address_state: null, address_postal: null, address_country: null }; d.buyers.push(b); }
-      saveDemo(d); setBuyer(b); $("regMsg").textContent = "注册成功（演示模式）。"; return;
+      const d = loadDemo(); let b = d.buyers.find(x => x.email === email || x.phone === phone);
+      if (b && b.pin && b.pin !== pin) { $("regMsg").textContent = "这个邮箱或电话已注册，PIN 不对。请直接用「登录」。"; return; }
+      if (!b) { b = { id: "demo-b" + d.nextPaddle, paddle_no: d.nextPaddle++, name, phone, email, pin: null, pin_set: false, address_street: null, address_city: null, address_state: null, address_postal: null, address_country: null }; d.buyers.push(b); }
+      if (!b.pin) { b.pin = pin; b.pin_set = true; }
+      saveDemo(d); setBuyer(b); return;
     }
-    const { data, error } = await sb.rpc("register_buyer", { p_name: name, p_phone: phone, p_email: email });
-    if (error || !data || !data.length) { $("regMsg").textContent = "注册失败：" + (error ? error.message : "未知错误"); return; }
-    setBuyer(data[0]); $("regMsg").textContent = "注册成功。";
+    const { data, error } = await sb.rpc("register_buyer", { p_name: name, p_phone: phone, p_email: email, p_pin: pin });
+    if (error) { $("regMsg").textContent = "注册失败：" + error.message; return; }
+    if (!data || !data.length) { $("regMsg").textContent = "这个邮箱或电话已注册，PIN 不对。请直接用「登录」，或输入注册时设的 PIN。"; return; }
+    setBuyer(data[0]);
   };
   $("idBtn").onclick = async () => {
     const v = $("idInput").value.trim(); if (!v) return;
+    const pin = $("idPin").value.trim();
     if (!live) {
       const b = loadDemo().buyers.find(x => x.email === v || x.phone === v);
+      if (b && b.pin && b.pin !== pin) { $("loginMsg").textContent = "PIN 不正确。"; return; }
       if (b) { setBuyer(b); } else $("loginMsg").textContent = "没找到这个买家，请先注册。";
       return;
     }
-    const { data } = await sb.rpc("get_buyer", { p_identifier: v });
+    const { data } = await sb.rpc("get_buyer", { p_identifier: v, p_pin: pin });
     if (data && data.length) { setBuyer(data[0]); }
-    else $("loginMsg").textContent = "没找到这个买家，请先注册。";
+    else $("loginMsg").textContent = "没找到这个买家，或 PIN 不正确。";
+  };
+  $("setPinBtn").onclick = async () => {
+    if (!buyer) return;
+    const pin = $("setPinInput").value.trim();
+    if (!/^\d{4,6}$/.test(pin)) { $("pinMsg").textContent = "请输入 4–6 位数字 PIN。"; return; }
+    if (!live) {
+      const d = loadDemo(); const b = d.buyers.find(x => x.id === buyer.id);
+      if (b) { b.pin = pin; b.pin_set = true; saveDemo(d); }
+      buyer.pin_set = true; setBuyer(buyer); return;
+    }
+    const { data, error } = await sb.rpc("set_buyer_pin", { p_buyer_id: buyer.id, p_pin: pin });
+    if (error || !data) { $("pinMsg").textContent = "设置失败：账号可能已设过 PIN（如需修改请联系卖家）。"; return; }
+    buyer.pin_set = true; setBuyer(buyer);
   };
   $("addrBtn").onclick = async () => {
     if (!buyer) return;

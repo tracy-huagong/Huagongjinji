@@ -31,6 +31,12 @@
     </div>
     <div id="buyerBox" class="hidden">
       <p id="buyerInfo"></p>
+      <div id="pinBox" class="hidden">
+        <p>你的账号还没设 PIN 码，设置后登录需要 PIN，更安全：</p>
+        <label>PIN 码（4–6 位数字）<input id="setPinInput" type="password" inputmode="numeric"></label>
+        <button id="setPinBtn">设置 PIN</button>
+        <p id="pinMsg" class="msg"></p>
+      </div>
       <div id="addressBox">
         <h3>收货地址（出价前填写，只有卖家能看到，你可随时修改）</h3>
         <label>街道 <input id="addrStreet"></label>
@@ -52,6 +58,7 @@
       <label>姓名 <input id="regName" autocomplete="name"></label>
       <label>电话 <input id="regPhone" autocomplete="tel"></label>
       <label>邮箱 <input id="regEmail" type="email" autocomplete="email"></label>
+      <label>PIN 码（4–6 位数字，登录时要用）<input id="regPin" type="password" inputmode="numeric" autocomplete="new-password"></label>
       <button id="regBtn">注册</button>
       <p id="regMsg" class="msg"></p>
     </div>
@@ -61,8 +68,9 @@
     <div class="modal-card">
       <button class="modal-close" data-close="loginModal" aria-label="关闭">×</button>
       <h2>登录</h2>
-      <p>输入注册时用的邮箱或电话：</p>
+      <p>输入注册时用的邮箱或电话 + PIN 码：</p>
       <input id="idInput" placeholder="邮箱或电话">
+      <label>PIN 码<input id="idPin" type="password" inputmode="numeric"></label>
       <button id="idBtn">登录</button>
       <p id="loginMsg" class="msg"></p>
     </div>
