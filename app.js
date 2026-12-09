@@ -293,9 +293,22 @@
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
-          <p class="meta"><button class="icon-btn calBtn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button></p>
+          <p class="meta"><button class="icon-btn calBtn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button> <button class="icon-btn favBtn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></p>
         </div>`;
       card.querySelector(".calBtn").onclick = (e) => { e.stopPropagation(); downloadICS(it); };
+      const fbtn = card.querySelector(".favBtn");
+      fbtn.onclick = async (e) => {
+        e.stopPropagation();
+        if (!buyer) { openModal("loginModal"); return; }
+        if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); }
+        else {
+          const { data: r, error } = await sb.rpc("toggle_favorite", { p_buyer_id: buyer.id, p_item_id: it.id });
+          if (error) return;
+          if (r === "added") myFavIds.add(it.id); else myFavIds.delete(it.id);
+        }
+        const on = myFavIds.has(it.id);
+        fbtn.textContent = on ? "♥" : "♡"; fbtn.classList.toggle("faved", on);
+      };
       card.onclick = () => showDetail(it.id);
       grid.appendChild(card);
     }
