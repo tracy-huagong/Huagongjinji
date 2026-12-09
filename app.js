@@ -27,7 +27,9 @@
       footerRule: "每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。",
       contactSeller: "联系卖家",
       backupContact: '备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a>',
-      sellerEntry: "卖家入口", addrLabel: "地址",
+      sellerEntry: "卖家入口", addrLabel: "地址", editInfo: "编辑注册信息", saveInfo: "保存修改",
+  curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
+  editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存失败：",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
       pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
@@ -68,7 +70,9 @@
       footerRule: "Each buyer gets only one bid per item. A submitted bid is an expression of interest only — it becomes official after the seller contacts you to confirm. No reply within 48 hours voids it; if the highest bidder cannot be reached, the next highest is contacted in order.",
       contactSeller: "Contact Seller",
       backupContact: 'Backup contact: Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a>',
-      sellerEntry: "Seller entry", addrLabel: "Address",
+      sellerEntry: "Seller entry", addrLabel: "Address", editInfo: "Edit my info", saveInfo: "Save changes",
+  curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
+  editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save failed: ",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
       pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
@@ -242,7 +246,7 @@
     if (!amount || amount <= 0) { msg.textContent = t("invalidAmount"); return; }
     if (!live) {
       const d = loadDemo();
-      if (d.bids.some(b => b.item_id === it.id && b.buyer_id === buyer.id)) { msg.textContent = t("alreadyBid"); return; }
+      if (d.bids.some(b => b.item_id === it.id && b.buyer_id === buyer.id && b.status !== "void")) { msg.textContent = t("alreadyBid"); return; }
       d.bids.push({ item_id: it.id, buyer_id: buyer.id, amount, status: "pending", created_at: new Date().toISOString() });
       saveDemo(d); msg.textContent = "已提交（演示模式）。正式流程：卖家联系确认后才生效。";
       return;
@@ -318,6 +322,36 @@
     buyer.pin_set = true; setBuyer(buyer);
   };
   $("logoutBuyer").onclick = () => { buyer = null; localStorage.removeItem("hgj_buyer"); showBuyer(); };
+  if ($("openEditInfoBtn")) $("openEditInfoBtn").onclick = () => {
+    if (!buyer) return;
+    $("eiName").value = buyer.name || ""; $("eiPhone").value = buyer.phone || ""; $("eiEmail").value = buyer.email || "";
+    $("eiPin").value = ""; $("eiMsg").textContent = "";
+    openModal("editInfoModal");
+  };
+  if ($("eiSave")) $("eiSave").onclick = async () => {
+    if (!buyer) return;
+    const name = $("eiName").value.trim(), phone = $("eiPhone").value.trim(), email = $("eiEmail").value.trim();
+    if (!name || !phone || !email) { $("eiMsg").textContent = t("regRequired"); return; }
+    if (!live) {
+      const d = loadDemo();
+      if (d.buyers.some(b => b.id !== buyer.id && (b.email.toLowerCase() === email.toLowerCase() || b.phone === phone))) { $("eiMsg").textContent = t("editDup"); return; }
+      const rec = d.buyers.find(b => b.id === buyer.id);
+      if (rec) { rec.name = name; rec.phone = phone; rec.email = email; saveDemo(d); }
+      setBuyer({ ...buyer, name, phone, email });
+      closeModal("editInfoModal");
+      return;
+    }
+    const { data: r, error } = await sb.rpc("update_buyer_info", {
+      p_buyer_id: buyer.id, p_name: name, p_phone: phone, p_email: email, p_pin: $("eiPin").value.trim() || null
+    });
+    if (error) { $("eiMsg").textContent = t("editFail") + error.message; return; }
+    if (r === "duplicate") { $("eiMsg").textContent = t("editDup"); return; }
+    if (r === "pin_wrong") { $("eiMsg").textContent = t("pinWrong"); return; }
+    if (r !== "ok") { $("eiMsg").textContent = t("editFail") + r; return; }
+    setBuyer({ ...buyer, name, phone, email: email.toLowerCase() });
+    closeModal("editInfoModal");
+    alert(t("editOk"));
+  };
 
   // ---------------- 联系卖家（站内留言） ----------------
   function renderThread(el, rows) {
@@ -450,6 +484,115 @@
     }
   }
 
+  // ---------------- 卖家主页：藏品三分类 / 编辑 / 买家汇总评价 ----------------
+  let editingItemId = null;
+  const statusZhFull = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
+  async function loadSellerItems() {
+    const box = $("sellerItems");
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：卖家主页只在正式站可用。</p>"; return; }
+    const { data, error } = await sb.rpc("seller_list_items", { p_password: sellerPw });
+    if (error) { box.innerHTML = "<p class='msg'>读取藏品失败：" + error.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const groups = { active: [], inactive: [], sold: [] };
+    for (const it of data || []) {
+      if (it.status === "sold") groups.sold.push(it);
+      else if (it.status === "bidding" && new Date(it.deadline + "T23:59:59") >= today) groups.active.push(it);
+      else groups.inactive.push(it);
+    }
+    const renderRow = (it, editable) => {
+      const div = document.createElement("div"); div.className = "thread-box";
+      div.innerHTML = `<p>${it.cover_url ? `<img src="${it.cover_url}" style="width:64px;height:64px;object-fit:cover;vertical-align:middle"> ` : ""}<strong>${itemLabel(it.item_no)} ${it.title}</strong></p>
+        <p class="meta">年代：${it.era || ""} · 起拍价：${it.starting_price == null ? "" : "$" + Number(it.starting_price).toLocaleString("en-US")} · 参考价：${it.reference_price == null ? "没有参考价" : "$" + Number(it.reference_price).toLocaleString("en-US")} · 截止：${it.deadline}</p>
+        <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}</p>
+        ${it.seller_remarks ? `<p class="meta">备注：${it.seller_remarks}</p>` : ""}`;
+      if (editable) {
+        const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
+        mk("编辑", () => openItemEditor(it));
+        mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？标记后不能再编辑。")) return; await setItemStatus(it, "sold"); });
+        mk("下架", async () => { if (!confirm("确定下架这件藏品？下架后归入未售出，不能再编辑。")) return; await setItemStatus(it, "delisted"); });
+      }
+      return div;
+    };
+    box.innerHTML = "";
+    const section = (title, rows, editable) => {
+      const h = document.createElement("h4"); h.textContent = title + "（" + rows.length + "）"; box.appendChild(h);
+      if (!rows.length) { const p = document.createElement("p"); p.className = "msg"; p.textContent = "暂无。"; box.appendChild(p); }
+      rows.forEach(it => box.appendChild(renderRow(it, editable)));
+    };
+    section("Active Listings（竞价中）", groups.active, true);
+    section("Inactive Listings（未售出）", groups.inactive, false);
+    section("Sold Items（已成交）", groups.sold, false);
+  }
+  async function setItemStatus(it, status) {
+    const { data: r, error } = await sb.rpc("seller_set_item_status", { p_password: sellerPw, p_item_id: it.id, p_status: status });
+    if (error || r !== "ok") { alert("操作失败：" + (error ? error.message : r)); return; }
+    loadSellerItems(); renderGrid();
+  }
+  function openItemEditor(it) {
+    editingItemId = it.id;
+    $("editTitle").value = it.title || ""; $("editEra").value = it.era || "";
+    $("editCategory").value = it.category || ""; $("editCondition").value = it.condition || "";
+    $("editSize").value = it.size || ""; $("editDesc").value = it.description || "";
+    $("editStart").value = it.starting_price == null ? "" : it.starting_price;
+    $("editRef").value = it.reference_price == null ? "" : it.reference_price;
+    $("editVideo").value = it.video_url || ""; $("editRemarks").value = it.seller_remarks || "";
+    $("editMsg").textContent = "";
+    $("itemEditBox").classList.remove("hidden");
+    $("itemEditBox").scrollIntoView({ behavior: "smooth" });
+  }
+  if ($("editCancelBtn")) $("editCancelBtn").onclick = () => { editingItemId = null; $("itemEditBox").classList.add("hidden"); };
+  if ($("editSaveBtn")) $("editSaveBtn").onclick = async () => {
+    if (!editingItemId) return;
+    const title = $("editTitle").value.trim();
+    if (!title) { $("editMsg").textContent = "名称不能为空。"; return; }
+    const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
+    const { data: r, error } = await sb.rpc("seller_update_item", {
+      p_password: sellerPw, p_item_id: editingItemId, p_title: title,
+      p_era: $("editEra").value.trim(), p_category: $("editCategory").value.trim(),
+      p_condition: $("editCondition").value.trim(), p_size: $("editSize").value.trim(),
+      p_description: $("editDesc").value.trim(),
+      p_starting_price: num("editStart"), p_reference_price: num("editRef"),
+      p_video_url: $("editVideo").value.trim(), p_seller_remarks: $("editRemarks").value.trim()
+    });
+    if (error || r !== "ok") { $("editMsg").textContent = "保存失败：" + (error ? error.message : (r === "not_active" ? "这件藏品不是竞价中状态，不能编辑。" : r)); return; }
+    editingItemId = null; $("itemEditBox").classList.add("hidden");
+    loadSellerItems(); renderGrid();
+  };
+  async function loadSellerBuyers() {
+    const box = $("sellerBuyers");
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：买家汇总只在正式站可用。</p>"; return; }
+    const { data, error } = await sb.rpc("seller_list_buyers", { p_password: sellerPw });
+    if (error) { box.innerHTML = "<p class='msg'>读取买家失败：" + error.message + "</p>"; return; }
+    if (!data || !data.length) { box.innerHTML = "<p class='msg'>还没有注册买家。</p>"; return; }
+    box.innerHTML = "";
+    for (const b of data) {
+      const div = document.createElement("div"); div.className = "thread-box";
+      const bids = Array.isArray(b.bids) ? b.bids : [];
+      div.innerHTML = `<h4>${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""}</h4>
+        <p class="meta">${b.email || ""} · ${b.phone || ""}</p>
+        <p class="meta">出价汇总：共 ${Number(b.total_bids) || 0} 笔（待确认 ${Number(b.pending_count) || 0} · 已确认 ${Number(b.confirmed_count) || 0} · 已作废 ${Number(b.void_count) || 0}）${b.max_amount != null ? " · 最高出价 $" + Number(b.max_amount).toLocaleString("en-US") : ""}</p>
+        ${bids.length ? `<ul>${bids.map(x => `<li>${itemLabel(x.item_no)} ${x.title || ""} — $${Number(x.amount).toLocaleString("en-US")} · ${statusZhFull[x.status] || x.status} · ${new Date(x.created_at).toLocaleString()}</li>`).join("")}</ul>` : "<p class='meta'>暂无出价记录。</p>"}
+        <label>评分
+          <select class="revRating">
+            <option value="">未评</option>
+            ${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${b.rating === n ? "selected" : ""}>${n} 分</option>`).join("")}
+          </select>
+        </label>
+        <label>评价 <textarea class="revComment" rows="2" placeholder="只有你能看到">${b.review_comment || ""}</textarea></label>
+        <button class="btn-secondary revSave">保存评价</button> <span class="msg revMsg"></span>`;
+      div.querySelector(".revSave").onclick = async () => {
+        const rating = div.querySelector(".revRating").value;
+        const comment = div.querySelector(".revComment").value.trim();
+        const { data: r, error: e2 } = await sb.rpc("seller_set_buyer_review", {
+          p_password: sellerPw, p_buyer_id: b.buyer_id,
+          p_rating: rating === "" ? null : Number(rating), p_comment: comment
+        });
+        div.querySelector(".revMsg").textContent = (e2 || r !== "ok") ? ("保存失败：" + (e2 ? e2.message : r)) : "评价已保存。";
+      };
+      box.appendChild(div);
+    }
+  }
+
   // ---------------- 卖家入口（底部小字，密码门） ----------------
   $("sellerEntry").onclick = async (e) => {
     e.preventDefault();
@@ -469,7 +612,7 @@
     if (!ok) { alert("密码不正确。"); return; }
     sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
-    loadSellerInbox(); loadSellerBids();
+    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
