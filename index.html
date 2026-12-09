@@ -18,48 +18,42 @@
     <div class="photo-slot"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(2).jpeg" alt="三人物金线绣"></div>
   </div>
   <h1>华工锦集 · 一口价拍卖</h1>
-  <p class="sub">中国古董拍卖 · 浏览不需要注册 · 不收押金 · 页面内不付款，验货满意后再付款</p>
+  <p class="sub" data-i18n="tagline">中国古董拍卖 · 浏览不需要注册 · 不收押金 · 页面内不付款，验货满意后再付款</p>
   <p id="modeNote" class="mode-note"></p>
+  <p><button id="langToggle" class="btn-secondary">EN</button></p>
 </header>
 
 <main id="buyerView">
   <section class="card" id="registerCard">
     <div id="authBar">
-      <button id="openRegBtn">注册</button>
-      <button id="openLoginBtn" class="btn-secondary">登录</button>
-      <span class="auth-hint">出价前请先注册或登录</span>
+      <button id="openRegBtn" data-i18n="register">注册</button>
+      <button id="openLoginBtn" class="btn-secondary" data-i18n="login">登录</button>
+      <span class="auth-hint" data-i18n="authHint">出价前请先注册或登录</span>
+    </div>
+    <div id="userBar" class="hidden">
+      <span id="buyerInfo"></span>
+      <button id="logoutBuyer" class="btn-secondary" data-i18n="logout">退出登录</button>
     </div>
     <div id="buyerBox" class="hidden">
-      <p id="buyerInfo"></p>
       <div id="pinBox" class="hidden">
-        <p>你的账号还没设 PIN 码，设置后登录需要 PIN，更安全：</p>
-        <label>PIN 码（4–6 位数字）<input id="setPinInput" type="password" inputmode="numeric"></label>
-        <button id="setPinBtn">设置 PIN</button>
+        <p data-i18n="pinSetHint">你的账号还没设 PIN 码，设置后登录需要 PIN，更安全：</p>
+        <label><span data-i18n="pinLabel">PIN 码（4–6 位数字）</span><input id="setPinInput" type="password" inputmode="numeric"></label>
+        <button id="setPinBtn" data-i18n="setPin">设置 PIN</button>
         <p id="pinMsg" class="msg"></p>
       </div>
-      <div id="addressBox">
-        <h3>收货地址（出价前填写，只有卖家能看到，你可随时修改）</h3>
-        <label>街道 <input id="addrStreet"></label>
-        <label>城市 <input id="addrCity"></label>
-        <label>州 / 省 <input id="addrState"></label>
-        <label>邮编 <input id="addrPostal"></label>
-        <label>国家 <input id="addrCountry"></label>
-        <button id="addrBtn">保存地址</button>
-      </div>
-      <p id="addrMsg" class="msg"></p>
-      <button id="logoutBuyer" class="linklike">退出当前买家</button>
     </div>
   </section>
 
   <div id="regModal" class="modal hidden">
     <div class="modal-card">
       <button class="modal-close" data-close="regModal" aria-label="关闭">×</button>
-      <h2>注册</h2>
-      <label>姓名 <input id="regName" autocomplete="name"></label>
-      <label>电话 <input id="regPhone" autocomplete="tel"></label>
-      <label>邮箱 <input id="regEmail" type="email" autocomplete="email"></label>
-      <label>PIN 码（4–6 位数字，登录时要用）<input id="regPin" type="password" inputmode="numeric" autocomplete="new-password"></label>
-      <button id="regBtn">注册</button>
+      <h2 data-i18n="register">注册</h2>
+      <label><span data-i18n="name">姓名</span> <input id="regName" autocomplete="name"></label>
+      <label><span data-i18n="phone">电话</span> <input id="regPhone" autocomplete="tel"></label>
+      <label><span data-i18n="email">邮箱</span> <input id="regEmail" type="email" autocomplete="email"></label>
+      <label><span data-i18n="regPinLabel">PIN 码（4–6 位数字，登录时要用）</span><input id="regPin" type="password" inputmode="numeric" autocomplete="new-password"></label>
+      <p class="meta" data-i18n="pinHintReg">PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。</p>
+      <button id="regBtn" data-i18n="register">注册</button>
       <p id="regMsg" class="msg"></p>
     </div>
   </div>
@@ -67,11 +61,12 @@
   <div id="loginModal" class="modal hidden">
     <div class="modal-card">
       <button class="modal-close" data-close="loginModal" aria-label="关闭">×</button>
-      <h2>登录</h2>
-      <p>输入注册时用的邮箱或电话 + PIN 码：</p>
-      <input id="idInput" placeholder="邮箱或电话">
-      <label>PIN 码<input id="idPin" type="password" inputmode="numeric"></label>
-      <button id="idBtn">登录</button>
+      <h2 data-i18n="login">登录</h2>
+      <p data-i18n="loginHint">输入注册时用的邮箱或电话 + PIN 码：</p>
+      <input id="idInput" data-i18n-ph="idPlaceholder" placeholder="邮箱或电话">
+      <label><span data-i18n="pinLabelShort">PIN 码</span><input id="idPin" type="password" inputmode="numeric"></label>
+      <p class="meta" data-i18n="pinHintLogin">PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。</p>
+      <button id="idBtn" data-i18n="login">登录</button>
       <p id="loginMsg" class="msg"></p>
     </div>
   </div>
@@ -81,38 +76,38 @@
   </section>
 
   <section id="detailView" class="hidden">
-    <button id="backBtn" class="linklike">← 返回列表</button>
+    <button id="backBtn" class="linklike" data-i18n="back">← 返回列表</button>
     <div id="detail"></div>
   </section>
 </main>
 
 <footer>
-  <p>每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。</p>
-  <p><button id="contactBtn">联系卖家</button></p>
-  <p>备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
-  <p><a href="#" id="sellerEntry">卖家入口</a></p>
+  <p data-i18n="footerRule">每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。</p>
+  <p><button id="contactBtn" data-i18n="contactSeller">联系卖家</button></p>
+  <p data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
+  <p><a href="#" id="sellerEntry" data-i18n="sellerEntry">卖家入口</a></p>
 </footer>
 
 <div id="msgModal" class="modal hidden">
   <div class="modal-card">
     <button class="modal-close" data-close="msgModal" aria-label="关闭">×</button>
-    <h2>联系卖家</h2>
+    <h2 data-i18n="contactSeller">联系卖家</h2>
     <div id="msgNeedLogin" class="hidden">
-      <p>留言需要先登录，这样卖家回复后你能在这里看到。</p>
-      <button id="msgGoLogin">去登录</button>
-      <p class="meta">还没有账号？请先在首页「注册」。</p>
+      <p data-i18n="msgNeedLogin">留言需要先登录，这样卖家回复后你能在这里看到。</p>
+      <button id="msgGoLogin" data-i18n="goLogin">去登录</button>
+      <p class="meta" data-i18n="msgNoAccount">还没有账号？请先在首页「注册」。</p>
     </div>
     <div id="msgMain" class="hidden">
       <div id="msgThread" class="thread"></div>
-      <label>相关藏品
-        <select id="msgItem"><option value="">（不指定藏品）</option></select>
+      <label><span data-i18n="msgItemLabel">相关藏品</span>
+        <select id="msgItem"><option value="" data-i18n="msgNoItem">（不指定藏品）</option></select>
       </label>
-      <label>留言
-        <textarea id="msgBody" rows="3" placeholder="有什么问题想问卖家？"></textarea>
+      <label><span data-i18n="msgBodyLabel">留言</span>
+        <textarea id="msgBody" rows="3" data-i18n-ph="msgPlaceholder" placeholder="有什么问题想问卖家？"></textarea>
       </label>
-      <button id="msgSend">发送</button>
+      <button id="msgSend" data-i18n="send">发送</button>
       <p id="msgMsg" class="msg"></p>
-      <p class="meta">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
+      <p class="meta" data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
     </div>
   </div>
 </div>
@@ -123,10 +118,14 @@
   <div id="sellerData"></div>
   <h3>买家留言</h3>
   <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
+  <h3>出价管理（作废后买家页不再显示该价格，后台记录保留）</h3>
+  <div id="sellerBids"><p class="msg">进入卖家视图后加载。</p></div>
   <h3>新增藏品（自动编号 Item #002、#003…，自动设上架后 2 个月截止）</h3>
   <label>名称 <input id="newTitle"></label>
   <label>年代 <input id="newEra"></label>
   <label>起拍价（USD） <input id="newStart" type="number" min="0"></label>
+  <label>照片（可多选，最多 20 张，第一张为封面） <input id="newPhotos" type="file" accept="image/*" multiple></label>
+  <label>视频链接（可选，粘贴 Instagram 视频链接，买家会在藏品名下面看到「看视频介绍」） <input id="newVideo" type="url" placeholder="https://www.instagram.com/..."></label>
   <button id="newItemBtn">上架</button>
   <p id="sellerMsg" class="msg"></p>
   <button id="sellerLogout" class="linklike">退出卖家视图（回到买家页）</button>
