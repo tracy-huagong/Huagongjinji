@@ -682,6 +682,8 @@
       else if (it.status === "unsold") groups.unsold.push(it);
       else if (it.status === "delisted") groups.inactive.push(it);
       else if (it.status === "bidding" && new Date(it.deadline + "T23:59:59") >= today) groups.active.push(it);
+      else if (it.status === "bidding" && it.min_price != null && Number(it.bid_count) > 0 && Number(it.top_amount) < Number(it.min_price)) { it._auto = "unsold_low"; groups.unsold.push(it); } // 到期：最高出价低于最低售出价 → 自动归 Unsold
+      else if (it.status === "bidding" && it.min_price != null && Number(it.bid_count) > 0) { it._auto = "inactive_high"; groups.inactive.push(it); } // 到期：最高出价达到最低售出价 → Inactive，等买家付款
       else groups.inactive.push(it); // 到期：自动下架，归入 Inactive 等待处理
     }
     const renderRow = (it, mode) => {
@@ -692,12 +694,23 @@
         ${it.video_url_wechat ? `<p class="meta"><a href="${it.video_url_wechat}" target="_blank" rel="noopener">▶ 看视频介绍（微信视频号）</a></p>` : ""}
         <p class="meta">年代：${it.era || ""} · 起拍价：${it.starting_price == null ? "" : "$" + Number(it.starting_price).toLocaleString("en-US")} · 参考价：${it.reference_price == null ? "没有参考价" : "$" + Number(it.reference_price).toLocaleString("en-US")} · 截止：${it.deadline}</p>
         <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}</p>
+        ${(it.cost_price != null || it.min_price != null) ? `<p class="meta">成本价：${it.cost_price == null ? "未填" : "$" + Number(it.cost_price).toLocaleString("en-US")} · 最低售出价：${it.min_price == null ? "未填" : "$" + Number(it.min_price).toLocaleString("en-US")}（仅卖家可见）</p>` : ""}
+        ${it._auto === "unsold_low" ? `<p class="meta">到期自动归类：最高出价低于最低售出价。如与买家谈妥可重新上架，或在「出价管理」里继续联系。</p>` : ""}
+        ${it._auto === "inactive_high" ? `<p class="meta">到期自动归类：最高出价已达到最低售出价。买家付款后点「标记已售出」即进入 Sold。</p>` : ""}
         ${it.seller_remarks ? `<p class="meta">备注：${it.seller_remarks}</p>` : ""}`;
       const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
       if (mode === "active") {
         mk("编辑", () => openItemEditor(it, div));
         mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
         mk("下架", async () => { if (!confirm("确定下架这件藏品？下架后归入 Inactive，可以编辑、可以重新上架。")) return; await setItemStatus(it, "delisted"); });
+      } else if (mode === "unsold" && it._auto === "unsold_low") {
+        mk("编辑", () => openItemEditor(it, div));
+        mk("重新上架", async () => {
+          if (!confirm("确定重新上架？将开启新的 2 个月竞价期（从今天算起）。")) return;
+          const { data: r, error } = await sb.rpc("seller_relist_item", { p_password: sellerPw, p_item_id: it.id });
+          if (error || r !== "ok") { alert("重新上架失败：" + (error ? error.message : r)); return; }
+          loadSellerItems(); renderGrid();
+        });
       } else if (mode === "inactive") {
         mk("编辑", () => openItemEditor(it, div));
         mk("标记已售出", async () => { if (!confirm("确定这件藏品已经售出？将移入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
@@ -744,6 +757,8 @@
     $("editSize").value = it.size || ""; $("editDesc").value = it.description || "";
     $("editStart").value = it.starting_price == null ? "" : it.starting_price;
     $("editRef").value = it.reference_price == null ? "" : it.reference_price;
+    if ($("editCost")) $("editCost").value = it.cost_price == null ? "" : it.cost_price;
+    if ($("editMin")) $("editMin").value = it.min_price == null ? "" : it.min_price;
     $("editVideo").value = it.video_url || ""; if ($("editVideoWechat")) $("editVideoWechat").value = it.video_url_wechat || (items.find(x => x.id === it.id) || {}).video_url_wechat || ""; $("editRemarks").value = it.seller_remarks || "";
     const pub = items.find(x => x.id === it.id);
     editPhotoWorking = pub && Array.isArray(pub.photos) && pub.photos.length ? [...pub.photos] : (it.cover_url ? [it.cover_url] : []);
@@ -781,6 +796,7 @@
       p_condition: $("editCondition").value.trim(), p_size: $("editSize").value.trim(),
       p_description: $("editDesc").value.trim(),
       p_starting_price: num("editStart"), p_reference_price: num("editRef"),
+      p_cost_price: num("editCost"), p_min_price: num("editMin"),
       p_video_url: $("editVideo").value.trim(), p_seller_remarks: $("editRemarks").value.trim(),
       p_video_url_wechat: ($("editVideoWechat") && $("editVideoWechat").value.trim()) || null,
       p_cover_url: coverUrl, p_photos: photosJson
@@ -908,7 +924,9 @@
       p_photos: urls,
       p_video_url: ($("newVideo") && $("newVideo").value.trim()) || null,
       p_video_url_wechat: ($("newVideoWechat") && $("newVideoWechat").value.trim()) || null,
-      p_title_en: ($("newTitleEn") && $("newTitleEn").value.trim()) || null
+      p_title_en: ($("newTitleEn") && $("newTitleEn").value.trim()) || null,
+      p_cost_price: ($("newCost") && Number($("newCost").value)) || null,
+      p_min_price: ($("newMin") && Number($("newMin").value)) || null
     });
     $("sellerMsg").textContent = error ? ("上架失败：" + error.message) : ("已上架，编号 Item #" + String(newNo).padStart(3, "0") + "，截止 = 上架 + 2 个月。");
     if (!error) { renderGrid(); loadSellerItems(); }

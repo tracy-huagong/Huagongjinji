@@ -150,6 +150,8 @@
     <label>描述 <textarea id="editDesc" rows="3"></textarea></label>
     <label>起拍价（USD） <input id="editStart" type="number" min="0"></label>
     <label>参考价（USD，可空） <input id="editRef" type="number" min="0"></label>
+    <label>成本价（USD，仅你可见，可空） <input id="editCost" type="number" min="0"></label>
+    <label>最低售出价（USD，仅你可见，可空） <input id="editMin" type="number" min="0"></label>
     <label>视频链接（可空，Instagram） <input id="editVideo" type="url"></label>
     <label>微信视频链接（可空，微信视频号；中国大陆访客点视频时打开这个） <input id="editVideoWechat" type="url"></label>
     <label>添加照片（选的新照片会追加到现有照片后面，总数最多 20 张，第一张为封面） <input id="editPhotos" type="file" accept="image/*" multiple></label>
@@ -178,6 +180,9 @@
   <label>英文名（可选，买家切到英文时显示；不填则显示中文名） <input id="newTitleEn"></label>
   <label>年代 <input id="newEra"></label>
   <label>起拍价（USD） <input id="newStart" type="number" min="0"></label>
+  <label>成本价（USD，仅你可见，可空） <input id="newCost" type="number" min="0"></label>
+  <label>最低售出价（USD，仅你可见，可空） <input id="newMin" type="number" min="0"></label>
+  <p class="meta">到期自动归类（填了最低售出价才生效）：到期时最高出价低于最低售出价 → 进 Unsold；达到或高于 → 进 Inactive，等买家付款后你点「标记已售出」进 Sold。没填最低售出价的，到期按老规则进 Inactive。</p>
   <label>照片（可多选，最多 20 张，第一张为封面） <input id="newPhotos" type="file" accept="image/*" multiple></label>
   <label>视频链接（可选，粘贴 Instagram 视频链接，买家会在藏品名下面看到「看视频介绍」） <input id="newVideo" type="url" placeholder="https://www.instagram.com/..."></label>
   <label>微信视频链接（可选，粘贴微信视频号链接；中国大陆访客点视频时打开这个，其他地区打开 Instagram） <input id="newVideoWechat" type="url" placeholder="https://weixin.qq.com/..."></label>
