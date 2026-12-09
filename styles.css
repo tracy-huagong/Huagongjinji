@@ -68,3 +68,21 @@ h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
 .icon-btn.faved { color: #c0392b; }
 
 .new-badge { background: #c0392b; color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 6px; vertical-align: middle; font-weight: 700; white-space: nowrap; }
+
+/* 买家评价（页面底部，公开） */
+#reviewsSection { max-width: 980px; margin: 0 auto; padding: 6px 10px 4px; }
+#reviewsSection h3 { margin: 10px 0 6px; }
+.review-card { background: #fff; border: 1px solid #e3d9c8; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.review-card p { margin: 3px 0; }
+#reviewFormBox { background: #fff; border: 1px solid #e3d9c8; border-radius: 10px; padding: 12px; margin: 10px 0; }
+#reviewFormBox label { display: block; margin: 6px 0; font-size: 14px; }
+#reviewFormBox select, #reviewFormBox textarea { width: 100%; padding: 8px; margin-top: 2px; border: 1px solid #ccc; border-radius: 6px; }
+
+.reviews-bar { width: 100%; background: #fff; border: 1px solid #e3d9c8; border-radius: 10px; padding: 12px; font-size: 16px; cursor: pointer; text-align: left; }
+.reviews-bar .reviews-arrow { float: right; color: #999; }
+
+.sim-card { cursor: pointer; }
+.catsub-row { display: block; padding: 6px 2px; font-size: 15px; }
+
+#installBar { max-width: 980px; margin: 8px auto; padding: 10px 12px; background: #fff7e8; border: 1px solid #e3d9c8; border-radius: 10px; display: flex; gap: 8px; align-items: center; font-size: 14px; }
+#installBar #installText { flex: 1; }

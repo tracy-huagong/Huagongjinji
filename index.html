@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>华工锦集 · 一口价拍卖</title>
+<meta name="description" content="华工锦集 · 中国古董拍卖 — 不收押金 · 不收买家佣金 · 验货满意后再付款">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="华工锦集">
+<meta property="og:title" content="华工锦集 · 一口价拍卖">
+<meta property="og:description" content="中国古董拍卖 — 不收押金 · 不收买家佣金 · 验货满意后再付款">
+<meta property="og:url" content="https://huagongjinji.vercel.app">
+<meta property="og:image" content="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(1).jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#7a1f1f">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="华工锦集">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -35,6 +50,8 @@
       <button id="openEditInfoBtn" class="btn-secondary" data-i18n="editInfo">编辑注册信息</button>
       <button id="myBidsBtn" class="btn-secondary" data-i18n="myBids">我的出价</button>
       <button id="myFavsBtn" class="btn-secondary" data-i18n="myFavs">我的收藏</button>
+      <button id="catSubBtn" class="btn-secondary" data-i18n="catSub">关注类别</button>
+      <button id="alertsBtn" class="btn-secondary"><span data-i18n="myAlerts">提醒</span> <span id="alertsBadge" class="unread-badge hidden"></span></button>
     <button id="logoutBuyer" class="btn-secondary" data-i18n="logout">退出登录</button>
     </div>
     <div id="buyerBox" class="hidden">
@@ -83,6 +100,29 @@
     </div>
   </div>
 
+  <div id="catSubModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="catSubModal" aria-label="关闭">×</button>
+      <h3 data-i18n="catSubTitle">关注类别</h3>
+      <p class="meta" data-i18n="catSubHint">勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。</p>
+      <div id="catSubList"></div>
+    </div>
+  </div>
+  <div id="alertsModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="alertsModal" aria-label="关闭">×</button>
+      <h3 data-i18n="myAlerts">提醒</h3>
+      <div id="alertsList"></div>
+    </div>
+  </div>
+  <div id="reviewsModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="reviewsModal" aria-label="关闭">×</button>
+      <h3 data-i18n="reviewsTitle">买家评价</h3>
+      <div id="reviewsList"></div>
+      <div id="reviewFormBox"></div>
+    </div>
+  </div>
   <div id="myFavsModal" class="modal hidden">
     <div class="modal-card">
       <button class="modal-close" data-close="myFavsModal" aria-label="关闭">×</button>
@@ -120,8 +160,19 @@
   <section id="detailView" class="hidden">
     <button id="backBtn" class="linklike" data-i18n="back">← 返回列表</button>
     <div id="detail"></div>
+    <div id="similarBox"></div>
   </section>
 </main>
+
+<div id="installBar" class="hidden">
+  <span id="installText"></span>
+  <button id="installBtn" class="btn-secondary"></button>
+  <button id="installClose" class="icon-btn" aria-label="关闭">✕</button>
+</div>
+
+<section id="reviewsSection">
+  <button id="reviewsToggle" class="reviews-bar" type="button"><span data-i18n="reviewsTitle">买家评价</span> <span id="reviewsSummary"></span> <span class="reviews-arrow">›</span></button>
+</section>
 
 <footer>
   <p data-i18n="footerRule">每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。</p>
@@ -182,6 +233,10 @@
   <h3 class="collapse-head" data-target="sellerPinResetsWrap">PIN 重置申请 <span class="arrow">▸</span></h3>
   <div id="sellerPinResetsWrap" class="hidden">
     <div id="sellerPinResets"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerReviewsWrap">买家评价审核（整体购买体验） <span class="arrow">▸</span></h3>
+  <div id="sellerReviewsWrap" class="hidden">
+    <div id="sellerReviews"><p class="msg">进入卖家视图后加载。</p></div>
   </div>
   <p><button id="addItemBtn">+ 添加新藏品</button></p>
   <h3>藏品分类</h3>

@@ -37,7 +37,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -83,7 +83,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -130,6 +130,47 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   const fmtApprox = (n) => { const v = Number(n); const step = v >= 1000 ? 1000 : 100; return "$" + (Math.floor(v / step) * step).toLocaleString("en-US") + "+"; };
   const itemLabel = (n) => "Item #" + String(n).padStart(3, "0");
   const itemTitle = (it) => (it && lang === "en" && it.title_en) ? it.title_en : (it ? (it.title || "") : "");
+  // ---------------- 单件藏品分享链接 ----------------
+  const SITE_BASE = "https://huagongjinji.vercel.app";
+  function itemShareUrl(it) { return SITE_BASE + "/?item=" + String(it.item_no).padStart(3, "0"); }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand && document.execCommand("copy");
+      ta.remove(); return !!ok;
+    } catch { return false; }
+  }
+  function upsertMeta(attr, key, content) {
+    if (!content || !document.head) return;
+    let el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+    if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute("content", content);
+  }
+  function setShareMeta(it) {
+    const title = itemLabel(it.item_no) + " " + itemTitle(it) + " · 华工锦集";
+    const desc = (it.description || "") + " " + t("refPrice") + fmt(it.reference_price);
+    try { document.title = title; } catch {}
+    upsertMeta("property", "og:title", title);
+    upsertMeta("property", "og:description", desc.trim());
+    upsertMeta("property", "og:image", it.cover_url || "");
+    upsertMeta("property", "og:url", itemShareUrl(it));
+    upsertMeta("name", "twitter:title", title);
+    upsertMeta("name", "twitter:description", desc.trim());
+    upsertMeta("name", "twitter:image", it.cover_url || "");
+  }
+  async function shareItem(it, msgEl) {
+    const url = itemShareUrl(it);
+    const title = itemLabel(it.item_no) + " " + itemTitle(it) + " · 华工锦集";
+    if (navigator.share) {
+      try { await navigator.share({ title, text: title + " · " + t("refPrice") + fmt(it.reference_price), url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const ok = await copyText(url);
+    if (msgEl) msgEl.textContent = ok ? t("linkCopied") : url;
+  }
   // 访客地区：先用 IP 归属地判断（ipapi.co 免费接口），拿不到时用时区兜底。
   // 中国大陆（CN）买家看微信视频号链接，其他地区看 Instagram 链接；
   // 首选链接没填时自动用另一个兜底。地区判断是异步的，先按非中国渲染，
@@ -179,7 +220,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   const saveDemo = (d) => localStorage.setItem("hgj_demo", JSON.stringify(d));
 
   // ---------------- 通用数据访问（屏蔽两种模式差异） ----------------
-  let items = [], buyer = null;
+  let items = [], allItemsCache = [], buyer = null;
   try { buyer = JSON.parse(localStorage.getItem("hgj_buyer") || "null"); } catch {}
 
   async function fetchItems() {
@@ -282,6 +323,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     // 新写法：先把数据全部查好，最后一次性同步写入，且只认最后一次渲染。
     const seq = ++gridSeq;
     const allRows = await fetchItems();
+    allItemsCache = allRows;
     await refreshViewCounts();
     if (seq !== gridSeq) return;
     const baseSorted = allRows.filter(it => itemMatches(it, gridQuery))
@@ -433,6 +475,8 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   async function showDetail(id) {
     const it = items.find(x => x.id === id); if (!it) return;
     currentDetailId = id;
+    try { const u = new URL(window.location.href); u.searchParams.set("item", String(it.item_no).padStart(3, "0")); u.hash = ""; history.replaceState(null, "", u.toString()); } catch {}
+    setShareMeta(it);
     logSiteEvent(id); // 记一次详情访问（所有访客）
     const bids = await fetchPublicBids(id);
     const { expired } = itemState(it);
@@ -446,7 +490,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       ${(() => { const v = pickVideo(it); return v ? `<p><a href="${v.url}" target="_blank" rel="noopener">${t(v.key)}</a></p>` : ""; })()}
       <p class="meta">${t("era")}：${it.era || ""} · ${t("category")}：${it.category || ""} · ${t("condition")}：${it.condition || ""}</p>
       <p>${it.description || ""}</p>
-      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="icon-btn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button> <button id="favBtn" class="icon-btn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></p>
+      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="icon-btn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button> <button id="favBtn" class="icon-btn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button> <button id="shareBtn" class="icon-btn" title="${t("shareItem")}" aria-label="${t("shareItem")}">↗</button> <span id="shareMsg" class="msg"></span></p>
       <p>${t("refPrice")}${fmt(it.reference_price)}</p>
       <ul>${(it.comps || []).map(c => `<li><a href="${c.source_url}" target="_blank" rel="noopener">${c.title} ↗</a> — ${fmt(c.price)}（${t("source")}：${c.source_name || ""}）</li>`).join("")}</ul>
       <h3>${t("bidStatus")}</h3>
@@ -459,6 +503,19 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     `;
     tickCountdowns();
     startDetailViewTracking(it);
+    // 相似藏品推荐：同类别优先，其次同年代；只推竞价中未到期的，按访问量排序，最多 4 件
+    const simBox = $("similarBox");
+    if (simBox) {
+      const pool = (allItemsCache.length ? allItemsCache : items).filter(x => x.id !== it.id && x.status === "bidding" && !itemState(x).expired);
+      const score = x => (it.category && x.category === it.category ? 2 : 0) + (it.era && x.era === it.era ? 1 : 0);
+      const sims = pool.map(x => ({ x, sc: score(x) })).filter(o => o.sc > 0)
+        .sort((p, q) => (q.sc - p.sc) || ((viewCounts[q.x.id] || 0) - (viewCounts[p.x.id] || 0)) || (p.x.item_no - q.x.item_no))
+        .slice(0, 4).map(o => o.x);
+      if (sims.length) {
+        simBox.innerHTML = "<h3>" + t("similarTitle") + "</h3><div class='grid'>" + sims.map(x => `<div class="item-card sim-card" data-sim="${x.id}">${x.cover_url ? `<img src="${x.cover_url}" alt="">` : ""}<p><strong>${esc(itemTitle(x))}</strong></p><p class="meta">${t("refPrice")}${fmt(x.reference_price)}</p></div>`).join("") + "</div>";
+        simBox.querySelectorAll(".sim-card").forEach(c => c.onclick = () => showDetail(c.dataset.sim));
+      } else simBox.innerHTML = "";
+    }
     const btn = $("bidBtn");
     if (btn) btn.onclick = () => placeBid(it);
     document.querySelectorAll("#detail .thumb").forEach(th => th.onclick = () => { const m = $("detailMain"); if (m) m.src = th.src; });
@@ -474,8 +531,10 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       if (r === "added") myFavIds.add(it.id); else myFavIds.delete(it.id);
       fb.textContent = myFavIds.has(it.id) ? "♥" : "♡"; fb.classList.toggle("faved", myFavIds.has(it.id));
     };
+    const shb = $("shareBtn");
+    if (shb) shb.onclick = () => shareItem(it, $("shareMsg"));
   }
-  $("backBtn").onclick = async () => { await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null; $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
+  $("backBtn").onclick = async () => { await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null; try { const u = new URL(window.location.href); u.searchParams.delete("item"); history.replaceState(null, "", u.toString()); } catch {} $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
 
   async function placeBid(it) {
     const msg = $("bidMsg");
@@ -520,7 +579,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       $("buyerInfo").textContent = `${buyer.name} · ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}` + (addr ? ` · ${t("addrLabel")}：${addr}` : "");
     }
   }
-  function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); loadMyFavs(); }
+  function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); loadMyFavs(); renderReviews(); loadMySubs(); }
   $("regBtn").onclick = async () => {
     const name = $("regName").value.trim(), phone = $("regPhone").value.trim(), email = $("regEmail").value.trim();
     const pin = $("regPin").value.trim();
@@ -564,7 +623,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (error || !data) { $("pinMsg").textContent = t("pinSetFail"); return; }
     buyer.pin_set = true; setBuyer(buyer);
   };
-  $("logoutBuyer").onclick = () => { buyer = null; localStorage.removeItem("hgj_buyer"); showBuyer(); };
+  $("logoutBuyer").onclick = () => { buyer = null; localStorage.removeItem("hgj_buyer"); showBuyer(); renderReviews(); loadMySubs(); };
   if ($("openEditInfoBtn")) $("openEditInfoBtn").onclick = () => {
     if (!buyer) return;
     $("eiName").value = buyer.name || ""; $("eiPhone").value = buyer.phone || ""; $("eiEmail").value = buyer.email || "";
@@ -850,7 +909,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
         ${it._auto === "unsold_low" ? `<p class="meta">到期自动归类：最高出价低于最低售出价。如与买家谈妥可重新上架，或在「出价管理」里继续联系。</p>` : ""}
         ${it._auto === "inactive_high" ? `<p class="meta">到期自动归类：最高出价已达到最低售出价。买家付款后点「标记已售出」即进入 Sold。</p>` : ""}
         ${it.seller_remarks ? `<p class="meta">备注：${it.seller_remarks}</p>` : ""}`;
-      const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
+      const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); return b; };
       if (mode === "active") {
         mk("编辑", () => openItemEditor(it, div));
         mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
@@ -873,6 +932,9 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
           if (error || r !== "ok") { alert("重新上架失败：" + (error ? error.message : r)); return; }
           loadSellerItems(); renderGrid();
         });
+      }
+      if (mode === "active" || mode === "inactive" || it._auto === "unsold_low") {
+        const cb = mk("复制链接", async () => { const ok = await copyText(itemShareUrl(it)); cb.textContent = ok ? "已复制" : itemShareUrl(it); setTimeout(() => { cb.textContent = "复制链接"; }, 2200); });
       }
       return div;
     };
@@ -1038,6 +1100,138 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       box.appendChild(div);
     });
   };
+  // ---------------- 买家评价（整体购买体验，公开在页面底部） ----------------
+  // 规则：只有完成过购买的买家能提交（一人一条，可修改）；提交后先待审核，
+  // 卖家在卖家页「买家评价审核」里通过后才公开。所有访客都能看到已通过的评价。
+  function starText(n) { const v = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); return "★".repeat(v) + "☆".repeat(5 - v); }
+  async function renderReviews() {
+    const list = $("reviewsList"), summary = $("reviewsSummary");
+    if (!list) return;
+    if (!live) { list.innerHTML = "<p class='msg'>" + t("noReviews") + "</p>"; if (summary) summary.textContent = ""; await renderReviewForm(); return; }
+    try {
+      const [r1, r2] = await Promise.all([sb.rpc("get_public_reviews"), sb.rpc("get_review_summary")]);
+      const revs = r1.data || [], sums = r2.data || [];
+      const sm = sums[0];
+      if (summary) summary.textContent = (sm && Number(sm.review_count) > 0) ? (starText(sm.avg_rating) + " " + Number(sm.avg_rating).toFixed(1) + " · " + sm.review_count + (lang === "en" ? " reviews" : " 条评价")) : "";
+      list.innerHTML = revs.length ? revs.map(r => `<div class="review-card"><p><strong>${starText(r.rating)}</strong> <span class="meta">${paddleLabel(r.paddle_no)} · ${new Date(r.created_at).toLocaleDateString()}</span></p>${r.comment ? `<p>${esc(r.comment)}</p>` : ""}</div>`).join("") : "<p class='msg'>" + t("noReviews") + "</p>";
+    } catch { list.innerHTML = "<p class='msg'>" + t("noReviews") + "</p>"; }
+    await renderReviewForm();
+  }
+  async function renderReviewForm() {
+    const box = $("reviewFormBox"); if (!box) return;
+    if (!buyer) { box.innerHTML = "<p class='meta'>" + t("reviewLoginMsg") + "</p>"; return; }
+    if (!live) { box.innerHTML = "<p class='meta'>" + t("reviewEligibleNone") + "</p>"; return; }
+    let mine = null;
+    try { const { data } = await sb.rpc("get_my_purchase_review", { p_buyer_id: buyer.id }); mine = (data || [])[0] || null; } catch {}
+    if (!mine || !mine.eligible) { box.innerHTML = "<p class='meta'>" + t("reviewEligibleNone") + "</p>"; return; }
+    box.innerHTML = `<h4>${t("reviewFormTitle")}</h4>
+      ${mine.status ? `<p class="meta">${mine.status === "approved" ? (lang === "en" ? "Your review is public. You can update it; updates go back to pending." : "你的评价已公开。你可以修改，修改后会重新待审核。") : (lang === "en" ? "Your review is pending seller approval." : "你的评价正在等待卖家审核。")}</p>` : ""}
+      <label>${t("reviewRating")} <select id="reviewRatingSel"><option value="">--</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}"${Number(mine.rating) === n ? " selected" : ""}>${"★".repeat(n)}</option>`).join("")}</select></label>
+      <label>${t("reviewComment")} <textarea id="reviewCommentInput" rows="3">${esc(mine.comment || "")}</textarea></label>
+      <button id="reviewSubmitBtn">${t("reviewSubmit")}</button> <span id="reviewMsg" class="msg"></span>`;
+    $("reviewSubmitBtn").onclick = async () => {
+      const rating = Number($("reviewRatingSel").value);
+      const comment = $("reviewCommentInput").value.trim();
+      const msg = $("reviewMsg");
+      if (!rating) { msg.textContent = t("reviewNeedRating"); return; }
+      const { data: r, error } = await sb.rpc("submit_buyer_rating", { p_buyer_id: buyer.id, p_rating: rating, p_comment: comment || null });
+      if (error || r !== "ok") { msg.textContent = r === "not_purchased" ? t("reviewEligibleNone") : t("submitFail"); return; }
+      msg.textContent = t("reviewPendingMsg");
+      renderReviews();
+    };
+  }
+  // ---------------- 卖家：买家评价审核 ----------------
+  async function loadSellerReviews() {
+    const box = $("sellerReviews"); if (!box) return;
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：正式站可用。</p>"; return; }
+    const { data, error } = await sb.rpc("seller_list_buyer_ratings", { p_password: sellerPw });
+    if (error) { box.innerHTML = "<p class='msg'>读取买家评价失败：" + error.message + "（如果还没运行 fix-share-reviews.sql，就会这样。）</p>"; return; }
+    if (!data || !data.length) { box.innerHTML = "<p class='msg'>暂无买家评价。</p>"; return; }
+    box.innerHTML = "";
+    for (const r of data) {
+      const div = document.createElement("div"); div.className = "thread-box";
+      const stZh = { pending: "待审核", approved: "已公开", rejected: "已拒绝" }[r.status] || r.status;
+      div.innerHTML = `<p><strong>${starText(r.rating)}</strong> ${paddleLabel(r.paddle_no || 0)} ${esc(r.buyer_name || "")} · ${stZh}</p>
+        ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}
+        <p class="meta">${new Date(r.created_at).toLocaleString()}${r.updated_at && r.updated_at !== r.created_at ? " · 更新于 " + new Date(r.updated_at).toLocaleString() : ""}</p>`;
+      const mkS = (label, st) => { const b = document.createElement("button"); b.className = "btn-secondary"; b.textContent = label; b.onclick = async () => { const { data: rr, error: e2 } = await sb.rpc("seller_set_buyer_rating_status", { p_password: sellerPw, p_rating_id: r.id, p_status: st }); if (e2 || rr !== "ok") { alert("操作失败：" + (e2 ? e2.message : rr)); return; } loadSellerReviews(); renderReviews(); }; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
+      if (r.status !== "approved") mkS("通过并公开", "approved");
+      if (r.status !== "rejected") mkS("拒绝", "rejected");
+      if (r.status !== "pending") mkS("改回待审核", "pending");
+      box.appendChild(div);
+    }
+  }
+  if ($("reviewsToggle")) $("reviewsToggle").onclick = () => { openModal("reviewsModal"); renderReviews(); };
+  // ---------------- 关注类别 + 站内提醒 ----------------
+  // 说明：本站没有邮件/短信发送服务，提醒是站内的——买家登录打开网站时，
+  // 「提醒」按钮会带数字角标，点开能看到：关注类别的新品 + 关注/收藏藏品的临近截止。
+  let mySubs = new Set();
+  async function loadMySubs() {
+    mySubs = new Set();
+    if (!buyer || !live) { refreshAlertsBadge(); return; }
+    try { const { data } = await sb.rpc("get_my_category_subs", { p_buyer_id: buyer.id }); (data || []).forEach(r => mySubs.add(r.category)); } catch {}
+    refreshAlertsBadge();
+  }
+  // 桌面图标数字角标：把提醒条数同步到买家手机桌面上的 app 图标（装到主屏幕后有效）
+  function updateAppBadge(n) {
+    try {
+      if (!("setAppBadge" in navigator)) return;
+      const p = n > 0 ? navigator.setAppBadge(n) : (navigator.clearAppBadge ? navigator.clearAppBadge() : navigator.setAppBadge(0));
+      if (p && p.catch) p.catch(() => {});
+    } catch {}
+  }
+  async function refreshAlertsBadge() {
+    const badge = $("alertsBadge"); if (!badge) return;
+    if (!buyer || !live) { badge.classList.add("hidden"); badge.textContent = ""; updateAppBadge(0); return; }
+    try {
+      const { data } = await sb.rpc("get_my_alerts", { p_buyer_id: buyer.id });
+      const n = (data || []).length;
+      badge.textContent = n ? String(n) : "";
+      badge.classList.toggle("hidden", !n);
+      updateAppBadge(n);
+    } catch { badge.classList.add("hidden"); }
+  }
+  if ($("catSubBtn")) $("catSubBtn").onclick = async () => {
+    if (!buyer) { openModal("loginModal"); return; }
+    openModal("catSubModal");
+    const box = $("catSubList");
+    const cats = [...new Set((allItemsCache.length ? allItemsCache : items).map(x => (x.category || "").trim()).filter(Boolean))].sort();
+    if (!cats.length) { box.innerHTML = "<p class='msg'>" + t("noCategories") + "</p>"; return; }
+    box.innerHTML = "";
+    cats.forEach(cat => {
+      const row = document.createElement("label"); row.className = "catsub-row";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = mySubs.has(cat);
+      cb.onchange = async () => {
+        if (!live) { cb.checked = !cb.checked; return; }
+        const { data: r, error } = await sb.rpc("toggle_category_sub", { p_buyer_id: buyer.id, p_category: cat });
+        if (error) { cb.checked = !cb.checked; return; }
+        if (r === "added") mySubs.add(cat); else if (r === "removed") mySubs.delete(cat);
+        cb.checked = mySubs.has(cat);
+        refreshAlertsBadge();
+      };
+      row.appendChild(cb); row.appendChild(document.createTextNode(" " + cat));
+      box.appendChild(row);
+    });
+  };
+  if ($("alertsBtn")) $("alertsBtn").onclick = async () => {
+    if (!buyer) { openModal("loginModal"); return; }
+    openModal("alertsModal");
+    const box = $("alertsList");
+    if (!live) { box.innerHTML = "<p class='msg'>" + t("noAlerts") + "</p>"; return; }
+    const { data, error } = await sb.rpc("get_my_alerts", { p_buyer_id: buyer.id });
+    if (error || !data || !data.length) { box.innerHTML = "<p class='msg'>" + t("noAlerts") + "</p>"; return; }
+    box.innerHTML = "";
+    data.forEach(r => {
+      const div = document.createElement("div"); div.className = "thread-box";
+      const tag = r.kind === "new" ? t("alertNew") : t("alertDeadline");
+      div.innerHTML = `<p><strong>${tag} · ${itemLabel(r.item_no)} ${esc(itemTitle(r))}</strong></p><p class="meta">${t("deadline")}${r.deadline}</p>`;
+      const b = document.createElement("button"); b.className = "btn-secondary"; b.textContent = lang === "en" ? "View" : "查看";
+      b.onclick = () => { closeModal("alertsModal"); showDetail(r.item_id); };
+      div.appendChild(b);
+      box.appendChild(div);
+    });
+    refreshAlertsBadge();
+  };
   // ---------------- 找回 PIN ----------------
   if ($("resetPinBtn")) $("resetPinBtn").onclick = async () => {
     const ident = $("resetIdent").value.trim();
@@ -1103,7 +1297,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!ok) { alert("密码不正确。"); return; }
     sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
-    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats();
+    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats(); loadSellerReviews();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
@@ -1174,8 +1368,43 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (currentDetailId) showDetail(currentDetailId);
   };
   try { if (!sessionStorage.getItem("hgj_visit_logged")) { sessionStorage.setItem("hgj_visit_logged", "1"); logSiteEvent(null); } } catch { logSiteEvent(null); }
-  loadMyFavs();
+  // ---------------- 添加到手机主屏幕（PWA） ----------------
+  try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch {}
+  let deferredInstallPrompt = null;
+  if (typeof window.addEventListener === "function") window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; maybeShowInstallBar(); });
+  function isStandalone() { try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch { return false; } }
+  function maybeShowInstallBar() {
+    const bar = $("installBar"); if (!bar) return;
+    let dismissed = false; try { dismissed = !!localStorage.getItem("hgj_install_dismissed"); } catch {}
+    if (dismissed || isStandalone()) return;
+    const ua = navigator.userAgent || "";
+    const isIOS = /iphone|ipad|ipod/i.test(ua);
+    const isAndroid = /android/i.test(ua);
+    if (!isIOS && !isAndroid && !deferredInstallPrompt) return;
+    $("installText").textContent = lang === "en" ? "Add Huagong Jinji to your home screen — open it like an app." : "把「华工锦集」放到手机桌面，下次点图标直接打开。";
+    const btn = $("installBtn");
+    if (isIOS) {
+      btn.textContent = lang === "en" ? "How?" : "怎么放？";
+      btn.onclick = () => { $("installText").textContent = lang === "en" ? "Tap the Share button in your browser, then choose “Add to Home Screen”." : "点浏览器下方的「分享」按钮，再选「添加到主屏幕」，桌面上就会出现华工锦集图标。"; btn.classList.add("hidden"); };
+    } else {
+      btn.textContent = lang === "en" ? "Add" : "添加";
+      btn.onclick = async () => {
+        if (deferredInstallPrompt) { try { await deferredInstallPrompt.prompt(); } catch {} deferredInstallPrompt = null; bar.classList.add("hidden"); }
+        else { $("installText").textContent = lang === "en" ? "Open your browser menu and choose “Add to Home screen” / “Install app”." : "点浏览器右上角菜单，选「添加到主屏幕」或「安装应用」，桌面上就会出现华工锦集图标。"; btn.classList.add("hidden"); }
+      };
+    }
+    bar.classList.remove("hidden");
+  }
+  if ($("installClose")) $("installClose").onclick = () => { $("installBar").classList.add("hidden"); try { localStorage.setItem("hgj_install_dismissed", "1"); } catch {} };
+  setTimeout(maybeShowInstallBar, 1500);
+  loadMyFavs(); loadMySubs();
   applyI18n();
-  showBuyer(); renderGrid();
+  showBuyer(); renderReviews();
+  renderGrid().then(() => {
+    try {
+      const n = parseInt(new URLSearchParams(window.location.search).get("item") || "", 10);
+      if (Number.isFinite(n)) { const it = items.find(x => x.item_no === n); if (it && it.status === "bidding") showDetail(it.id); }
+    } catch {}
+  });
   detectRegion().then(cc => { if (cc && cc !== regionCC) { regionCC = cc; renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
 })();
