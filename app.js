@@ -410,18 +410,27 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     openDeepLink();
   }
   // 分享链接 ?item=NNN：等藏品数据真正加载完成后再打开详情。
-  // 旧写法只在初始化那次 renderGrid 后检查一次，若那次渲染被后续渲染顶替（序号守卫提前返回），
-  // items 还是空的，深链就静默失效。现在每次渲染成功结束都补检查一次，直到打开为止。
-  let deepLinkDone = false;
+  // 第一版只在初始化检查一次，数据没到就静默失效；第二版每次渲染后补检查，
+  // 但 showDetail 内部若有一步请求失败也会静默断掉。终版用看门狗：
+  // 每秒重试一次，直到详情页真的显示出来为止（最多 30 次），失败自动再试。
+  let deepLinkTimer = null, deepLinkBusy = false;
   function openDeepLink() {
-    if (deepLinkDone || currentDetailId) return;
-    try {
-      const n = parseInt(new URLSearchParams(window.location.search).get("item") || "", 10);
-      if (!Number.isFinite(n)) { deepLinkDone = true; return; }
+    let n;
+    try { n = parseInt(new URLSearchParams(window.location.search).get("item") || "", 10); } catch { return; }
+    if (!Number.isFinite(n) || deepLinkTimer) return;
+    let tries = 0;
+    deepLinkTimer = setInterval(() => {
+      tries++;
+      const dv = $("detailView");
+      if ((dv && !dv.classList.contains("hidden")) || tries > 30) { clearInterval(deepLinkTimer); deepLinkTimer = null; return; }
+      if (deepLinkBusy) return;
       const pool = (typeof allItemsCache !== "undefined" && allItemsCache && allItemsCache.length) ? allItemsCache : items;
       const it = (pool || []).find(x => x.item_no === n);
-      if (it && it.status === "bidding") { deepLinkDone = true; showDetail(it.id); }
-    } catch {}
+      if (it && it.status === "bidding") {
+        deepLinkBusy = true;
+        Promise.resolve(showDetail(it.id)).catch(() => {}).finally(() => { deepLinkBusy = false; });
+      }
+    }, 1000);
   }
   async function renderSold() {
     const box = $("soldGrid"); if (!box) return;
