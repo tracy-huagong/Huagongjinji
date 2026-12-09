@@ -68,7 +68,19 @@
       <label><span data-i18n="pinLabelShort">PIN 码</span><input id="idPin" type="password" inputmode="numeric"></label>
       <p class="meta" data-i18n="pinHintLogin">PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。</p>
       <button id="idBtn" data-i18n="login">登录</button>
+      <p><button id="forgotPinLink" class="linklike" data-modal-open="resetModal" data-i18n="forgotPin">忘记 PIN？</button></p>
       <p id="loginMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <div id="resetModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="resetModal" aria-label="关闭">×</button>
+      <h2 data-i18n="resetTitle">找回 PIN</h2>
+      <p data-i18n="resetHint">输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。</p>
+      <input id="resetIdent" data-i18n-ph="idPlaceholder" placeholder="邮箱或电话">
+      <button id="resetPinBtn" data-i18n="resetSubmit">提交重置申请</button>
+      <p id="resetMsg" class="msg"></p>
     </div>
   </div>
 
@@ -135,6 +147,10 @@
   <h2>卖家视图（仅 Tracy）</h2>
   <p class="msg">说明：买家联系方式和地址只应通过 Supabase 后台（卖家登录）或带 service role 的管理端查看。本页面的密码门只是入口遮挡，不是强安全，见 README。</p>
   <div id="sellerData"></div>
+  <h3 class="collapse-head" data-target="sellerPinResetsWrap">PIN 重置申请 <span class="arrow">▸</span></h3>
+  <div id="sellerPinResetsWrap" class="hidden">
+    <div id="sellerPinResets"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
   <p><button id="addItemBtn">+ 添加新藏品</button></p>
   <h3>藏品分类</h3>
   <p class="searchbar"><input id="sellerSearch" type="search" placeholder="🔍 搜索藏品：名称、英文名、编号、类别、年代…"></p>

@@ -31,7 +31,7 @@
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -77,7 +77,7 @@
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -838,7 +838,14 @@
           </select>
         </label>
         <label>评价 <textarea class="revComment" rows="2" placeholder="只有你能看到">${esc(b.review_comment || "")}</textarea></label>
-        <button class="btn-secondary revSave">保存评价</button> <span class="msg revMsg"></span>`;
+        <button class="btn-secondary revSave">保存评价</button> <span class="msg revMsg"></span>
+        <p><button class="btn-secondary pinResetBtn">重置该买家 PIN（买家忘记 PIN 时用）</button> <span class="msg pinResetMsg"></span></p>`;
+      div.querySelector(".pinResetBtn").onclick = async () => {
+        if (!confirm("确定重置这个买家的 PIN？重置前请先核对对方身份。重置后该买家可用邮箱/电话直接登录（免 PIN），再自行设置新 PIN。")) return;
+        const { data: r, error: e2 } = await sb.rpc("seller_reset_buyer_pin", { p_password: sellerPw, p_buyer_id: b.buyer_id });
+        div.querySelector(".pinResetMsg").textContent = (e2 || r !== "ok") ? ("重置失败：" + (e2 ? e2.message : r)) : "已重置。请通知买家用邮箱/电话直接登录并设置新 PIN。";
+        if (!e2 && r === "ok") loadPinResets();
+      };
       div.querySelector(".revSave").onclick = async () => {
         const rating = div.querySelector(".revRating").value;
         const comment = div.querySelector(".revComment").value.trim();
@@ -848,6 +855,41 @@
         });
         div.querySelector(".revMsg").textContent = (e2 || r !== "ok") ? ("保存失败：" + (e2 ? e2.message : r)) : "评价已保存。";
       };
+      box.appendChild(div);
+    }
+  }
+
+  // ---------------- 找回 PIN ----------------
+  if ($("resetPinBtn")) $("resetPinBtn").onclick = async () => {
+    const ident = $("resetIdent").value.trim();
+    if (!ident) { $("resetMsg").textContent = lang === "en" ? "Please enter your email or phone." : "请先输入注册时用的邮箱或电话。"; return; }
+    if (!live) { $("resetMsg").textContent = t("resetDone"); return; }
+    const { data: r, error } = await sb.rpc("request_pin_reset", { p_identifier: ident });
+    $("resetMsg").textContent = (!error && r === "ok") ? t("resetDone") : (lang === "en" ? "Something went wrong — please contact the seller." : "提交失败，请直接联系卖家。");
+    if (!error && r === "ok") $("resetIdent").value = "";
+  };
+  async function loadPinResets() {
+    const box = $("sellerPinResets");
+    if (!box) return;
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：正式站可用。</p>"; return; }
+    const { data, error } = await sb.rpc("seller_list_pin_resets", { p_password: sellerPw });
+    if (error) { box.innerHTML = "<p class='msg'>读取重置申请失败：" + error.message + "（如果还没运行 fix-pin-reset.sql，就会这样。）</p>"; return; }
+    if (!data || !data.length) { box.innerHTML = "<p class='msg'>暂无待处理的 PIN 重置申请。</p>"; return; }
+    box.innerHTML = "";
+    for (const r of data) {
+      const div = document.createElement("div"); div.className = "thread-box";
+      div.innerHTML = `<p><strong>${paddleLabel(r.paddle_no || 0)} ${esc(r.buyer_name || "")}</strong></p>
+        <p class="meta">${esc(r.email || "")} · ${esc(r.phone || "")}</p>
+        <p class="meta">申请时间：${new Date(r.created_at).toLocaleString()} · 买家填写的联系方式：${esc(r.identifier || "")}</p>
+        <p class="meta">重置前请先通过微信/电话核对对方身份。重置后该买家可用邮箱/电话直接登录（免 PIN），再自行设置新 PIN。</p>`;
+      const b = document.createElement("button"); b.className = "btn-secondary"; b.textContent = "已核对身份，重置该买家 PIN";
+      b.onclick = async () => {
+        if (!confirm("确定已核对身份并重置这个买家的 PIN？")) return;
+        const { data: rr, error: e2 } = await sb.rpc("seller_reset_buyer_pin", { p_password: sellerPw, p_buyer_id: r.buyer_id });
+        if (e2 || rr !== "ok") { alert("重置失败：" + (e2 ? e2.message : rr)); return; }
+        loadPinResets(); loadSellerBuyers();
+      };
+      div.appendChild(b);
       box.appendChild(div);
     }
   }
@@ -871,7 +913,7 @@
     if (!ok) { alert("密码不正确。"); return; }
     sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
-    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers();
+    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
