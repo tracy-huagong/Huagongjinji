@@ -293,7 +293,7 @@
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
-          <p class="meta"><button class="linklike calBtn">${t("addCal")}</button></p>
+          <p class="meta"><button class="icon-btn calBtn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button></p>
         </div>`;
       card.querySelector(".calBtn").onclick = (e) => { e.stopPropagation(); downloadICS(it); };
       card.onclick = () => showDetail(it.id);
@@ -382,7 +382,7 @@
       ${(() => { const v = pickVideo(it); return v ? `<p><a href="${v.url}" target="_blank" rel="noopener">${t(v.key)}</a></p>` : ""; })()}
       <p class="meta">${t("era")}：${it.era || ""} · ${t("category")}：${it.category || ""} · ${t("condition")}：${it.condition || ""}</p>
       <p>${it.description || ""}</p>
-      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="btn-secondary">${t("addCal")}</button> <button id="favBtn" class="btn-secondary">${myFavIds.has(it.id) ? t("faved") : t("fav")}</button></p>
+      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="icon-btn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button> <button id="favBtn" class="icon-btn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></p>
       <p>${t("refPrice")}${fmt(it.reference_price)}</p>
       <ul>${(it.comps || []).map(c => `<li><a href="${c.source_url}" target="_blank" rel="noopener">${c.title} ↗</a> — ${fmt(c.price)}（${t("source")}：${c.source_name || ""}）</li>`).join("")}</ul>
       <h3>${t("bidStatus")}</h3>
@@ -404,11 +404,11 @@
     const fb = $("favBtn");
     if (fb) fb.onclick = async () => {
       if (!buyer) { openModal("loginModal"); return; }
-      if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); fb.textContent = myFavIds.has(it.id) ? t("faved") : t("fav"); return; }
+      if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); fb.textContent = myFavIds.has(it.id) ? "♥" : "♡"; fb.classList.toggle("faved", myFavIds.has(it.id)); return; }
       const { data: r, error } = await sb.rpc("toggle_favorite", { p_buyer_id: buyer.id, p_item_id: it.id });
       if (error) return;
       if (r === "added") myFavIds.add(it.id); else myFavIds.delete(it.id);
-      fb.textContent = myFavIds.has(it.id) ? t("faved") : t("fav");
+      fb.textContent = myFavIds.has(it.id) ? "♥" : "♡"; fb.classList.toggle("faved", myFavIds.has(it.id));
     };
   }
   $("backBtn").onclick = async () => { await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null; $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
