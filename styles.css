@@ -60,3 +60,6 @@ h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 200; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .lightbox img { max-width: 96vw; max-height: 96vh; object-fit: contain; }
 #detailMain { cursor: zoom-in; }
+
+.badge-new { background: #c0392b; color: #fff; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+.new-tag { color: #c0392b; font-weight: 700; font-size: 13px; }

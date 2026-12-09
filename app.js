@@ -664,20 +664,31 @@
     const list = Object.values(groups)
       .sort((a, b) => new Date(b.rows[b.rows.length - 1].created_at) - new Date(a.rows[a.rows.length - 1].created_at));
     box.innerHTML = list.length ? "" : "<p class='msg'>还没有买家留言。</p>";
+    let totalUnread = 0;
     for (const g of list) {
       const last = g.rows[g.rows.length - 1];
+      const unread = g.rows.filter(r => r.sender === "buyer" && r.seller_read === false).length;
+      totalUnread += unread;
       const div = document.createElement("div"); div.className = "thread-box convo-row";
-      div.innerHTML = `<h4>${g.buyer_name || ""} · ${paddleLabel(g.paddle_no || 0)}</h4>
+      div.innerHTML = `<h4>${g.buyer_name || ""} · ${paddleLabel(g.paddle_no || 0)}${unread ? ` <span class="new-tag">● ${unread} 条新留言</span>` : ""}</h4>
         <p class="meta">${chatItemText(g.item_no)} · ${new Date(last.created_at).toLocaleString()}</p>
         <p>${last.sender === "seller" ? "卖家：" : "买家："}${last.body}</p>
         <p class="meta">共 ${g.rows.length} 条留言 — 点这里打开对话框</p>`;
-      div.onclick = () => openChat({
-        mode: "seller", buyerId: g.buyer_id,
-        buyerLabel: (g.buyer_name || "") + " · " + paddleLabel(g.paddle_no || 0),
-        itemId: g.item_id, itemNo: g.item_no
-      });
+      div.onclick = async () => {
+        openChat({
+          mode: "seller", buyerId: g.buyer_id,
+          buyerLabel: (g.buyer_name || "") + " · " + paddleLabel(g.paddle_no || 0),
+          itemId: g.item_id, itemNo: g.item_no
+        });
+        if (live && unread) {
+          try { await sb.rpc("seller_mark_conversation_read", { p_password: sellerPw, p_buyer_id: g.buyer_id, p_item_no: g.item_no || null }); } catch {}
+          setTimeout(() => loadSellerMessages(), 600);
+        }
+      };
       box.appendChild(div);
     }
+    const badge = $("msgBadge");
+    if (badge) { badge.textContent = totalUnread ? "● " + totalUnread + " 条新留言" : ""; badge.classList.toggle("hidden", !totalUnread); }
   }
 
   // ---------------- 卖家出价管理（作废价格，记录保留） ----------------
