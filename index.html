@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7a1f1f">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(1).jpeg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -247,7 +247,7 @@
     <label>名称 <input id="editTitle"></label>
     <label>英文名（可空，买家切到英文时显示；不填则显示中文名） <input id="editTitleEn"></label>
     <label>年代 <input id="editEra"></label>
-    <label>类别 <input id="editCategory"></label>
+    <label>类别 <select id="editCategory"><option value="">请选择</option><option>服饰</option><option>配饰</option><option>织绣</option><option>瓷器</option><option>玉器</option><option>书画</option><option>文玩杂项</option></select></label>
     <label>品相 <input id="editCondition"></label>
     <label>尺寸 <input id="editSize"></label>
     <label>描述 <textarea id="editDesc" rows="3"></textarea></label>
@@ -282,6 +282,7 @@
   <label>名称 <input id="newTitle"></label>
   <label>英文名（可选，买家切到英文时显示；不填则显示中文名） <input id="newTitleEn"></label>
   <label>年代 <input id="newEra"></label>
+  <label>类别 <select id="newCategory"><option value="">请选择</option><option>服饰</option><option>配饰</option><option>织绣</option><option>瓷器</option><option>玉器</option><option>书画</option><option>文玩杂项</option></select></label>
   <label>起拍价（USD） <input id="newStart" type="number" min="0"></label>
   <label>成本价（USD，仅你可见，可空） <input id="newCost" type="number" min="0"></label>
   <label>最低售出价（USD，仅你可见，可空） <input id="newMin" type="number" min="0"></label>
