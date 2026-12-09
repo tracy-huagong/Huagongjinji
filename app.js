@@ -31,7 +31,7 @@
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", myBids: "我的出价", myFavs: "我的收藏", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -77,7 +77,7 @@
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", myBids: "My bids", myFavs: "My favorites", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -224,6 +224,30 @@
       viewCounts = m;
     } catch {}
   }
+  // ---------------- 日历（.ics 下载） ----------------
+  function downloadICS(it) {
+    const d = String(it.deadline || "").replace(/-/g, "");
+    if (!d) return;
+    const esc = (x) => String(x || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HuaGongJinJi//Auction//CN", "BEGIN:VEVENT",
+      "UID:item-" + it.item_no + "@huagongjinji", "DTSTART:" + d + "T230000", "DTEND:" + d + "T235959",
+      "SUMMARY:" + esc(itemLabel(it.item_no) + " " + (it.title || "") + " 出价截止"),
+      "DESCRIPTION:" + esc("华工锦集藏品出价截止日。Item #" + String(it.item_no).padStart(3, "0") + " " + (it.title || "") + " — https://huagongjinji.vercel.app"),
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:出价明天截止", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "item-" + String(it.item_no).padStart(3, "0") + "-deadline.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // ---------------- 收藏 ----------------
+  let myFavIds = new Set();
+  async function loadMyFavs() {
+    myFavIds = new Set();
+    if (!live || !buyer) return;
+    try { const { data } = await sb.rpc("get_my_favorites", { p_buyer_id: buyer.id }); (data || []).forEach(r => myFavIds.add(r.item_id)); } catch {}
+  }
   let gridQuery = "";
   let sellerQuery = "";
   function itemMatches(it, q) {
@@ -269,11 +293,31 @@
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
+          <p class="meta"><button class="linklike calBtn">${t("addCal")}</button></p>
         </div>`;
+      card.querySelector(".calBtn").onclick = (e) => { e.stopPropagation(); downloadICS(it); };
       card.onclick = () => showDetail(it.id);
       grid.appendChild(card);
     }
     tickCountdowns();
+    renderSold();
+  }
+  async function renderSold() {
+    const box = $("soldGrid"); if (!box) return;
+    if (!live) { box.innerHTML = ""; return; }
+    try {
+      const { data } = await sb.rpc("get_sold_items");
+      box.innerHTML = "";
+      (data || []).forEach(it => {
+        const card = document.createElement("div"); card.className = "item-card";
+        card.innerHTML = `<div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
+          <div class="body"><span class="badge">${lang === "en" ? "Sold" : "已售出"}</span>
+          <p class="meta">${itemLabel(it.item_no)}</p><h3>${itemTitle(it)}</h3>
+          <p class="meta">${it.sold_price == null ? "" : t("soldPriceLabel") + fmt(it.sold_price)}</p></div>`;
+        box.appendChild(card);
+      });
+      const sec = $("soldSection"); if (sec) sec.classList.toggle("hidden", !(data && data.length));
+    } catch {}
   }
   function tickCountdowns() {
     document.querySelectorAll(".countdown").forEach(el => {
@@ -338,7 +382,7 @@
       ${(() => { const v = pickVideo(it); return v ? `<p><a href="${v.url}" target="_blank" rel="noopener">${t(v.key)}</a></p>` : ""; })()}
       <p class="meta">${t("era")}：${it.era || ""} · ${t("category")}：${it.category || ""} · ${t("condition")}：${it.condition || ""}</p>
       <p>${it.description || ""}</p>
-      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span></p>
+      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="btn-secondary">${t("addCal")}</button> <button id="favBtn" class="btn-secondary">${myFavIds.has(it.id) ? t("faved") : t("fav")}</button></p>
       <p>${t("refPrice")}${fmt(it.reference_price)}</p>
       <ul>${(it.comps || []).map(c => `<li><a href="${c.source_url}" target="_blank" rel="noopener">${c.title} ↗</a> — ${fmt(c.price)}（${t("source")}：${c.source_name || ""}）</li>`).join("")}</ul>
       <h3>${t("bidStatus")}</h3>
@@ -354,6 +398,18 @@
     const btn = $("bidBtn");
     if (btn) btn.onclick = () => placeBid(it);
     document.querySelectorAll("#detail .thumb").forEach(th => th.onclick = () => { const m = $("detailMain"); if (m) m.src = th.src; });
+    const mainImg = $("detailMain");
+    if (mainImg) mainImg.onclick = () => { const lb = $("lightbox"); if (lb) { lb.querySelector("img").src = mainImg.src; lb.classList.remove("hidden"); } };
+    const cb = $("calBtn"); if (cb) cb.onclick = () => downloadICS(it);
+    const fb = $("favBtn");
+    if (fb) fb.onclick = async () => {
+      if (!buyer) { openModal("loginModal"); return; }
+      if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); fb.textContent = myFavIds.has(it.id) ? t("faved") : t("fav"); return; }
+      const { data: r, error } = await sb.rpc("toggle_favorite", { p_buyer_id: buyer.id, p_item_id: it.id });
+      if (error) return;
+      if (r === "added") myFavIds.add(it.id); else myFavIds.delete(it.id);
+      fb.textContent = myFavIds.has(it.id) ? t("faved") : t("fav");
+    };
   }
   $("backBtn").onclick = async () => { await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null; $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
 
@@ -383,6 +439,7 @@
   $("openRegBtn").onclick = () => openModal("regModal");
   $("openLoginBtn").onclick = () => openModal("loginModal");
   if ($("forgotPinLink")) $("forgotPinLink").onclick = () => { closeModal("loginModal"); openModal("resetModal"); };
+  if ($("lightbox")) $("lightbox").onclick = () => $("lightbox").classList.add("hidden");
   document.querySelectorAll(".modal-close").forEach(b => b.onclick = () => closeModal(b.dataset.close));
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.add("hidden"); }));
   function showBuyer() {
@@ -399,7 +456,7 @@
       $("buyerInfo").textContent = `${buyer.name} · ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}` + (addr ? ` · ${t("addrLabel")}：${addr}` : "");
     }
   }
-  function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); }
+  function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); loadMyFavs(); }
   $("regBtn").onclick = async () => {
     const name = $("regName").value.trim(), phone = $("regPhone").value.trim(), email = $("regEmail").value.trim();
     const pin = $("regPin").value.trim();
@@ -879,6 +936,33 @@
     }
   }
 
+  // ---------------- 我的出价 / 我的收藏 ----------------
+  if ($("myBidsBtn")) $("myBidsBtn").onclick = async () => {
+    openModal("myBidsModal");
+    const box = $("myBidsList");
+    if (!buyer) { box.innerHTML = "<p class='msg'>" + t("needLogin") + "</p>"; return; }
+    if (!live) { box.innerHTML = "<p class='msg'>" + t("noMyBids") + "</p>"; return; }
+    const { data, error } = await sb.rpc("get_my_bids", { p_buyer_id: buyer.id });
+    if (error || !data || !data.length) { box.innerHTML = "<p class='msg'>" + t("noMyBids") + "</p>"; return; }
+    const stMap = { pending: t("bidStPending"), confirmed: t("bidStConfirmed"), void: t("bidStVoid") };
+    box.innerHTML = data.map(x => `<div class="thread-box"><p><strong>${itemLabel(x.item_no)} ${esc(itemTitle(x))}</strong></p><p class="meta">${fmt(x.amount)} · ${stMap[x.status] || x.status} · ${new Date(x.created_at).toLocaleString()}</p></div>`).join("");
+  };
+  if ($("myFavsBtn")) $("myFavsBtn").onclick = () => {
+    openModal("myFavsModal");
+    const box = $("myFavsList");
+    if (!buyer) { box.innerHTML = "<p class='msg'>" + t("needLogin") + "</p>"; return; }
+    const favs = items.filter(x => myFavIds.has(x.id));
+    if (!favs.length) { box.innerHTML = "<p class='msg'>" + t("noMyFavs") + "</p>"; return; }
+    box.innerHTML = "";
+    favs.forEach(it => {
+      const div = document.createElement("div"); div.className = "thread-box";
+      div.innerHTML = `<p><strong>${itemLabel(it.item_no)} ${esc(itemTitle(it))}</strong></p><p class="meta">${t("refPrice")}${fmt(it.reference_price)} · ${t("deadline")}${it.deadline}</p>`;
+      const b = document.createElement("button"); b.className = "btn-secondary"; b.textContent = lang === "en" ? "View" : "查看";
+      b.onclick = () => { closeModal("myFavsModal"); showDetail(it.id); };
+      div.appendChild(b);
+      box.appendChild(div);
+    });
+  };
   // ---------------- 找回 PIN ----------------
   if ($("resetPinBtn")) $("resetPinBtn").onclick = async () => {
     const ident = $("resetIdent").value.trim();
@@ -1015,6 +1099,7 @@
     if (currentDetailId) showDetail(currentDetailId);
   };
   try { if (!sessionStorage.getItem("hgj_visit_logged")) { sessionStorage.setItem("hgj_visit_logged", "1"); logSiteEvent(null); } } catch { logSiteEvent(null); }
+  loadMyFavs();
   applyI18n();
   showBuyer(); renderGrid();
   detectRegion().then(cc => { if (cc && cc !== regionCC) { regionCC = cc; renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
