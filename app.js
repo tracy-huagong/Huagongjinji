@@ -407,6 +407,21 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     }
     tickCountdowns();
     renderSold();
+    openDeepLink();
+  }
+  // 分享链接 ?item=NNN：等藏品数据真正加载完成后再打开详情。
+  // 旧写法只在初始化那次 renderGrid 后检查一次，若那次渲染被后续渲染顶替（序号守卫提前返回），
+  // items 还是空的，深链就静默失效。现在每次渲染成功结束都补检查一次，直到打开为止。
+  let deepLinkDone = false;
+  function openDeepLink() {
+    if (deepLinkDone || currentDetailId) return;
+    try {
+      const n = parseInt(new URLSearchParams(window.location.search).get("item") || "", 10);
+      if (!Number.isFinite(n)) { deepLinkDone = true; return; }
+      const pool = (typeof allItemsCache !== "undefined" && allItemsCache && allItemsCache.length) ? allItemsCache : items;
+      const it = (pool || []).find(x => x.item_no === n);
+      if (it && it.status === "bidding") { deepLinkDone = true; showDetail(it.id); }
+    } catch {}
   }
   async function renderSold() {
     const box = $("soldGrid"); if (!box) return;
@@ -1403,11 +1418,6 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   loadMyFavs(); loadMySubs();
   applyI18n();
   showBuyer(); renderReviews();
-  renderGrid().then(() => {
-    try {
-      const n = parseInt(new URLSearchParams(window.location.search).get("item") || "", 10);
-      if (Number.isFinite(n)) { const it = items.find(x => x.item_no === n); if (it && it.status === "bidding") showDetail(it.id); }
-    } catch {}
-  });
+  renderGrid().then(() => openDeepLink());
   detectRegion().then(cc => { if (cc && cc !== regionCC) { regionCC = cc; renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
 })();
