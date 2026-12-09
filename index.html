@@ -88,13 +88,41 @@
 
 <footer>
   <p>每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。</p>
+  <p><button id="contactBtn">联系卖家</button></p>
+  <p>备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
   <p><a href="#" id="sellerEntry">卖家入口</a></p>
 </footer>
+
+<div id="msgModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="msgModal" aria-label="关闭">×</button>
+    <h2>联系卖家</h2>
+    <div id="msgNeedLogin" class="hidden">
+      <p>留言需要先登录，这样卖家回复后你能在这里看到。</p>
+      <button id="msgGoLogin">去登录</button>
+      <p class="meta">还没有账号？请先在首页「注册」。</p>
+    </div>
+    <div id="msgMain" class="hidden">
+      <div id="msgThread" class="thread"></div>
+      <label>相关藏品
+        <select id="msgItem"><option value="">（不指定藏品）</option></select>
+      </label>
+      <label>留言
+        <textarea id="msgBody" rows="3" placeholder="有什么问题想问卖家？"></textarea>
+      </label>
+      <button id="msgSend">发送</button>
+      <p id="msgMsg" class="msg"></p>
+      <p class="meta">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
+    </div>
+  </div>
+</div>
 
 <section id="sellerView" class="hidden card">
   <h2>卖家视图（仅 Tracy）</h2>
   <p class="msg">说明：买家联系方式和地址只应通过 Supabase 后台（卖家登录）或带 service role 的管理端查看。本页面的密码门只是入口遮挡，不是强安全，见 README。</p>
   <div id="sellerData"></div>
+  <h3>买家留言</h3>
+  <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
   <h3>新增藏品（自动编号 Item #002、#003…，自动设上架后 2 个月截止）</h3>
   <label>名称 <input id="newTitle"></label>
   <label>年代 <input id="newEra"></label>
