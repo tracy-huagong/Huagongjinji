@@ -26,7 +26,7 @@
       back: "← 返回列表",
       footerRule: "每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。",
       contactSeller: "联系卖家",
-      backupContact: '备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a>',
+      backupContact: '备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：Tracy华州房产经纪人（扫下方二维码添加）',
       sellerEntry: "卖家入口", addrLabel: "地址", editInfo: "编辑注册信息", saveInfo: "保存修改",
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
@@ -42,6 +42,8 @@
       bidders: (n) => ` · 已有 ${n} 位买家出价`,
       closed: "出价已截止", countdown: (d, ts) => `距出价截止还剩 ${d} 天 ${ts}`,
       watchVideo: "▶ 看视频介绍（Instagram）",
+      watchVideoWechat: "▶ 看视频介绍（微信视频号）",
+      wechatScan: "微信扫码添加：Tracy华州房产经纪人",
       era: "年代", category: "类别", condition: "品相", deadline: "出价截止：", source: "来源",
       bidStatus: "出价情况", bidStatusLine: (n, a) => `已有 ${n} 位买家出价 · 当前最高 ${a}`,
       bidTitle: "出价",
@@ -70,7 +72,7 @@
       back: "← Back to list",
       footerRule: "Each buyer gets only one bid per item. A submitted bid is an expression of interest only — it becomes official after the seller contacts you to confirm. No reply within 48 hours voids it; if the highest bidder cannot be reached, the next highest is contacted in order.",
       contactSeller: "Contact Seller",
-      backupContact: 'Backup contact: Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a>',
+      backupContact: 'Backup contact: Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · WeChat: Tracy华州房产经纪人 (scan the QR code below)',
       sellerEntry: "Seller entry", addrLabel: "Address", editInfo: "Edit my info", saveInfo: "Save changes",
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
@@ -86,6 +88,8 @@
       bidders: (n) => ` · ${n} bidder${n > 1 ? "s" : ""} so far`,
       closed: "Bidding closed", countdown: (d, ts) => `Ends in ${d} day${d === 1 ? "" : "s"} ${ts}`,
       watchVideo: "▶ Watch the video (Instagram)",
+      watchVideoWechat: "▶ Watch the video (WeChat Channels)",
+      wechatScan: "Add on WeChat — scan the QR code: Tracy华州房产经纪人",
       era: "Era", category: "Category", condition: "Condition", deadline: "Bidding deadline: ", source: "Source",
       bidStatus: "Bidding status", bidStatusLine: (n, a) => `${n} bidder${n > 1 ? "s have" : " has"} bid · Current highest ${a}`,
       bidTitle: "Place a bid",
@@ -118,6 +122,31 @@
   // 公开显示的价格只给约数：向下取整到千（不足千取整到百）再加 +，如 8999 → $8,000+，不露具体金额
   const fmtApprox = (n) => { const v = Number(n); const step = v >= 1000 ? 1000 : 100; return "$" + (Math.floor(v / step) * step).toLocaleString("en-US") + "+"; };
   const itemLabel = (n) => "Item #" + String(n).padStart(3, "0");
+  const itemTitle = (it) => (it && lang === "en" && it.title_en) ? it.title_en : (it ? (it.title || "") : "");
+  // 访客地区：先用 IP 归属地判断（ipapi.co 免费接口），拿不到时用时区兜底。
+  // 中国大陆（CN）买家看微信视频号链接，其他地区看 Instagram 链接；
+  // 首选链接没填时自动用另一个兜底。地区判断是异步的，先按非中国渲染，
+  // 判断出是中国后自动重渲染把链接换过来。
+  let regionCC = "";
+  async function detectRegion() {
+    try {
+      const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 2500);
+      const r = await fetch("https://ipapi.co/json/", { signal: ctrl.signal }); clearTimeout(to);
+      if (r && r.ok) { const j = await r.json(); if (j && j.country_code) return String(j.country_code).toUpperCase(); }
+    } catch {}
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (["Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "Asia/Kashgar"].includes(tz)) return "CN";
+    } catch {}
+    return "";
+  }
+  function pickVideo(it) {
+    if (!it) return null;
+    if (regionCC === "CN" && it.video_url_wechat) return { url: it.video_url_wechat, key: "watchVideoWechat" };
+    if (it.video_url) return { url: it.video_url, key: "watchVideo" };
+    if (it.video_url_wechat) return { url: it.video_url_wechat, key: "watchVideoWechat" };
+    return null;
+  }
   const paddleLabel = (n) => "Buyer #" + String(n).padStart(3, "0");
 
   // ---------------- 演示模式本地数据 ----------------
@@ -148,8 +177,13 @@
 
   async function fetchItems() {
     if (!live) { const d = loadDemo(); return d.items; }
-    const { data, error } = await sb.from("items").select("*").order("item_no");
-    if (error) { console.error(error); alert(t("loadItemsFail")); return []; }
+    const data = [];
+    for (let off = 0; ; off += 1000) {
+      const { data: page, error } = await sb.from("items").select("*").order("item_no").range(off, off + 999);
+      if (error) { console.error(error); alert(t("loadItemsFail")); return []; }
+      data.push(...(page || []));
+      if (!page || page.length < 1000) break;
+    }
     for (const it of data) {
       const { data: comps } = await sb.from("reference_comps").select("*").eq("item_id", it.id).order("price", { ascending: false });
       it.comps = comps || [];
@@ -189,8 +223,8 @@
         <div class="body">
           <span class="badge">${t("bidding")}</span>
           <p class="meta">${itemLabel(it.item_no)}</p>
-          <h3>${it.title}</h3>
-          ${it.video_url ? `<p class="meta"><a href="${it.video_url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t("watchVideo")}</a></p>` : ""}
+          <h3>${itemTitle(it)}</h3>
+          ${(() => { const v = pickVideo(it); return v ? `<p class="meta"><a href="${v.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t(v.key)}</a></p>` : ""; })()}
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bids.length ? t("bidders", bids.length) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
@@ -212,6 +246,41 @@
 
   // ---------------- 详情 + 出价 ----------------
   let currentDetailId = null;
+  // 浏览记录：登录买家在某件藏品详情页停留满 3 秒记一次；离开时回填最长停留秒数。
+  // 未登录浏览无法归属到买家，不记录（浏览本身仍开放）。
+  let detailViewTimer = null, detailOpenedAt = null, detailRecordedId = null;
+  const viewRecordedKeys = new Set();
+  function clearDetailViewTimer() { if (detailViewTimer) { clearTimeout(detailViewTimer); detailViewTimer = null; } }
+  async function flushDetailViewDuration() {
+    if (!detailRecordedId || !detailOpenedAt) return;
+    const secs = Math.floor((Date.now() - detailOpenedAt) / 1000);
+    const itemId = detailRecordedId; detailRecordedId = null;
+    if (secs < 3 || !buyer) return;
+    if (!live) {
+      const d = loadDemo(); const v = (d.views || []).find(x => x.buyer_id === buyer.id && x.item_id === itemId);
+      if (v) { v.max_dwell_seconds = Math.max(Number(v.max_dwell_seconds) || 0, secs); saveDemo(d); }
+      return;
+    }
+    try { await sb.rpc("update_item_view_duration", { p_buyer_id: buyer.id, p_item_id: itemId, p_seconds: secs }); } catch {}
+  }
+  function startDetailViewTracking(it) {
+    clearDetailViewTimer(); detailOpenedAt = Date.now();
+    if (!buyer) return;
+    const key = buyer.id + ":" + it.id;
+    if (viewRecordedKeys.has(key)) { detailRecordedId = it.id; return; }
+    detailViewTimer = setTimeout(async () => {
+      viewRecordedKeys.add(key); detailRecordedId = it.id;
+      if (!live) {
+        const d = loadDemo(); d.views = d.views || [];
+        const v = d.views.find(x => x.buyer_id === buyer.id && x.item_id === it.id);
+        if (v) { v.view_count = (Number(v.view_count) || 0) + 1; v.last_viewed_at = new Date().toISOString(); v.max_dwell_seconds = Math.max(Number(v.max_dwell_seconds) || 0, 3); }
+        else d.views.push({ buyer_id: buyer.id, item_id: it.id, item_no: it.item_no, title: it.title, view_count: 1, first_viewed_at: new Date().toISOString(), last_viewed_at: new Date().toISOString(), max_dwell_seconds: 3 });
+        saveDemo(d); return;
+      }
+      try { await sb.rpc("record_item_view", { p_buyer_id: buyer.id, p_item_id: it.id }); } catch {}
+    }, 3000);
+  }
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   async function showDetail(id) {
     const it = items.find(x => x.id === id); if (!it) return;
     currentDetailId = id;
@@ -223,8 +292,8 @@
       <div class="detail-photo"><img id="detailMain" src="${ph[0]}" style="max-width:100%"></div>
       ${ph.length > 1 ? `<div class="thumb-row">${ph.map(u => `<img class="thumb" src="${u}" alt="">`).join("")}</div>` : ""}` : `<div class="detail-photo">${t("photoSlotLong")}</div>`; })()}
       <span class="badge">${t("bidding")}</span> <span class="meta">${itemLabel(it.item_no)}</span>
-      <h2>${it.title}</h2>
-      ${it.video_url ? `<p><a href="${it.video_url}" target="_blank" rel="noopener">${t("watchVideo")}</a></p>` : ""}
+      <h2>${itemTitle(it)}</h2>
+      ${(() => { const v = pickVideo(it); return v ? `<p><a href="${v.url}" target="_blank" rel="noopener">${t(v.key)}</a></p>` : ""; })()}
       <p class="meta">${t("era")}：${it.era || ""} · ${t("category")}：${it.category || ""} · ${t("condition")}：${it.condition || ""}</p>
       <p>${it.description || ""}</p>
       <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span></p>
@@ -239,11 +308,12 @@
       <button id="bidBtn">${t("submitBid")}</button> <span id="bidMsg" class="msg"></span>`}
     `;
     tickCountdowns();
+    startDetailViewTracking(it);
     const btn = $("bidBtn");
     if (btn) btn.onclick = () => placeBid(it);
     document.querySelectorAll("#detail .thumb").forEach(th => th.onclick = () => { const m = $("detailMain"); if (m) m.src = th.src; });
   }
-  $("backBtn").onclick = () => { currentDetailId = null; $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
+  $("backBtn").onclick = async () => { await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null; $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
 
   async function placeBid(it) {
     const msg = $("bidMsg");
@@ -274,6 +344,9 @@
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.add("hidden"); }));
   function showBuyer() {
     const has = !!buyer;
+    // 语言切换按钮排在注册按钮前面；登录后 authBar 隐藏，把按钮移到 userBar 最前面，保证登录后也能切换
+    const lt = $("langToggle");
+    if (lt) { const host = has ? $("userBar") : $("authBar"); if (host && lt.parentElement !== host) host.prepend(lt); }
     $("authBar").classList.toggle("hidden", has);
     $("userBar").classList.toggle("hidden", !has);
     $("buyerBox").classList.toggle("hidden", !has);
@@ -374,7 +447,8 @@
   function chatItemText(itemNo) {
     if (!itemNo) return t("generalChat");
     const it = items.find(x => x.item_no === itemNo);
-    return itemLabel(itemNo) + (it ? " — " + it.title : "");
+    const nm = it ? ((chatCtx && chatCtx.mode === "buyer") ? itemTitle(it) : it.title) : "";
+    return itemLabel(itemNo) + (it ? " — " + nm : "");
   }
   function openChat(ctx) {
     chatCtx = ctx;
@@ -448,7 +522,7 @@
     }
     const sel = $("chatItemSel");
     sel.innerHTML = `<option value=''>${t("msgNoItem")}</option>` +
-      items.map(it => `<option value="${it.id}">${itemLabel(it.item_no)} — ${it.title}</option>`).join("");
+      items.map(it => `<option value="${it.id}">${itemLabel(it.item_no)} — ${itemTitle(it)}</option>`).join("");
     const pre = currentDetailId ? items.find(x => x.id === currentDetailId) : null;
     if (pre) sel.value = pre.id;
     openChat({ mode: "buyer", buyerId: buyer.id, itemId: sel.value || null, itemNo: pre ? pre.item_no : null });
@@ -567,8 +641,15 @@
       box.after(eb); eb.classList.add("hidden"); editingItemId = null;
     }
     if (!live) { box.innerHTML = "<p class='msg'>演示模式：卖家主页只在正式站可用。</p>"; return; }
-    const { data, error } = await sb.rpc("seller_list_items", { p_password: sellerPw });
-    if (error) { box.innerHTML = "<p class='msg'>读取藏品失败：" + error.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
+    const data = [];
+    let pageError = null;
+    for (let off = 0; ; off += 1000) {
+      const { data: page, error } = await sb.rpc("seller_list_items", { p_password: sellerPw }).range(off, off + 999);
+      if (error) { pageError = error; break; }
+      data.push(...(page || []));
+      if (!page || page.length < 1000) break;
+    }
+    if (pageError) { box.innerHTML = "<p class='msg'>读取藏品失败：" + pageError.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const groups = { active: [], inactive: [], unsold: [], sold: [] };
     for (const it of data || []) {
@@ -581,7 +662,9 @@
     const renderRow = (it, mode) => {
       const div = document.createElement("div"); div.className = "thread-box";
       div.innerHTML = `<p>${it.cover_url ? `<img src="${it.cover_url}" style="width:64px;height:64px;object-fit:cover;vertical-align:middle"> ` : ""}<strong>${itemLabel(it.item_no)} ${it.title}</strong></p>
+        <p class="meta">英文名：${it.title_en || "（未填，英文界面暂时显示中文名）"}</p>
         ${it.video_url ? `<p class="meta"><a href="${it.video_url}" target="_blank" rel="noopener">▶ 看视频介绍（Instagram）</a></p>` : ""}
+        ${it.video_url_wechat ? `<p class="meta"><a href="${it.video_url_wechat}" target="_blank" rel="noopener">▶ 看视频介绍（微信视频号）</a></p>` : ""}
         <p class="meta">年代：${it.era || ""} · 起拍价：${it.starting_price == null ? "" : "$" + Number(it.starting_price).toLocaleString("en-US")} · 参考价：${it.reference_price == null ? "没有参考价" : "$" + Number(it.reference_price).toLocaleString("en-US")} · 截止：${it.deadline}</p>
         <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}</p>
         ${it.seller_remarks ? `<p class="meta">备注：${it.seller_remarks}</p>` : ""}`;
@@ -631,12 +714,12 @@
   function openItemEditor(it, rowEl) {
     editingItemId = it.id;
     if (rowEl && rowEl.after) rowEl.after($("itemEditBox"));
-    $("editTitle").value = it.title || ""; $("editEra").value = it.era || "";
+    $("editTitle").value = it.title || ""; if ($("editTitleEn")) $("editTitleEn").value = it.title_en || (items.find(x => x.id === it.id) || {}).title_en || ""; $("editEra").value = it.era || "";
     $("editCategory").value = it.category || ""; $("editCondition").value = it.condition || "";
     $("editSize").value = it.size || ""; $("editDesc").value = it.description || "";
     $("editStart").value = it.starting_price == null ? "" : it.starting_price;
     $("editRef").value = it.reference_price == null ? "" : it.reference_price;
-    $("editVideo").value = it.video_url || ""; $("editRemarks").value = it.seller_remarks || "";
+    $("editVideo").value = it.video_url || ""; if ($("editVideoWechat")) $("editVideoWechat").value = it.video_url_wechat || (items.find(x => x.id === it.id) || {}).video_url_wechat || ""; $("editRemarks").value = it.seller_remarks || "";
     const pub = items.find(x => x.id === it.id);
     editPhotoWorking = pub && Array.isArray(pub.photos) && pub.photos.length ? [...pub.photos] : (it.cover_url ? [it.cover_url] : []);
     renderEditPhotoList();
@@ -668,11 +751,13 @@
     const photosJson = finalPhotos;
     const { data: r, error } = await sb.rpc("seller_update_item", {
       p_password: sellerPw, p_item_id: editingItemId, p_title: title,
+      p_title_en: ($("editTitleEn") && $("editTitleEn").value.trim()) || null,
       p_era: $("editEra").value.trim(), p_category: $("editCategory").value.trim(),
       p_condition: $("editCondition").value.trim(), p_size: $("editSize").value.trim(),
       p_description: $("editDesc").value.trim(),
       p_starting_price: num("editStart"), p_reference_price: num("editRef"),
       p_video_url: $("editVideo").value.trim(), p_seller_remarks: $("editRemarks").value.trim(),
+      p_video_url_wechat: ($("editVideoWechat") && $("editVideoWechat").value.trim()) || null,
       p_cover_url: coverUrl, p_photos: photosJson
     });
     if (error || r !== "ok") { $("editMsg").textContent = "保存失败：" + (error ? error.message : (r === "not_editable" ? "这件藏品当前状态不能编辑（只有竞价中和已下架的能编辑）。" : r)); return; }
@@ -681,25 +766,37 @@
   };
   async function loadSellerBuyers() {
     const box = $("sellerBuyers");
-    if (!live) { box.innerHTML = "<p class='msg'>演示模式：买家汇总只在正式站可用。</p>"; return; }
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：买家列表只在正式站可用。</p>"; return; }
     const { data, error } = await sb.rpc("seller_list_buyers", { p_password: sellerPw });
     if (error) { box.innerHTML = "<p class='msg'>读取买家失败：" + error.message + "</p>"; return; }
     if (!data || !data.length) { box.innerHTML = "<p class='msg'>还没有注册买家。</p>"; return; }
     box.innerHTML = "";
+    const fmtTime = (v) => v ? new Date(v).toLocaleString() : "";
     for (const b of data) {
       const div = document.createElement("div"); div.className = "thread-box";
       const bids = Array.isArray(b.bids) ? b.bids : [];
-      div.innerHTML = `<h4>${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""}</h4>
-        <p class="meta">${b.email || ""} · ${b.phone || ""}</p>
+      const viewed = Array.isArray(b.viewed_items) ? b.viewed_items : [];
+      const purchases = Array.isArray(b.purchases) ? b.purchases : [];
+      const chats = Array.isArray(b.chats) ? b.chats : [];
+      const addr = [b.address_street, b.address_city, b.address_state, b.address_postal, b.address_country].filter(Boolean).join(", ");
+      div.innerHTML = `<h4>${paddleLabel(b.paddle_no || 0)} ${esc(b.buyer_name || "")}</h4>
+        <p class="meta">个人信息：${esc(b.email || "")} · ${esc(b.phone || "")}${addr ? " · 地址：" + esc(addr) : ""}</p>
+        <p class="meta">注册时间：${b.registered_at ? fmtTime(b.registered_at) : "（运行 fix-buyer-list.sql 后显示）"}</p>
         <p class="meta">出价汇总：共 ${Number(b.total_bids) || 0} 笔（待确认 ${Number(b.pending_count) || 0} · 已确认 ${Number(b.confirmed_count) || 0} · 已作废 ${Number(b.void_count) || 0}）${b.max_amount != null ? " · 最高出价 $" + Number(b.max_amount).toLocaleString("en-US") : ""}</p>
-        ${bids.length ? `<ul>${bids.map(x => `<li>${itemLabel(x.item_no)} ${x.title || ""} — $${Number(x.amount).toLocaleString("en-US")} · ${statusZhFull[x.status] || x.status} · ${new Date(x.created_at).toLocaleString()}</li>`).join("")}</ul>` : "<p class='meta'>暂无出价记录。</p>"}
+        ${bids.length ? `<p class="meta">出价明细：</p><ul>${bids.map(x => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")} — $${Number(x.amount).toLocaleString("en-US")} · ${statusZhFull[x.status] || x.status} · ${fmtTime(x.created_at)}</li>`).join("")}</ul>` : "<p class='meta'>暂无出价记录。</p>"}
+        <p class="meta">浏览过的藏品（停留超过 3 秒）：</p>
+        ${viewed.length ? `<ul>${viewed.map(x => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")} · 看过 ${Number(x.view_count) || 1} 次 · 最近 ${fmtTime(x.last_viewed_at)}${x.max_dwell_seconds != null ? " · 最长停留 " + Number(x.max_dwell_seconds) + " 秒" : ""}</li>`).join("")}</ul>` : "<p class='meta'>暂无记录。注：浏览记录从本功能上线后开始积累，且只记录登录状态下的浏览；未登录浏览无法归属到具体买家。</p>"}
+        <p class="meta">曾购买过的藏品：</p>
+        ${purchases.length ? `<ul>${purchases.map(x => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")}${x.amount != null ? " — 成交出价 $" + Number(x.amount).toLocaleString("en-US") : ""}</li>`).join("")}</ul>` : "<p class='meta'>暂无。注：藏品标记为已成交后，若该买家是这件藏品出价最高且已确认（confirmed）的买家，或卖家在后台把藏品的成交买家指定为他，会显示在这里。</p>"}
+        <p class="meta">聊天记录：</p>
+        ${chats.length ? `<ul>${chats.map(x => `<li>[${x.sender === "seller" ? "卖家" : "买家"}] ${x.item_no != null ? itemLabel(x.item_no) + " " + esc(x.title || "") : "通用咨询"} · ${fmtTime(x.created_at)}<br>${esc(x.body || "")}</li>`).join("")}</ul>` : "<p class='meta'>暂无聊天记录。</p>"}
         <label>评分
           <select class="revRating">
             <option value="">未评</option>
             ${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${b.rating === n ? "selected" : ""}>${n} 分</option>`).join("")}
           </select>
         </label>
-        <label>评价 <textarea class="revComment" rows="2" placeholder="只有你能看到">${b.review_comment || ""}</textarea></label>
+        <label>评价 <textarea class="revComment" rows="2" placeholder="只有你能看到">${esc(b.review_comment || "")}</textarea></label>
         <button class="btn-secondary revSave">保存评价</button> <span class="msg revMsg"></span>`;
       div.querySelector(".revSave").onclick = async () => {
         const rating = div.querySelector(".revRating").value;
@@ -753,9 +850,9 @@
     const iso = (d) => d.toISOString().slice(0, 10);
     if (!live) {
       const d = loadDemo();
-      d.items.push({ id: "demo-" + d.nextItemNo, item_no: d.nextItemNo++, title, era: $("newEra").value.trim(),
+      d.items.push({ id: "demo-" + d.nextItemNo, item_no: d.nextItemNo++, title, title_en: ($("newTitleEn") && $("newTitleEn").value.trim()) || null, era: $("newEra").value.trim(),
         category: "", condition: "", description: "", starting_price: Number($("newStart").value) || null,
-        reference_price: null, cover_url: null, photos: [], video_url: ($("newVideo") && $("newVideo").value.trim()) || null,
+        reference_price: null, cover_url: null, photos: [], video_url: ($("newVideo") && $("newVideo").value.trim()) || null, video_url_wechat: ($("newVideoWechat") && $("newVideoWechat").value.trim()) || null,
         status: "bidding", listed_at: iso(listed), deadline: iso(deadline), comps: [] });
       saveDemo(d); $("sellerMsg").textContent = "已上架（演示模式），编号自动生成，截止 = 上架 + 2 个月。"; renderGrid(); return;
     }
@@ -779,7 +876,9 @@
       p_starting_price: Number($("newStart").value) || null,
       p_cover_url: urls[0] || null,
       p_photos: urls,
-      p_video_url: ($("newVideo") && $("newVideo").value.trim()) || null
+      p_video_url: ($("newVideo") && $("newVideo").value.trim()) || null,
+      p_video_url_wechat: ($("newVideoWechat") && $("newVideoWechat").value.trim()) || null,
+      p_title_en: ($("newTitleEn") && $("newTitleEn").value.trim()) || null
     });
     $("sellerMsg").textContent = error ? ("上架失败：" + error.message) : ("已上架，编号 Item #" + String(newNo).padStart(3, "0") + "，截止 = 上架 + 2 个月。");
     if (!error) { renderGrid(); loadSellerItems(); }
@@ -793,4 +892,5 @@
   };
   applyI18n();
   showBuyer(); renderGrid();
+  detectRegion().then(cc => { if (cc && cc !== regionCC) { regionCC = cc; renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
 })();

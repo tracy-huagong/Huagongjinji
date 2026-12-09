@@ -20,12 +20,12 @@
   <h1>华工锦集 · 一口价拍卖</h1>
   <p class="sub" data-i18n="tagline">中国古董拍卖 · 浏览不需要注册 · 不收押金 · 页面内不付款，验货满意后再付款</p>
   <p id="modeNote" class="mode-note"></p>
-  <p><button id="langToggle" class="btn-secondary">EN</button></p>
 </header>
 
 <main id="buyerView">
   <section class="card" id="registerCard">
     <div id="authBar">
+      <button id="langToggle" class="btn-secondary">EN</button>
       <button id="openRegBtn" data-i18n="register">注册</button>
       <button id="openLoginBtn" class="btn-secondary" data-i18n="login">登录</button>
       <span class="auth-hint" data-i18n="authHint">出价前请先注册或登录</span>
@@ -85,7 +85,8 @@
 <footer>
   <p data-i18n="footerRule">每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。</p>
   <p><button id="contactBtn" data-i18n="contactSeller">联系卖家</button></p>
-  <p data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
+  <p data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：Tracy华州房产经纪人（扫下方二维码添加）</p>
+  <p><img src="wechat-qr.jpg" alt="WeChat QR" style="width:140px;height:auto"><br><span class="meta" data-i18n="wechatScan">微信扫码添加：Tracy华州房产经纪人</span></p>
   <p><a href="#" id="sellerEntry" data-i18n="sellerEntry">卖家入口</a></p>
 </footer>
 
@@ -123,7 +124,8 @@
       </label>
       <button id="chatSend" data-i18n="send">发送</button>
       <p id="chatMsg" class="msg"></p>
-      <p class="meta" data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a></p>
+      <p class="meta" data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：Tracy华州房产经纪人（扫下方二维码添加）</p>
+      <p><img src="wechat-qr.jpg" alt="WeChat QR" style="width:110px;height:auto"></p>
     </div>
   </div>
 </div>
@@ -138,6 +140,7 @@
   <div id="itemEditBox" class="hidden">
     <h3>编辑藏品（竞价中 / 已下架可编辑）</h3>
     <label>名称 <input id="editTitle"></label>
+    <label>英文名（可空，买家切到英文时显示；不填则显示中文名） <input id="editTitleEn"></label>
     <label>年代 <input id="editEra"></label>
     <label>类别 <input id="editCategory"></label>
     <label>品相 <input id="editCondition"></label>
@@ -145,7 +148,8 @@
     <label>描述 <textarea id="editDesc" rows="3"></textarea></label>
     <label>起拍价（USD） <input id="editStart" type="number" min="0"></label>
     <label>参考价（USD，可空） <input id="editRef" type="number" min="0"></label>
-    <label>视频链接（可空） <input id="editVideo" type="url"></label>
+    <label>视频链接（可空，Instagram） <input id="editVideo" type="url"></label>
+    <label>微信视频链接（可空，微信视频号；中国大陆访客点视频时打开这个） <input id="editVideoWechat" type="url"></label>
     <label>添加照片（选的新照片会追加到现有照片后面，总数最多 20 张，第一张为封面） <input id="editPhotos" type="file" accept="image/*" multiple></label>
     <p class="meta" id="editPhotoInfo"></p>
     <div id="editPhotoList" class="thumb-row"></div>
@@ -162,17 +166,19 @@
   <div id="sellerBidsWrap" class="hidden">
     <div id="sellerBids"><p class="msg">进入卖家视图后加载。</p></div>
   </div>
-  <h3 class="collapse-head" data-target="sellerBuyersWrap">买家汇总与评价 <span class="arrow">▸</span></h3>
+  <h3 class="collapse-head" data-target="sellerBuyersWrap">买家列表（个人信息 · 注册时间 · 浏览 · 购买 · 聊天 · 评价） <span class="arrow">▸</span></h3>
   <div id="sellerBuyersWrap" class="hidden">
     <div id="sellerBuyers"><p class="msg">进入卖家视图后加载。</p></div>
   </div>
   <div id="addItemBox" class="hidden">
   <h3>新增藏品（自动编号 Item #002、#003…，自动设上架后 2 个月截止）</h3>
   <label>名称 <input id="newTitle"></label>
+  <label>英文名（可选，买家切到英文时显示；不填则显示中文名） <input id="newTitleEn"></label>
   <label>年代 <input id="newEra"></label>
   <label>起拍价（USD） <input id="newStart" type="number" min="0"></label>
   <label>照片（可多选，最多 20 张，第一张为封面） <input id="newPhotos" type="file" accept="image/*" multiple></label>
   <label>视频链接（可选，粘贴 Instagram 视频链接，买家会在藏品名下面看到「看视频介绍」） <input id="newVideo" type="url" placeholder="https://www.instagram.com/..."></label>
+  <label>微信视频链接（可选，粘贴微信视频号链接；中国大陆访客点视频时打开这个，其他地区打开 Instagram） <input id="newVideoWechat" type="url" placeholder="https://weixin.qq.com/..."></label>
   <button id="newItemBtn">上架</button>
   <p id="sellerMsg" class="msg"></p>
   </div>
