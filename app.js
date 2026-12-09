@@ -364,6 +364,7 @@
   function closeModal(id) { $(id).classList.add("hidden"); }
   $("openRegBtn").onclick = () => openModal("regModal");
   $("openLoginBtn").onclick = () => openModal("loginModal");
+  if ($("forgotPinLink")) $("forgotPinLink").onclick = () => { closeModal("loginModal"); openModal("resetModal"); };
   document.querySelectorAll(".modal-close").forEach(b => b.onclick = () => closeModal(b.dataset.close));
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.add("hidden"); }));
   function showBuyer() {
