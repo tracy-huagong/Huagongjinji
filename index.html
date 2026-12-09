@@ -145,8 +145,9 @@
     <label>起拍价（USD） <input id="editStart" type="number" min="0"></label>
     <label>参考价（USD，可空） <input id="editRef" type="number" min="0"></label>
     <label>视频链接（可空） <input id="editVideo" type="url"></label>
-    <label>照片（不选 = 保留现有；选了 = 整体替换，最多 20 张，第一张为封面） <input id="editPhotos" type="file" accept="image/*" multiple></label>
+    <label>添加照片（选的新照片会追加到现有照片后面，总数最多 20 张，第一张为封面） <input id="editPhotos" type="file" accept="image/*" multiple></label>
     <p class="meta" id="editPhotoInfo"></p>
+    <div id="editPhotoList" class="thumb-row"></div>
     <label>卖家备注（只有你能看到） <textarea id="editRemarks" rows="2"></textarea></label>
     <button id="editSaveBtn">保存修改</button>
     <button id="editCancelBtn" class="btn-secondary">取消</button>

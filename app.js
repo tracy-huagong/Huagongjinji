@@ -534,6 +534,21 @@
 
   // ---------------- 卖家主页：藏品三分类 / 编辑 / 买家汇总评价 ----------------
   let editingItemId = null;
+  let editPhotoWorking = [];
+  function renderEditPhotoList() {
+    const box = $("editPhotoList"); if (!box) return;
+    box.innerHTML = "";
+    editPhotoWorking.forEach((u, idx) => {
+      const wrap = document.createElement("span"); wrap.style.cssText = "position:relative;display:inline-block";
+      wrap.innerHTML = `<img class="thumb" src="${u}" alt="">`;
+      const x = document.createElement("button"); x.textContent = "×"; x.className = "btn-secondary";
+      x.style.cssText = "position:absolute;top:-6px;right:-6px;padding:0 6px;border-radius:50%";
+      x.title = "删除这张";
+      x.onclick = () => { editPhotoWorking.splice(idx, 1); renderEditPhotoList(); };
+      wrap.appendChild(x); box.appendChild(wrap);
+    });
+    if ($("editPhotoInfo")) $("editPhotoInfo").textContent = "现有照片 " + editPhotoWorking.length + " 张（点照片右上角 × 删除；下面选的新照片会追加到后面，第一张为封面）。";
+  }
   const statusZhFull = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
   async function loadSellerItems() {
     const box = $("sellerItems");
@@ -598,8 +613,8 @@
     $("editRef").value = it.reference_price == null ? "" : it.reference_price;
     $("editVideo").value = it.video_url || ""; $("editRemarks").value = it.seller_remarks || "";
     const pub = items.find(x => x.id === it.id);
-    const photoN = pub && Array.isArray(pub.photos) && pub.photos.length ? pub.photos.length : (it.cover_url ? 1 : 0);
-    if ($("editPhotoInfo")) $("editPhotoInfo").textContent = "现有照片 " + photoN + " 张。不选新照片 = 保留现有；选了 = 整体替换，第一张为封面。";
+    editPhotoWorking = pub && Array.isArray(pub.photos) && pub.photos.length ? [...pub.photos] : (it.cover_url ? [it.cover_url] : []);
+    renderEditPhotoList();
     if ($("editPhotos")) $("editPhotos").value = "";
     $("editMsg").textContent = "";
     $("itemEditBox").classList.remove("hidden");
@@ -611,21 +626,21 @@
     const title = $("editTitle").value.trim();
     if (!title) { $("editMsg").textContent = "名称不能为空。"; return; }
     const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
-    let coverUrl = null, photosJson = null;
-    const files = [...(($("editPhotos") && $("editPhotos").files) || [])].slice(0, 20);
+    const files = [...(($("editPhotos") && $("editPhotos").files) || [])].slice(0, Math.max(0, 20 - editPhotoWorking.length));
+    const finalPhotos = [...editPhotoWorking];
     if (files.length) {
       $("editMsg").textContent = "正在上传照片…";
-      const urls = [];
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         const ext = ((f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
         const path = `edit-${Date.now()}-${i}.${ext}`;
         const { error: upErr } = await sb.storage.from("items").upload(path, f, { contentType: f.type || "image/jpeg" });
         if (upErr) { $("editMsg").textContent = "照片上传失败：" + upErr.message; return; }
-        urls.push(sb.storage.from("items").getPublicUrl(path).data.publicUrl);
+        finalPhotos.push(sb.storage.from("items").getPublicUrl(path).data.publicUrl);
       }
-      coverUrl = urls[0]; photosJson = urls;
     }
+    const coverUrl = finalPhotos.length ? finalPhotos[0] : null;
+    const photosJson = finalPhotos;
     const { data: r, error } = await sb.rpc("seller_update_item", {
       p_password: sellerPw, p_item_id: editingItemId, p_title: title,
       p_era: $("editEra").value.trim(), p_category: $("editCategory").value.trim(),
