@@ -967,7 +967,9 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     editingItemId = it.id;
     if (rowEl && rowEl.after) rowEl.after($("itemEditBox"));
     $("editTitle").value = it.title || ""; if ($("editTitleEn")) $("editTitleEn").value = it.title_en || (items.find(x => x.id === it.id) || {}).title_en || ""; $("editEra").value = it.era || "";
-    $("editCategory").value = it.category || ""; $("editCondition").value = it.condition || "";
+    const ecSel = $("editCategory"); const catVal = it.category || "";
+    if (catVal && ![...ecSel.options].some(o => o.value === catVal)) { const op = document.createElement("option"); op.value = catVal; op.textContent = catVal; ecSel.appendChild(op); }
+    ecSel.value = catVal; $("editCondition").value = it.condition || "";
     $("editSize").value = it.size || ""; $("editDesc").value = it.description || "";
     $("editStart").value = it.starting_price == null ? "" : it.starting_price;
     $("editRef").value = it.reference_price == null ? "" : it.reference_price;
@@ -1330,7 +1332,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!live) {
       const d = loadDemo();
       d.items.push({ id: "demo-" + d.nextItemNo, item_no: d.nextItemNo++, title, title_en: ($("newTitleEn") && $("newTitleEn").value.trim()) || null, era: $("newEra").value.trim(),
-        category: "", condition: "", description: "", starting_price: Number($("newStart").value) || null,
+        category: ($("newCategory") && $("newCategory").value) || "", condition: "", description: "", starting_price: Number($("newStart").value) || null,
         reference_price: null, cover_url: null, photos: [], video_url: ($("newVideo") && $("newVideo").value.trim()) || null, video_url_wechat: ($("newVideoWechat") && $("newVideoWechat").value.trim()) || null,
         status: "bidding", listed_at: iso(listed), deadline: iso(deadline), comps: [] });
       saveDemo(d); $("sellerMsg").textContent = "已上架（演示模式），编号自动生成，截止 = 上架 + 2 个月。"; renderGrid(); return;
@@ -1352,7 +1354,8 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       p_video_url_wechat: ($("newVideoWechat") && $("newVideoWechat").value.trim()) || null,
       p_title_en: ($("newTitleEn") && $("newTitleEn").value.trim()) || null,
       p_cost_price: ($("newCost") && Number($("newCost").value)) || null,
-      p_min_price: ($("newMin") && Number($("newMin").value)) || null
+      p_min_price: ($("newMin") && Number($("newMin").value)) || null,
+      p_category: ($("newCategory") && $("newCategory").value) || null
     });
     $("sellerMsg").textContent = error ? ("上架失败：" + error.message) : ("已上架，编号 Item #" + String(newNo).padStart(3, "0") + "，截止 = 上架 + 2 个月。");
     if (!error) { renderGrid(); loadSellerItems(); }
