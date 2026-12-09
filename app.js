@@ -16,7 +16,7 @@
   let lang = localStorage.getItem("hgj_lang") || (((navigator.language || "").toLowerCase().startsWith("en")) ? "en" : "zh");
   const I18N = {
     zh: {
-      tagline: "中国古董拍卖 · 浏览不需要注册 · 不收押金 · 页面内不付款，验货满意后再付款",
+      tagline: "中国古董拍卖 · 浏览不需要注册 · 不收押金 · 不收买家佣金 · 页面内不付款，验货满意后再付款",
       register: "注册", login: "登录", logout: "退出登录", authHint: "出价前请先注册或登录",
       pinSetHint: "你的账号还没设 PIN 码，设置后登录需要 PIN，更安全：", pinLabel: "PIN 码（4–6 位数字）", pinLabelShort: "PIN 码", setPin: "设置 PIN",
       addrTitle: "收货地址（出价前填写，只有卖家能看到，你可随时修改）",
@@ -62,7 +62,7 @@
       msgLoadFail: "留言加载失败，请稍后再试。", msgEmpty: "请先写留言内容。", msgSent: "已发送，卖家会回复你。", sendFail: "发送没有成功，请稍后再试。"
     },
     en: {
-      tagline: "Chinese Antique Auction · Browsing is open, no registration needed · No deposit · No payment on this page — pay after inspection",
+      tagline: "Chinese Antique Auction · Browsing is open, no registration needed · No deposit · No buyer's premium · No payment on this page — pay after inspection",
       register: "Register", login: "Log in", logout: "Log out", authHint: "Please register or log in before bidding",
       pinSetHint: "Your account has no PIN yet. Set one — you will need it to log in, which is safer:", pinLabel: "PIN (4–6 digits)", pinLabelShort: "PIN", setPin: "Set PIN",
       addrTitle: "Shipping address (fill in before bidding; only the seller can see it, editable anytime)",
@@ -302,14 +302,12 @@
         <div class="body">
           <span class="badge">${t("bidding")}</span>
           <p class="meta">${itemLabel(it.item_no)}</p>
-          <h3>${itemTitle(it)}${newBadgeHtml(it)}</h3>
+          <h3>${itemTitle(it)}${newBadgeHtml(it)} <button class="icon-btn favBtn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></h3>
           ${(() => { const v = pickVideo(it); return v ? `<p class="meta"><a href="${v.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t(v.key)}</a></p>` : ""; })()}
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
-          <p class="meta"><button class="icon-btn calBtn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button> <button class="icon-btn favBtn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></p>
         </div>`;
-      card.querySelector(".calBtn").onclick = (e) => { e.stopPropagation(); downloadICS(it); };
       const fbtn = card.querySelector(".favBtn");
       fbtn.onclick = async (e) => {
         e.stopPropagation();
