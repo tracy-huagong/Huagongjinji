@@ -301,7 +301,6 @@
         <div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
         <div class="body">
           <span class="badge">${t("bidding")}</span>
-          <p class="meta">${itemLabel(it.item_no)}</p>
           <h3>${itemTitle(it)}${newBadgeHtml(it)} <button class="icon-btn favBtn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></h3>
           ${(() => { const v = pickVideo(it); return v ? `<p class="meta"><a href="${v.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t(v.key)}</a></p>` : ""; })()}
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
@@ -336,12 +335,24 @@
         <div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
         <div class="body">
           <span class="badge">${t("bidding")}</span>
-          <p class="meta">${itemLabel(it.item_no)}</p>
-          <h3>${itemTitle(it)}${newBadgeHtml(it)}</h3>
+          <h3>${itemTitle(it)}${newBadgeHtml(it)} <button class="icon-btn favBtn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button></h3>
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
         </div>`;
+        const f2 = c2.querySelector(".favBtn");
+        f2.onclick = async (e) => {
+          e.stopPropagation();
+          if (!buyer) { openModal("loginModal"); return; }
+          if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); }
+          else {
+            const { data: r, error } = await sb.rpc("toggle_favorite", { p_buyer_id: buyer.id, p_item_id: it.id });
+            if (error) return;
+            if (r === "added") myFavIds.add(it.id); else myFavIds.delete(it.id);
+          }
+          const on = myFavIds.has(it.id);
+          f2.textContent = on ? "♥" : "♡"; f2.classList.toggle("faved", on);
+        };
         c2.onclick = () => showDetail(it.id);
         ngrid.appendChild(c2);
       }
@@ -359,7 +370,7 @@
         const card = document.createElement("div"); card.className = "item-card";
         card.innerHTML = `<div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
           <div class="body"><span class="badge">${lang === "en" ? "Sold" : "已售出"}</span>
-          <p class="meta">${itemLabel(it.item_no)}</p><h3>${itemTitle(it)}</h3>
+          <h3>${itemTitle(it)}</h3>
           <p class="meta">${it.sold_price == null ? "" : t("soldPriceLabel") + fmt(it.sold_price)}</p></div>`;
         box.appendChild(card);
       });
