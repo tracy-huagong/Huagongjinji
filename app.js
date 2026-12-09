@@ -29,12 +29,13 @@
       backupContact: '备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a>',
       sellerEntry: "卖家入口", addrLabel: "地址", editInfo: "编辑注册信息", saveInfo: "保存修改",
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
-  editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存失败：",
+  editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
       pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
+      generalChat: "通用咨询", aboutItem: "对应藏品：",
       bidding: "竞价中", photoSlot: "照片槽<br>（待放真实照片）",
       photoSlotLong: "照片槽（待放真实照片，首图为封面，最多 20 张 + 1 段约 1 分钟视频）",
       refPrice: "参考价：", noRef: "没有参考价", curHigh: "当前最高：", noBids: "暂无出价",
@@ -47,16 +48,16 @@
       bidNote: "出价只有一次机会，请慎重出价。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废。不收押金、页面内不付款，验货满意后再付款。",
       expired: "已到期，不再接受新出价。", bidAmount: "出价（USD）", submitBid: "提交出价",
       loginFirst: "请先注册或登录。", addrFirst: "出价前请先在首页填写收货地址。", invalidAmount: "请输入有效金额。",
-      alreadyBid: "你已对这件藏品出过价，出价只有一次机会。", addrRequiredBid: "出价前请先填写收货地址。",
-      itemClosed: "这件藏品已截止或下架。", bidOk: "已提交。卖家会联系你确认，确认后才正式生效。",
-      submitFail: "提交失败：", loadItemsFail: "读取藏品失败：",
-      regRequired: "姓名、电话、邮箱都必填。", pinRule: "请设置 4–6 位数字 PIN 码。", regFail: "注册失败：",
+      alreadyBid: "你已出价 — 每位买家对每件藏品只有一次出价机会。", bidFailGeneric: "提交没有成功，请稍后再试，或联系卖家。", addrRequiredBid: "出价前请先填写收货地址。",
+      itemClosed: "这件藏品已截止或下架。", bidOk: "出价成功！卖家会联系你确认，确认后才正式生效。",
+      submitFail: "提交没有成功，请稍后再试。", loadItemsFail: "藏品加载失败，请刷新页面重试。",
+      regRequired: "姓名、电话、邮箱都必填。", pinRule: "请设置 4–6 位数字 PIN 码。", regFail: "注册没有成功，请稍后再试。",
       alreadyReg: "这个邮箱或电话已注册，PIN 不对。请直接用「登录」，或输入注册时设的 PIN。",
       pinWrong: "PIN 不正确。", buyerNotFound: "没找到这个买家，请先注册。", buyerNotFoundPin: "没找到这个买家，或 PIN 不正确。",
       pinRuleShort: "请输入 4–6 位数字 PIN。", pinSetFail: "设置失败：账号可能已设过 PIN（如需修改请联系卖家）。",
       addrRequired: "地址请至少填街道、城市、国家。", addrSaved: "地址已保存。",
       seller: "卖家", me: "我", noMessages: "还没有留言，在下面写第一条吧。",
-      msgLoadFail: "读取留言失败：", msgEmpty: "请先写留言内容。", msgSent: "已发送，卖家会回复你。", sendFail: "发送失败："
+      msgLoadFail: "留言加载失败，请稍后再试。", msgEmpty: "请先写留言内容。", msgSent: "已发送，卖家会回复你。", sendFail: "发送没有成功，请稍后再试。"
     },
     en: {
       tagline: "Chinese Antique Auction · Browsing is open, no registration needed · No deposit · No payment on this page — pay after inspection",
@@ -72,12 +73,13 @@
       backupContact: 'Backup contact: Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a>',
       sellerEntry: "Seller entry", addrLabel: "Address", editInfo: "Edit my info", saveInfo: "Save changes",
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
-  editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save failed: ",
+  editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
       pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
+      generalChat: "General inquiry", aboutItem: "About: ",
       bidding: "Bidding", photoSlot: "Photo slot<br>(real photos coming)",
       photoSlotLong: "Photo slot (real photos coming — first photo is the cover, up to 20 photos + 1 short video)",
       refPrice: "Reference price: ", noRef: "No reference price", curHigh: "Current highest: ", noBids: "No bids yet",
@@ -90,16 +92,16 @@
       bidNote: "You get only one bid — please bid carefully. A submitted bid is an expression of interest only; it becomes official after the seller contacts you to confirm. No reply within 48 hours voids it. No deposit and no payment on this page — pay after you have inspected the item and are satisfied.",
       expired: "This item has expired and no longer accepts bids.", bidAmount: "Your bid (USD)", submitBid: "Submit bid",
       loginFirst: "Please register or log in first.", addrFirst: "Please fill in your shipping address on the home page before bidding.", invalidAmount: "Please enter a valid amount.",
-      alreadyBid: "You have already bid on this item — each buyer gets one bid only.", addrRequiredBid: "Please fill in your shipping address before bidding.",
-      itemClosed: "This item is closed or delisted.", bidOk: "Submitted. The seller will contact you to confirm; the bid is official only after confirmation.",
-      submitFail: "Submission failed: ", loadItemsFail: "Could not load items: ",
-      regRequired: "Name, phone, and email are all required.", pinRule: "Please set a 4–6 digit PIN.", regFail: "Registration failed: ",
+      alreadyBid: "You have already bid — each buyer gets one bid per item.", bidFailGeneric: "Your bid didn't go through. Please try again later, or contact the seller.", addrRequiredBid: "Please fill in your shipping address before bidding.",
+      itemClosed: "This item is closed or delisted.", bidOk: "Bid placed successfully! The seller will contact you to confirm; it becomes official after confirmation.",
+      submitFail: "Submission didn't go through. Please try again later.", loadItemsFail: "Could not load items. Please refresh and try again.",
+      regRequired: "Name, phone, and email are all required.", pinRule: "Please set a 4–6 digit PIN.", regFail: "Registration didn't go through. Please try again later.",
       alreadyReg: "This email or phone is already registered, but the PIN does not match. Please use Log in, or enter the PIN you set when registering.",
       pinWrong: "Incorrect PIN.", buyerNotFound: "Buyer not found. Please register first.", buyerNotFoundPin: "Buyer not found, or incorrect PIN.",
       pinRuleShort: "Please enter a 4–6 digit PIN.", pinSetFail: "Could not set PIN: this account may already have one (contact the seller to change it).",
       addrRequired: "Please fill in at least street, city, and country.", addrSaved: "Address saved.",
       seller: "Seller", me: "Me", noMessages: "No messages yet — write the first one below.",
-      msgLoadFail: "Could not load messages: ", msgEmpty: "Please write your message first.", msgSent: "Sent. The seller will reply here.", sendFail: "Send failed: "
+      msgLoadFail: "Could not load messages. Please try again later.", msgEmpty: "Please write your message first.", msgSent: "Sent. The seller will reply here.", sendFail: "Send didn't go through. Please try again later."
     }
   };
   const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === "function" ? v(...a) : (v != null ? v : k); };
@@ -147,7 +149,7 @@
   async function fetchItems() {
     if (!live) { const d = loadDemo(); return d.items; }
     const { data, error } = await sb.from("items").select("*").order("item_no");
-    if (error) { alert(t("loadItemsFail") + error.message); return []; }
+    if (error) { console.error(error); alert(t("loadItemsFail")); return []; }
     for (const it of data) {
       const { data: comps } = await sb.from("reference_comps").select("*").eq("item_id", it.id).order("price", { ascending: false });
       it.comps = comps || [];
@@ -188,6 +190,7 @@
           <span class="badge">${t("bidding")}</span>
           <p class="meta">${itemLabel(it.item_no)}</p>
           <h3>${it.title}</h3>
+          ${it.video_url ? `<p class="meta"><a href="${it.video_url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t("watchVideo")}</a></p>` : ""}
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bids.length ? t("bidders", bids.length) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
@@ -252,7 +255,7 @@
       return;
     }
     const { data, error } = await sb.rpc("place_bid", { p_buyer_id: buyer.id, p_item_id: it.id, p_amount: amount });
-    if (error) { msg.textContent = t("submitFail") + error.message; return; }
+    if (error) { console.error(error); msg.textContent = /unique|duplicate/i.test(error.message || "") ? t("alreadyBid") : t("bidFailGeneric"); return; }
     msg.textContent = { ok: t("bidOk"),
       already_bid: t("alreadyBid"),
       address_required: t("addrRequiredBid"), item_closed: t("itemClosed") }[data] || data;
@@ -291,7 +294,7 @@
       saveDemo(d); setBuyer(b); return;
     }
     const { data, error } = await sb.rpc("register_buyer", { p_name: name, p_phone: phone, p_email: email, p_pin: pin });
-    if (error) { $("regMsg").textContent = t("regFail") + error.message; return; }
+    if (error) { console.error(error); $("regMsg").textContent = t("regFail"); return; }
     if (!data || !data.length) { $("regMsg").textContent = t("alreadyReg"); return; }
     setBuyer(data[0]);
   };
@@ -344,116 +347,158 @@
     const { data: r, error } = await sb.rpc("update_buyer_info", {
       p_buyer_id: buyer.id, p_name: name, p_phone: phone, p_email: email, p_pin: $("eiPin").value.trim() || null
     });
-    if (error) { $("eiMsg").textContent = t("editFail") + error.message; return; }
+    if (error) { console.error(error); $("eiMsg").textContent = t("editFail"); return; }
     if (r === "duplicate") { $("eiMsg").textContent = t("editDup"); return; }
     if (r === "pin_wrong") { $("eiMsg").textContent = t("pinWrong"); return; }
-    if (r !== "ok") { $("eiMsg").textContent = t("editFail") + r; return; }
+    if (r !== "ok") { $("eiMsg").textContent = t("editFail"); return; }
     setBuyer({ ...buyer, name, phone, email: email.toLowerCase() });
     closeModal("editInfoModal");
     alert(t("editOk"));
   };
 
   // ---------------- 联系卖家（站内留言） ----------------
-  function renderThread(el, rows) {
+  function renderThread(el, rows, names) {
+    const nm = names || { seller: t("seller"), buyer: t("me") };
     el.innerHTML = rows.length ? rows.map(m => `
       <div class="bubble ${m.sender === "seller" ? "from-seller" : "from-buyer"}">
         <p>${m.body}</p>
-        <p class="meta">${m.sender === "seller" ? t("seller") : t("me")}${m.item_no ? " · " + itemLabel(m.item_no) : ""} · ${new Date(m.created_at).toLocaleString()}</p>
+        <p class="meta">${m.sender === "seller" ? nm.seller : nm.buyer}${m.item_no ? " · " + itemLabel(m.item_no) : ""} · ${new Date(m.created_at).toLocaleString()}</p>
       </div>`).join("") : `<p class='msg'>${t("noMessages")}</p>`;
     el.scrollTop = el.scrollHeight;
   }
-  async function loadMyThread() {
-    if (!buyer) return;
-    let rows = [];
+  // ---------------- 对话弹窗（买卖双方共用，按藏品分对话） ----------------
+  let chatCtx = null; // { mode: 'buyer'|'seller', buyerId, buyerLabel, itemId, itemNo }
+  function chatItemText(itemNo) {
+    if (!itemNo) return t("generalChat");
+    const it = items.find(x => x.item_no === itemNo);
+    return itemLabel(itemNo) + (it ? " — " + it.title : "");
+  }
+  function openChat(ctx) {
+    chatCtx = ctx;
+    $("chatTitle").textContent = ctx.mode === "seller" ? ctx.buyerLabel : t("contactSeller");
+    $("chatItemLabel").textContent = t("aboutItem") + chatItemText(ctx.itemNo);
+    $("chatItemRow").classList.toggle("hidden", ctx.mode !== "buyer");
+    $("chatNeedLogin").classList.add("hidden");
+    $("chatMain").classList.remove("hidden");
+    $("chatBody").value = ""; $("chatMsg").textContent = "";
+    openModal("chatModal");
+    refreshChatThread();
+  }
+  async function fetchChatRows() {
+    const ctx = chatCtx; if (!ctx) return [];
     if (!live) {
       const d = loadDemo();
-      rows = (d.messages || []).filter(m => m.buyer_id === buyer.id)
+      return (d.messages || []).filter(m => m.buyer_id === ctx.buyerId && (m.item_id || null) === (ctx.itemId || null))
         .map(m => ({ ...m, item_no: (d.items.find(x => x.id === m.item_id) || {}).item_no || null }));
-    } else {
+    }
+    if (ctx.mode === "buyer") {
       const { data, error } = await sb.rpc("get_my_messages", { p_buyer_id: buyer.id });
-      if (error) { $("msgMsg").textContent = t("msgLoadFail") + error.message; return; }
-      rows = data || [];
+      if (error) { console.error(error); $("chatMsg").textContent = t("msgLoadFail"); return []; }
+      return (data || []).filter(m => (m.item_no || null) === (ctx.itemNo || null));
     }
-    renderThread($("msgThread"), rows);
+    const { data, error } = await sb.rpc("seller_list_messages", { p_password: sellerPw });
+    if (error) { console.error(error); $("chatMsg").textContent = t("msgLoadFail"); return []; }
+    return (data || []).filter(m => m.buyer_id === ctx.buyerId && (m.item_no || null) === (ctx.itemNo || null));
   }
-  $("contactBtn").onclick = async () => {
-    openModal("msgModal");
-    const logged = !!buyer;
-    $("msgNeedLogin").classList.toggle("hidden", logged);
-    $("msgMain").classList.toggle("hidden", !logged);
-    if (logged) {
-      const sel = $("msgItem");
-      sel.innerHTML = `<option value=''>${t("msgNoItem")}</option>` +
-        items.map(it => `<option value="${it.id}">${itemLabel(it.item_no)} — ${it.title}</option>`).join("");
-      await loadMyThread();
-    }
-  };
-  $("msgGoLogin").onclick = () => { closeModal("msgModal"); openModal("loginModal"); };
-  $("msgSend").onclick = async () => {
-    if (!buyer) return;
-    const body = $("msgBody").value.trim();
-    if (!body) { $("msgMsg").textContent = t("msgEmpty"); return; }
-    const itemId = $("msgItem").value || null;
+  async function refreshChatThread() {
+    if (!chatCtx) return;
+    const rows = await fetchChatRows();
+    const names = chatCtx.mode === "seller" ? { seller: t("me"), buyer: "买家" } : { seller: t("seller"), buyer: t("me") };
+    renderThread($("chatThread"), rows, names);
+  }
+  $("chatSend").onclick = async () => {
+    const ctx = chatCtx; if (!ctx) return;
+    const body = $("chatBody").value.trim();
+    if (!body) { $("chatMsg").textContent = t("msgEmpty"); return; }
     if (!live) {
       const d = loadDemo(); if (!d.messages) d.messages = [];
-      d.messages.push({ buyer_id: buyer.id, item_id: itemId, sender: "buyer", body, created_at: new Date().toISOString() });
+      d.messages.push({ buyer_id: ctx.buyerId, item_id: ctx.itemId || null, sender: ctx.mode === "seller" ? "seller" : "buyer", body, created_at: new Date().toISOString() });
       saveDemo(d);
+    } else if (ctx.mode === "buyer") {
+      const { data, error } = await sb.rpc("send_message", { p_buyer_id: buyer.id, p_item_id: ctx.itemId || null, p_body: body });
+      if (error || data !== "ok") { console.error(error || data); $("chatMsg").textContent = t("sendFail"); return; }
     } else {
-      const { data, error } = await sb.rpc("send_message", { p_buyer_id: buyer.id, p_item_id: itemId, p_body: body });
-      if (error || data !== "ok") { $("msgMsg").textContent = t("sendFail") + (error ? error.message : data); return; }
+      const { data, error } = await sb.rpc("seller_reply", { p_password: sellerPw, p_buyer_id: ctx.buyerId, p_item_id: ctx.itemId || null, p_body: body });
+      if (error || data !== "ok") { console.error(error || data); $("chatMsg").textContent = t("sendFail"); return; }
     }
-    $("msgBody").value = ""; $("msgMsg").textContent = t("msgSent");
-    loadMyThread();
+    $("chatBody").value = ""; $("chatMsg").textContent = t("msgSent");
+    refreshChatThread();
+    if (ctx.mode === "seller") loadSellerInbox();
   };
+  $("chatItemSel").onchange = () => {
+    if (!chatCtx || chatCtx.mode !== "buyer") return;
+    const id = $("chatItemSel").value || null;
+    const it = items.find(x => x.id === id);
+    chatCtx.itemId = id; chatCtx.itemNo = it ? it.item_no : null;
+    $("chatItemLabel").textContent = t("aboutItem") + chatItemText(chatCtx.itemNo);
+    refreshChatThread();
+  };
+  $("contactBtn").onclick = async () => {
+    if (!buyer) {
+      chatCtx = null;
+      openModal("chatModal");
+      $("chatTitle").textContent = t("contactSeller");
+      $("chatItemLabel").textContent = "";
+      $("chatNeedLogin").classList.remove("hidden");
+      $("chatMain").classList.add("hidden");
+      return;
+    }
+    const sel = $("chatItemSel");
+    sel.innerHTML = `<option value=''>${t("msgNoItem")}</option>` +
+      items.map(it => `<option value="${it.id}">${itemLabel(it.item_no)} — ${it.title}</option>`).join("");
+    const pre = currentDetailId ? items.find(x => x.id === currentDetailId) : null;
+    if (pre) sel.value = pre.id;
+    openChat({ mode: "buyer", buyerId: buyer.id, itemId: sel.value || null, itemNo: pre ? pre.item_no : null });
+  };
+  $("chatGoLogin").onclick = () => { closeModal("chatModal"); openModal("loginModal"); };
 
   // 卖家收件箱（密码就是进入卖家视图用的那个密码，只存内存，不落盘）
   let sellerPw = null;
   async function loadSellerInbox() {
     const box = $("sellerInbox");
+    let groups = {};
+    const addGroup = (key, g) => { groups[key] = groups[key] || g; return groups[key]; };
     if (!live) {
       const d = loadDemo();
-      const byBuyer = {};
-      (d.messages || []).forEach(m => { (byBuyer[m.buyer_id] = byBuyer[m.buyer_id] || []).push(m); });
-      const ids = Object.keys(byBuyer);
-      box.innerHTML = ids.length ? "" : "<p class='msg'>还没有买家留言。</p>";
-      for (const bid of ids) {
-        const b = d.buyers.find(x => x.id === bid) || {};
-        const rows = byBuyer[bid].map(m => ({ ...m, item_no: (d.items.find(x => x.id === m.item_id) || {}).item_no || null }));
-        const div = document.createElement("div"); div.className = "thread-box";
-        div.innerHTML = `<h4>${b.name || ""} · ${paddleLabel(b.paddle_no || 0)}</h4><div class="thread"></div>
-          <label>回复 <textarea rows="2"></textarea></label> <button>发送回复</button> <span class="msg"></span>`;
-        renderThread(div.querySelector(".thread"), rows);
-        div.querySelector("button").onclick = () => {
-          const body = div.querySelector("textarea").value.trim(); if (!body) return;
-          const dd = loadDemo(); if (!dd.messages) dd.messages = [];
-          dd.messages.push({ buyer_id: bid, item_id: rows.length ? rows[rows.length - 1].item_id : null, sender: "seller", body, created_at: new Date().toISOString() });
-          saveDemo(dd); loadSellerInbox();
-        };
-        box.appendChild(div);
-      }
-      return;
+      (d.messages || []).forEach(m => {
+        const b = d.buyers.find(x => x.id === m.buyer_id) || {};
+        const it = d.items.find(x => x.id === m.item_id);
+        const g = addGroup(m.buyer_id + "|" + (m.item_id || ""), {
+          buyer_id: m.buyer_id, buyer_name: b.name || "", paddle_no: b.paddle_no || 0,
+          item_id: m.item_id || null, item_no: it ? it.item_no : null, rows: []
+        });
+        g.rows.push(m);
+      });
+    } else {
+      const { data, error } = await sb.rpc("seller_list_messages", { p_password: sellerPw });
+      if (error) { box.innerHTML = "<p class='msg'>读取留言失败：" + error.message + "（如果还没运行 fix-messages.sql，或留言密码和这里输入的不一致，就会这样。）</p>"; return; }
+      (data || []).forEach(m => {
+        const g = addGroup(m.buyer_id + "|" + (m.item_no || ""), {
+          buyer_id: m.buyer_id, buyer_name: m.buyer_name || "", paddle_no: m.paddle_no || 0,
+          item_id: null, item_no: m.item_no || null, rows: []
+        });
+        g.rows.push(m);
+      });
+      Object.values(groups).forEach(g => {
+        const it = g.item_no ? items.find(x => x.item_no === g.item_no) : null;
+        g.item_id = it ? it.id : null;
+      });
     }
-    const { data, error } = await sb.rpc("seller_list_messages", { p_password: sellerPw });
-    if (error) { box.innerHTML = "<p class='msg'>读取留言失败：" + error.message + "（如果还没运行 fix-messages.sql，或留言密码和这里输入的不一致，就会这样。）</p>"; return; }
-    const byBuyer = {};
-    (data || []).forEach(m => { (byBuyer[m.buyer_id] = byBuyer[m.buyer_id] || []).push(m); });
-    const ids = Object.keys(byBuyer);
-    box.innerHTML = ids.length ? "" : "<p class='msg'>还没有买家留言。</p>";
-    for (const bid of ids) {
-      const rows = byBuyer[bid];
-      const first = rows[0];
-      const div = document.createElement("div"); div.className = "thread-box";
-      div.innerHTML = `<h4>${first.buyer_name || ""} · ${paddleLabel(first.paddle_no || 0)}</h4><div class="thread"></div>
-        <label>回复 <textarea rows="2"></textarea></label> <button>发送回复</button> <span class="msg"></span>`;
-      renderThread(div.querySelector(".thread"), rows);
-      div.querySelector("button").onclick = async () => {
-        const body = div.querySelector("textarea").value.trim(); if (!body) return;
-        const lastItem = [...rows].reverse().find(m => m.item_no);
-        const itemId = lastItem ? (items.find(x => x.item_no === lastItem.item_no) || {}).id || null : null;
-        const { data: r, error: e2 } = await sb.rpc("seller_reply", { p_password: sellerPw, p_buyer_id: bid, p_item_id: itemId, p_body: body });
-        if (e2 || r !== "ok") { div.querySelector(".msg").textContent = "发送失败：" + (e2 ? e2.message : r); return; }
-        loadSellerInbox();
-      };
+    const list = Object.values(groups)
+      .sort((a, b) => new Date(b.rows[b.rows.length - 1].created_at) - new Date(a.rows[a.rows.length - 1].created_at));
+    box.innerHTML = list.length ? "" : "<p class='msg'>还没有买家留言。</p>";
+    for (const g of list) {
+      const last = g.rows[g.rows.length - 1];
+      const div = document.createElement("div"); div.className = "thread-box convo-row";
+      div.innerHTML = `<h4>${g.buyer_name || ""} · ${paddleLabel(g.paddle_no || 0)}</h4>
+        <p class="meta">${chatItemText(g.item_no)} · ${new Date(last.created_at).toLocaleString()}</p>
+        <p>${last.sender === "seller" ? "卖家：" : "买家："}${last.body}</p>
+        <p class="meta">共 ${g.rows.length} 条留言 — 点这里打开对话框</p>`;
+      div.onclick = () => openChat({
+        mode: "seller", buyerId: g.buyer_id,
+        buyerLabel: (g.buyer_name || "") + " · " + paddleLabel(g.paddle_no || 0),
+        itemId: g.item_id, itemNo: g.item_no
+      });
       box.appendChild(div);
     }
   }
@@ -493,35 +538,48 @@
     const { data, error } = await sb.rpc("seller_list_items", { p_password: sellerPw });
     if (error) { box.innerHTML = "<p class='msg'>读取藏品失败：" + error.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const groups = { active: [], inactive: [], sold: [] };
+    const groups = { active: [], unsold: [], sold: [], inactive: [] };
     for (const it of data || []) {
       if (it.status === "sold") groups.sold.push(it);
+      else if (it.status === "delisted") groups.inactive.push(it);
       else if (it.status === "bidding" && new Date(it.deadline + "T23:59:59") >= today) groups.active.push(it);
-      else groups.inactive.push(it);
+      else groups.unsold.push(it);
     }
-    const renderRow = (it, editable) => {
+    const renderRow = (it, mode) => {
       const div = document.createElement("div"); div.className = "thread-box";
       div.innerHTML = `<p>${it.cover_url ? `<img src="${it.cover_url}" style="width:64px;height:64px;object-fit:cover;vertical-align:middle"> ` : ""}<strong>${itemLabel(it.item_no)} ${it.title}</strong></p>
+        ${it.video_url ? `<p class="meta"><a href="${it.video_url}" target="_blank" rel="noopener">▶ 看视频介绍（Instagram）</a></p>` : ""}
         <p class="meta">年代：${it.era || ""} · 起拍价：${it.starting_price == null ? "" : "$" + Number(it.starting_price).toLocaleString("en-US")} · 参考价：${it.reference_price == null ? "没有参考价" : "$" + Number(it.reference_price).toLocaleString("en-US")} · 截止：${it.deadline}</p>
         <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}</p>
         ${it.seller_remarks ? `<p class="meta">备注：${it.seller_remarks}</p>` : ""}`;
-      if (editable) {
-        const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
+      const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
+      if (mode === "active") {
         mk("编辑", () => openItemEditor(it));
-        mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？标记后不能再编辑。")) return; await setItemStatus(it, "sold"); });
-        mk("下架", async () => { if (!confirm("确定下架这件藏品？下架后归入未售出，不能再编辑。")) return; await setItemStatus(it, "delisted"); });
+        mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
+        mk("下架", async () => { if (!confirm("确定下架这件藏品？下架后归入 Inactive，可以编辑、可以重新上架。")) return; await setItemStatus(it, "delisted"); });
+      } else if (mode === "unsold") {
+        mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
+      } else if (mode === "inactive") {
+        mk("编辑", () => openItemEditor(it));
+        mk("重新上架", async () => {
+          if (!confirm("确定重新上架？将开启新的 2 个月竞价期（从今天算起）。")) return;
+          const { data: r, error } = await sb.rpc("seller_relist_item", { p_password: sellerPw, p_item_id: it.id });
+          if (error || r !== "ok") { alert("重新上架失败：" + (error ? error.message : r)); return; }
+          loadSellerItems(); renderGrid();
+        });
       }
       return div;
     };
     box.innerHTML = "";
-    const section = (title, rows, editable) => {
+    const section = (title, rows, mode) => {
       const h = document.createElement("h4"); h.textContent = title + "（" + rows.length + "）"; box.appendChild(h);
       if (!rows.length) { const p = document.createElement("p"); p.className = "msg"; p.textContent = "暂无。"; box.appendChild(p); }
-      rows.forEach(it => box.appendChild(renderRow(it, editable)));
+      rows.forEach(it => box.appendChild(renderRow(it, mode)));
     };
-    section("Active Listings（竞价中）", groups.active, true);
-    section("Inactive Listings（未售出）", groups.inactive, false);
-    section("Sold Items（已成交）", groups.sold, false);
+    section("Active Listings（竞价中）", groups.active, "active");
+    section("Unsold Items（未售出）", groups.unsold, "unsold");
+    section("Sold Items（已成交）", groups.sold, "sold");
+    section("Inactive（已下架，可编辑可重新上架）", groups.inactive, "inactive");
   }
   async function setItemStatus(it, status) {
     const { data: r, error } = await sb.rpc("seller_set_item_status", { p_password: sellerPw, p_item_id: it.id, p_status: status });
@@ -536,6 +594,10 @@
     $("editStart").value = it.starting_price == null ? "" : it.starting_price;
     $("editRef").value = it.reference_price == null ? "" : it.reference_price;
     $("editVideo").value = it.video_url || ""; $("editRemarks").value = it.seller_remarks || "";
+    const pub = items.find(x => x.id === it.id);
+    const photoN = pub && Array.isArray(pub.photos) && pub.photos.length ? pub.photos.length : (it.cover_url ? 1 : 0);
+    if ($("editPhotoInfo")) $("editPhotoInfo").textContent = "现有照片 " + photoN + " 张。不选新照片 = 保留现有；选了 = 整体替换，第一张为封面。";
+    if ($("editPhotos")) $("editPhotos").value = "";
     $("editMsg").textContent = "";
     $("itemEditBox").classList.remove("hidden");
     $("itemEditBox").scrollIntoView({ behavior: "smooth" });
@@ -546,15 +608,31 @@
     const title = $("editTitle").value.trim();
     if (!title) { $("editMsg").textContent = "名称不能为空。"; return; }
     const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
+    let coverUrl = null, photosJson = null;
+    const files = [...(($("editPhotos") && $("editPhotos").files) || [])].slice(0, 20);
+    if (files.length) {
+      $("editMsg").textContent = "正在上传照片…";
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const ext = ((f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+        const path = `edit-${Date.now()}-${i}.${ext}`;
+        const { error: upErr } = await sb.storage.from("items").upload(path, f, { contentType: f.type || "image/jpeg" });
+        if (upErr) { $("editMsg").textContent = "照片上传失败：" + upErr.message; return; }
+        urls.push(sb.storage.from("items").getPublicUrl(path).data.publicUrl);
+      }
+      coverUrl = urls[0]; photosJson = urls;
+    }
     const { data: r, error } = await sb.rpc("seller_update_item", {
       p_password: sellerPw, p_item_id: editingItemId, p_title: title,
       p_era: $("editEra").value.trim(), p_category: $("editCategory").value.trim(),
       p_condition: $("editCondition").value.trim(), p_size: $("editSize").value.trim(),
       p_description: $("editDesc").value.trim(),
       p_starting_price: num("editStart"), p_reference_price: num("editRef"),
-      p_video_url: $("editVideo").value.trim(), p_seller_remarks: $("editRemarks").value.trim()
+      p_video_url: $("editVideo").value.trim(), p_seller_remarks: $("editRemarks").value.trim(),
+      p_cover_url: coverUrl, p_photos: photosJson
     });
-    if (error || r !== "ok") { $("editMsg").textContent = "保存失败：" + (error ? error.message : (r === "not_active" ? "这件藏品不是竞价中状态，不能编辑。" : r)); return; }
+    if (error || r !== "ok") { $("editMsg").textContent = "保存失败：" + (error ? error.message : (r === "not_editable" ? "这件藏品当前状态不能编辑（只有竞价中和已下架的能编辑）。" : r)); return; }
     editingItemId = null; $("itemEditBox").classList.add("hidden");
     loadSellerItems(); renderGrid();
   };
