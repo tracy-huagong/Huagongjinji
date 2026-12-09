@@ -532,6 +532,15 @@
     }
   }
 
+  document.querySelectorAll(".collapse-head[data-target]").forEach(hd => {
+    hd.onclick = () => {
+      const w = $(hd.dataset.target); if (!w) return;
+      w.classList.toggle("hidden");
+      const ar = hd.querySelector(".arrow");
+      if (ar) ar.textContent = w.classList.contains("hidden") ? "▸" : "▾";
+    };
+  });
+
   // ---------------- 卖家主页：藏品三分类 / 编辑 / 买家汇总评价 ----------------
   let editingItemId = null;
   let editPhotoWorking = [];
@@ -552,16 +561,22 @@
   const statusZhFull = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
   async function loadSellerItems() {
     const box = $("sellerItems");
+    // 编辑框如果被移进列表里了，先把它挪回原位并收起，否则重渲染会把它清掉
+    const eb = $("itemEditBox");
+    if (eb && eb.parentElement && eb.parentElement.id !== "sellerView") {
+      box.after(eb); eb.classList.add("hidden"); editingItemId = null;
+    }
     if (!live) { box.innerHTML = "<p class='msg'>演示模式：卖家主页只在正式站可用。</p>"; return; }
     const { data, error } = await sb.rpc("seller_list_items", { p_password: sellerPw });
     if (error) { box.innerHTML = "<p class='msg'>读取藏品失败：" + error.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const groups = { active: [], unsold: [], sold: [], inactive: [] };
+    const groups = { active: [], inactive: [], unsold: [], sold: [] };
     for (const it of data || []) {
       if (it.status === "sold") groups.sold.push(it);
+      else if (it.status === "unsold") groups.unsold.push(it);
       else if (it.status === "delisted") groups.inactive.push(it);
       else if (it.status === "bidding" && new Date(it.deadline + "T23:59:59") >= today) groups.active.push(it);
-      else groups.unsold.push(it);
+      else groups.inactive.push(it); // 到期：自动下架，归入 Inactive 等待处理
     }
     const renderRow = (it, mode) => {
       const div = document.createElement("div"); div.className = "thread-box";
@@ -575,10 +590,10 @@
         mk("编辑", () => openItemEditor(it, div));
         mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
         mk("下架", async () => { if (!confirm("确定下架这件藏品？下架后归入 Inactive，可以编辑、可以重新上架。")) return; await setItemStatus(it, "delisted"); });
-      } else if (mode === "unsold") {
-        mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
       } else if (mode === "inactive") {
         mk("编辑", () => openItemEditor(it, div));
+        mk("标记已售出", async () => { if (!confirm("确定这件藏品已经售出？将移入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
+        mk("标记未售出", async () => { if (!confirm("确定这件藏品没卖掉？将移入 Unsold Items，不能再编辑。")) return; await setItemStatus(it, "unsold"); });
         mk("重新上架", async () => {
           if (!confirm("确定重新上架？将开启新的 2 个月竞价期（从今天算起）。")) return;
           const { data: r, error } = await sb.rpc("seller_relist_item", { p_password: sellerPw, p_item_id: it.id });
@@ -590,14 +605,23 @@
     };
     box.innerHTML = "";
     const section = (title, rows, mode) => {
-      const h = document.createElement("h4"); h.textContent = title + "（" + rows.length + "）"; box.appendChild(h);
-      if (!rows.length) { const p = document.createElement("p"); p.className = "msg"; p.textContent = "暂无。"; box.appendChild(p); }
-      rows.forEach(it => box.appendChild(renderRow(it, mode)));
+      const open = mode === "active";
+      const h = document.createElement("h4"); h.className = "collapse-head";
+      h.innerHTML = title + "（" + rows.length + "） <span class='arrow'>" + (open ? "▾" : "▸") + "</span>";
+      const body = document.createElement("div");
+      if (!open) body.classList.add("hidden");
+      if (!rows.length) { const p = document.createElement("p"); p.className = "msg"; p.textContent = "暂无。"; body.appendChild(p); }
+      rows.forEach(it => body.appendChild(renderRow(it, mode)));
+      h.onclick = () => {
+        body.classList.toggle("hidden");
+        h.querySelector(".arrow").textContent = body.classList.contains("hidden") ? "▸" : "▾";
+      };
+      box.appendChild(h); box.appendChild(body);
     };
     section("Active Listings（竞价中）", groups.active, "active");
+    section("Inactive（已下架 / 已到期，可编辑可重新上架）", groups.inactive, "inactive");
     section("Unsold Items（未售出）", groups.unsold, "unsold");
     section("Sold Items（已成交）", groups.sold, "sold");
-    section("Inactive（已下架，可编辑可重新上架）", groups.inactive, "inactive");
   }
   async function setItemStatus(it, status) {
     const { data: r, error } = await sb.rpc("seller_set_item_status", { p_password: sellerPw, p_item_id: it.id, p_status: status });
@@ -715,6 +739,14 @@
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
   };
   $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); };
+  if ($("addItemBtn")) $("addItemBtn").onclick = () => {
+    const box = $("addItemBox"); if (!box) return;
+    if (box.classList.contains("hidden")) {
+      $("addItemBtn").after(box);
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+    } else box.classList.add("hidden");
+  };
   $("newItemBtn").onclick = async () => {
     const title = $("newTitle").value.trim(); if (!title) { $("sellerMsg").textContent = "请填名称。"; return; }
     const listed = new Date(); const deadline = new Date(listed); deadline.setMonth(deadline.getMonth() + 2);
@@ -750,7 +782,7 @@
       p_video_url: ($("newVideo") && $("newVideo").value.trim()) || null
     });
     $("sellerMsg").textContent = error ? ("上架失败：" + error.message) : ("已上架，编号 Item #" + String(newNo).padStart(3, "0") + "，截止 = 上架 + 2 个月。");
-    if (!error) renderGrid();
+    if (!error) { renderGrid(); loadSellerItems(); }
   };
 
   $("langToggle").onclick = () => {

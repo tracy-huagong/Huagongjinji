@@ -132,6 +132,7 @@
   <h2>卖家视图（仅 Tracy）</h2>
   <p class="msg">说明：买家联系方式和地址只应通过 Supabase 后台（卖家登录）或带 service role 的管理端查看。本页面的密码门只是入口遮挡，不是强安全，见 README。</p>
   <div id="sellerData"></div>
+  <p><button id="addItemBtn">+ 添加新藏品</button></p>
   <h3>藏品分类</h3>
   <div id="sellerItems"><p class="msg">进入卖家视图后加载。</p></div>
   <div id="itemEditBox" class="hidden">
@@ -153,12 +154,19 @@
     <button id="editCancelBtn" class="btn-secondary">取消</button>
     <p id="editMsg" class="msg"></p>
   </div>
-  <h3>买家留言</h3>
-  <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
-  <h3>出价管理（作废后买家页不再显示该价格，后台记录保留）</h3>
-  <div id="sellerBids"><p class="msg">进入卖家视图后加载。</p></div>
-  <h3>买家汇总与评价</h3>
-  <div id="sellerBuyers"><p class="msg">进入卖家视图后加载。</p></div>
+  <h3 class="collapse-head" data-target="sellerInboxWrap">买家留言 <span class="arrow">▸</span></h3>
+  <div id="sellerInboxWrap" class="hidden">
+    <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerBidsWrap">出价管理（作废后买家页不再显示该价格，后台记录保留） <span class="arrow">▸</span></h3>
+  <div id="sellerBidsWrap" class="hidden">
+    <div id="sellerBids"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerBuyersWrap">买家汇总与评价 <span class="arrow">▸</span></h3>
+  <div id="sellerBuyersWrap" class="hidden">
+    <div id="sellerBuyers"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <div id="addItemBox" class="hidden">
   <h3>新增藏品（自动编号 Item #002、#003…，自动设上架后 2 个月截止）</h3>
   <label>名称 <input id="newTitle"></label>
   <label>年代 <input id="newEra"></label>
@@ -167,6 +175,7 @@
   <label>视频链接（可选，粘贴 Instagram 视频链接，买家会在藏品名下面看到「看视频介绍」） <input id="newVideo" type="url" placeholder="https://www.instagram.com/..."></label>
   <button id="newItemBtn">上架</button>
   <p id="sellerMsg" class="msg"></p>
+  </div>
   <button id="sellerLogout" class="linklike">退出卖家视图（回到买家页）</button>
 </section>
 

@@ -48,3 +48,8 @@ textarea, select { width: 100%; padding: 0.45rem; margin: 0.25rem 0 0.6rem; bord
 #chatThread { max-height: 46vh; }
 .convo-row { cursor: pointer; }
 .convo-row:hover { background: #faf6ef; }
+
+/* 卖家页折叠栏目 */
+.collapse-head { cursor: pointer; user-select: none; }
+.collapse-head .arrow, h4.collapse-head .arrow { color: #8a6d3b; font-size: 0.85em; }
+h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
