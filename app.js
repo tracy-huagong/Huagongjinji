@@ -209,6 +209,21 @@
   }
 
   // ---------------- 网格 ----------------
+  // ---------------- 访问统计 ----------------
+  function logSiteEvent(itemId) {
+    if (!live) return;
+    try { sb.rpc("log_site_event", { p_item_id: itemId || null }).then(() => {}, () => {}); } catch {}
+  }
+  let viewCounts = {}; // item_id -> 详情访问次数（买家页排序用）
+  async function refreshViewCounts() {
+    if (!live) return;
+    try {
+      const { data } = await sb.rpc("get_item_view_counts");
+      const m = {};
+      (data || []).forEach(r => { m[r.item_id] = Number(r.views) || 0; });
+      viewCounts = m;
+    } catch {}
+  }
   let gridQuery = "";
   let sellerQuery = "";
   function itemMatches(it, q) {
@@ -224,8 +239,10 @@
     // 新写法：先把数据全部查好，最后一次性同步写入，且只认最后一次渲染。
     const seq = ++gridSeq;
     const allRows = await fetchItems();
+    await refreshViewCounts();
     if (seq !== gridSeq) return;
-    const rows = allRows.filter(it => itemMatches(it, gridQuery));
+    const rows = allRows.filter(it => itemMatches(it, gridQuery))
+      .sort((a, b) => ((viewCounts[b.id] || 0) - (viewCounts[a.id] || 0)) || (a.item_no - b.item_no)); // 访问次数多的排前面
     items = rows;
     const prepared = [];
     for (const it of rows) {
@@ -308,6 +325,7 @@
   async function showDetail(id) {
     const it = items.find(x => x.id === id); if (!it) return;
     currentDetailId = id;
+    logSiteEvent(id); // 记一次详情访问（所有访客）
     const bids = await fetchPublicBids(id);
     const { expired } = itemState(it);
     $("gridView").classList.add("hidden"); $("detailView").classList.remove("hidden");
@@ -695,6 +713,7 @@
         ${it.video_url_wechat ? `<p class="meta"><a href="${it.video_url_wechat}" target="_blank" rel="noopener">▶ 看视频介绍（微信视频号）</a></p>` : ""}
         <p class="meta">年代：${it.era || ""} · 起拍价：${it.starting_price == null ? "" : "$" + Number(it.starting_price).toLocaleString("en-US")} · 参考价：${it.reference_price == null ? "没有参考价" : "$" + Number(it.reference_price).toLocaleString("en-US")} · 截止：${it.deadline}</p>
         <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}</p>
+        <p class="meta">访问次数：${Number(it.view_count) || 0} 次（详情页打开次数）</p>
         ${(it.cost_price != null || it.min_price != null) ? `<p class="meta">成本价：${it.cost_price == null ? "未填" : "$" + Number(it.cost_price).toLocaleString("en-US")} · 最低售出价：${it.min_price == null ? "未填" : "$" + Number(it.min_price).toLocaleString("en-US")}（仅卖家可见）</p>` : ""}
         ${it._auto === "unsold_low" ? `<p class="meta">到期自动归类：最高出价低于最低售出价。如与买家谈妥可重新上架，或在「出价管理」里继续联系。</p>` : ""}
         ${it._auto === "inactive_high" ? `<p class="meta">到期自动归类：最高出价已达到最低售出价。买家付款后点「标记已售出」即进入 Sold。</p>` : ""}
@@ -869,6 +888,17 @@
     $("resetMsg").textContent = (!error && r === "ok") ? t("resetDone") : (lang === "en" ? "Something went wrong — please contact the seller." : "提交失败，请直接联系卖家。");
     if (!error && r === "ok") $("resetIdent").value = "";
   };
+  async function loadSellerStats() {
+    const box = $("sellerStats");
+    if (!box) return;
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：正式站可用。</p>"; return; }
+    const { data, error } = await sb.rpc("seller_site_stats", { p_password: sellerPw });
+    if (error) { box.innerHTML = "<p class='msg'>读取数据监测失败：" + error.message + "（如果还没运行 fix-analytics.sql，就会这样。）</p>"; return; }
+    const ranking = Array.isArray(data.ranking) ? data.ranking : [];
+    box.innerHTML = `<p class="meta">网站总访问：${Number(data.total_visits) || 0} 次（按浏览器会话计，同一会话只记一次） · 藏品详情总浏览：${Number(data.total_item_views) || 0} 次</p>
+      <p class="meta">统计从本功能上线后开始累计；不记录 IP 和个人信息。买家页按访问次数从高到低排序；卖家页保持编号顺序。</p>
+      ${ranking.length ? `<ul>${ranking.map((x, i) => `<li>第 ${i + 1} 名：${itemLabel(x.item_no)} ${esc(x.title || "")} — ${Number(x.views) || 0} 次</li>`).join("")}</ul>` : "<p class='msg'>暂无数据。</p>"}`;
+  }
   async function loadPinResets() {
     const box = $("sellerPinResets");
     if (!box) return;
@@ -914,7 +944,7 @@
     if (!ok) { alert("密码不正确。"); return; }
     sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
-    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets();
+    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
@@ -984,6 +1014,7 @@
     applyI18n(); showBuyer(); renderGrid();
     if (currentDetailId) showDetail(currentDetailId);
   };
+  try { if (!sessionStorage.getItem("hgj_visit_logged")) { sessionStorage.setItem("hgj_visit_logged", "1"); logSiteEvent(null); } } catch { logSiteEvent(null); }
   applyI18n();
   showBuyer(); renderGrid();
   detectRegion().then(cc => { if (cc && cc !== regionCC) { regionCC = cc; renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
