@@ -53,3 +53,6 @@ textarea, select { width: 100%; padding: 0.45rem; margin: 0.25rem 0 0.6rem; bord
 .collapse-head { cursor: pointer; user-select: none; }
 .collapse-head .arrow, h4.collapse-head .arrow { color: #8a6d3b; font-size: 0.85em; }
 h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
+
+.searchbar { margin: 4px 0 12px; }
+.searchbar input { width: 100%; padding: 10px 12px; border: 1px solid #cbbfa5; border-radius: 10px; font-size: 16px; background: #fffdf8; }

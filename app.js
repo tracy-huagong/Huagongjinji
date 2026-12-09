@@ -38,7 +38,7 @@
       generalChat: "通用咨询", aboutItem: "对应藏品：",
       bidding: "竞价中", photoSlot: "照片槽<br>（待放真实照片）",
       photoSlotLong: "照片槽（待放真实照片，首图为封面，最多 20 张 + 1 段约 1 分钟视频）",
-      refPrice: "参考价：", noRef: "没有参考价", curHigh: "当前最高：", noBids: "暂无出价",
+      refPrice: "参考价：", noRef: "没有参考价", curHigh: "当前最高：", noBids: "暂无出价", searchPh: "🔍 搜索藏品：名称、编号、类别、年代…", noResults: "没有找到符合的藏品，换个关键词试试。",
       bidders: (n) => ` · 已有 ${n} 位买家出价`,
       closed: "出价已截止", countdown: (d, ts) => `距出价截止还剩 ${d} 天 ${ts}`,
       watchVideo: "▶ 看视频介绍（Instagram）",
@@ -84,7 +84,7 @@
       generalChat: "General inquiry", aboutItem: "About: ",
       bidding: "Bidding", photoSlot: "Photo slot<br>(real photos coming)",
       photoSlotLong: "Photo slot (real photos coming — first photo is the cover, up to 20 photos + 1 short video)",
-      refPrice: "Reference price: ", noRef: "No reference price", curHigh: "Current highest: ", noBids: "No bids yet",
+      refPrice: "Reference price: ", noRef: "No reference price", curHigh: "Current highest: ", noBids: "No bids yet", searchPh: "🔍 Search: name, number, category, era…", noResults: "No items match your search — try another keyword.",
       bidders: (n) => ` · ${n} bidder${n > 1 ? "s" : ""} so far`,
       closed: "Bidding closed", countdown: (d, ts) => `Ends in ${d} day${d === 1 ? "" : "s"} ${ts}`,
       watchVideo: "▶ Watch the video (Instagram)",
@@ -110,6 +110,7 @@
   };
   const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === "function" ? v(...a) : (v != null ? v : k); };
   function applyI18n() {
+    if ($("itemSearch")) $("itemSearch").placeholder = t("searchPh");
     document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
     document.title = lang === "en" ? "HuaGong JinJi · Fixed-Price Auction" : "华工锦集 · 一口价拍卖";
     document.querySelectorAll("[data-i18n]").forEach(el => { const v = I18N[lang][el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
@@ -208,15 +209,38 @@
   }
 
   // ---------------- 网格 ----------------
+  let gridQuery = "";
+  let sellerQuery = "";
+  function itemMatches(it, q) {
+    const query = (q || "").trim().toLowerCase();
+    if (!query) return true;
+    const hay = [it.title || "", it.title_en || "", it.category || "", it.era || "", it.description || "", String(it.item_no || ""), itemLabel(it.item_no || 0)].join(" ").toLowerCase();
+    return query.split(/\s+/).every(w => hay.includes(w));
+  }
+  let gridSeq = 0;
   async function renderGrid() {
-    items = await fetchItems();
-    const grid = $("grid"); grid.innerHTML = "";
-    for (const it of items) {
+    // 防重复：renderGrid 会被初始化、语言切换、地区识别多次触发。
+    // 旧写法边查出价边逐个 append，两次渲染交错时同一藏品会出现两次。
+    // 新写法：先把数据全部查好，最后一次性同步写入，且只认最后一次渲染。
+    const seq = ++gridSeq;
+    const allRows = await fetchItems();
+    if (seq !== gridSeq) return;
+    const rows = allRows.filter(it => itemMatches(it, gridQuery));
+    items = rows;
+    const prepared = [];
+    for (const it of rows) {
       const bids = await fetchPublicBids(it.id);
+      if (seq !== gridSeq) return;
       const top = bids.length ? Math.max(...bids.map(b => Number(b.amount))) : null;
       const { expired } = itemState(it);
       if (it.status !== "bidding") continue;
       if (expired && !bids.length) continue; // 到期无人出价：自动下架，不显示
+      prepared.push({ it, top, bidCount: bids.length });
+    }
+    if (seq !== gridSeq) return;
+    const grid = $("grid"); grid.innerHTML = "";
+    if (!prepared.length) { grid.innerHTML = "<p class='msg'>" + (gridQuery ? t("noResults") : t("noItems")) + "</p>"; tickCountdowns(); return; }
+    for (const { it, top, bidCount } of prepared) {
       const card = document.createElement("div"); card.className = "item-card";
       card.innerHTML = `
         <div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
@@ -226,7 +250,7 @@
           <h3>${itemTitle(it)}</h3>
           ${(() => { const v = pickVideo(it); return v ? `<p class="meta"><a href="${v.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t(v.key)}</a></p>` : ""; })()}
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
-          <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bids.length ? t("bidders", bids.length) : ""}</p>
+          <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
           <p class="meta countdown" data-deadline="${it.deadline}"></p>
         </div>`;
       card.onclick = () => showDetail(it.id);
@@ -652,7 +676,8 @@
     if (pageError) { box.innerHTML = "<p class='msg'>读取藏品失败：" + pageError.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const groups = { active: [], inactive: [], unsold: [], sold: [] };
-    for (const it of data || []) {
+    const visibleData = (data || []).filter(it => itemMatches(it, sellerQuery));
+    for (const it of visibleData) {
       if (it.status === "sold") groups.sold.push(it);
       else if (it.status === "unsold") groups.unsold.push(it);
       else if (it.status === "delisted") groups.inactive.push(it);
@@ -844,6 +869,18 @@
       box.scrollIntoView({ behavior: "smooth" });
     } else box.classList.add("hidden");
   };
+  async function uploadNewPhotos() {
+    const files = [...(($("newPhotos") && $("newPhotos").files) || [])].slice(0, 20);
+    const urls = [];
+    for (const f of files) {
+      const safe = (f.name || "photo.jpg").replace(/[^\w.\-]+/g, "_");
+      const path = "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safe;
+      const { error: upErr } = await sb.storage.from("items").upload(path, f, { contentType: f.type || "image/jpeg" });
+      if (upErr) throw upErr;
+      urls.push(sb.storage.from("items").getPublicUrl(path).data.publicUrl);
+    }
+    return urls;
+  }
   $("newItemBtn").onclick = async () => {
     const title = $("newTitle").value.trim(); if (!title) { $("sellerMsg").textContent = "请填名称。"; return; }
     const listed = new Date(); const deadline = new Date(listed); deadline.setMonth(deadline.getMonth() + 2);
@@ -857,16 +894,9 @@
       saveDemo(d); $("sellerMsg").textContent = "已上架（演示模式），编号自动生成，截止 = 上架 + 2 个月。"; renderGrid(); return;
     }
     // 照片先传到 Supabase Storage 的 items 桶（公开读），拿到 URL 再上架。
-    const files = [...(($("newPhotos") && $("newPhotos").files) || [])].slice(0, 20);
-    const urls = [];
-    for (const f of files) {
-      $("sellerMsg").textContent = "正在上传照片 " + (urls.length + 1) + "/" + files.length + "…";
-      const safe = (f.name || "photo.jpg").replace(/[^\w.\-]+/g, "_");
-      const path = "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safe;
-      const { error: upErr } = await sb.storage.from("items").upload(path, f, { contentType: f.type || "image/jpeg" });
-      if (upErr) { $("sellerMsg").textContent = "照片上传失败：" + upErr.message + "（如果提示没有权限，说明 fix-seller-v2.sql 还没运行）"; return; }
-      urls.push(sb.storage.from("items").getPublicUrl(path).data.publicUrl);
-    }
+    let urls;
+    try { urls = await uploadNewPhotos(); }
+    catch (upErr) { $("sellerMsg").textContent = "照片上传失败：" + upErr.message + "（如果提示没有权限，说明 fix-seller-v2.sql 还没运行）"; return; }
     // 上架走 seller_add_item 函数：服务端先核对卖家密码（seller_auth），通过才插入。
     // 需要先在 Supabase 运行 fix-seller-v2.sql。items 表本身仍只开公开读。
     const { data: newNo, error } = await sb.rpc("seller_add_item", {
@@ -884,6 +914,9 @@
     if (!error) { renderGrid(); loadSellerItems(); }
   };
 
+  let searchTimer = null;
+  if ($("itemSearch")) $("itemSearch").addEventListener("input", e => { gridQuery = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(renderGrid, 250); });
+  if ($("sellerSearch")) $("sellerSearch").addEventListener("input", e => { sellerQuery = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(loadSellerItems, 300); });
   $("langToggle").onclick = () => {
     lang = lang === "en" ? "zh" : "en";
     localStorage.setItem("hgj_lang", lang);
