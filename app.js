@@ -33,8 +33,8 @@
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
-      bidding: "竞价中", photoSlot: t("photoSlot"),
-      photoSlotLong: t("photoSlotLong"),
+      bidding: "竞价中", photoSlot: "照片槽<br>（待放真实照片）",
+      photoSlotLong: "照片槽（待放真实照片，首图为封面，最多 20 张 + 1 段约 1 分钟视频）",
       refPrice: "参考价：", noRef: "没有参考价", curHigh: "当前最高：", noBids: "暂无出价",
       bidders: (n) => ` · 已有 ${n} 位买家出价`,
       closed: "出价已截止", countdown: (d, ts) => `距出价截止还剩 ${d} 天 ${ts}`,
@@ -179,7 +179,7 @@
       if (expired && !bids.length) continue; // 到期无人出价：自动下架，不显示
       const card = document.createElement("div"); card.className = "item-card";
       card.innerHTML = `
-        <div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : "照片槽<br>（待放真实照片）"}</div>
+        <div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
         <div class="body">
           <span class="badge">${t("bidding")}</span>
           <p class="meta">${itemLabel(it.item_no)}</p>
@@ -212,7 +212,7 @@
     const { expired } = itemState(it);
     $("gridView").classList.add("hidden"); $("detailView").classList.remove("hidden");
     $("detail").innerHTML = `
-      <div class="detail-photo">${it.cover_url ? `<img src="${it.cover_url}" style="max-width:100%">` : "照片槽（待放真实照片，首图为封面，最多 20 张 + 1 段约 1 分钟视频）"}</div>
+      <div class="detail-photo">${it.cover_url ? `<img src="${it.cover_url}" style="max-width:100%">` : t("photoSlotLong")}</div>
       <span class="badge">${t("bidding")}</span> <span class="meta">${itemLabel(it.item_no)}</span>
       <h2>${it.title}</h2>
       ${it.video_url ? `<p><a href="${it.video_url}" target="_blank" rel="noopener">${t("watchVideo")}</a></p>` : ""}
