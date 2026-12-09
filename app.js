@@ -34,6 +34,7 @@
     buyers: [{ id: "demo-b1", paddle_no: 1, name: "", phone: "", email: "buyer001@placeholder.local",
                address_street: null, address_city: null, address_state: null, address_postal: null, address_country: null }],
     bids: [{ item_id: "demo-1", buyer_id: "demo-b1", amount: 5999, status: "pending", created_at: "2026-12-05" }],
+    messages: [],
     nextItemNo: 2, nextPaddle: 2,
   });
   const loadDemo = () => { try { return JSON.parse(localStorage.getItem("hgj_demo")) || demoSeed(); } catch { return demoSeed(); } };
@@ -231,6 +232,111 @@
   };
   $("logoutBuyer").onclick = () => { buyer = null; localStorage.removeItem("hgj_buyer"); showBuyer(); };
 
+  // ---------------- 联系卖家（站内留言） ----------------
+  function renderThread(el, rows) {
+    el.innerHTML = rows.length ? rows.map(m => `
+      <div class="bubble ${m.sender === "seller" ? "from-seller" : "from-buyer"}">
+        <p>${m.body}</p>
+        <p class="meta">${m.sender === "seller" ? "卖家" : "我"}${m.item_no ? " · " + itemLabel(m.item_no) : ""} · ${new Date(m.created_at).toLocaleString()}</p>
+      </div>`).join("") : "<p class='msg'>还没有留言，在下面写第一条吧。</p>";
+    el.scrollTop = el.scrollHeight;
+  }
+  async function loadMyThread() {
+    if (!buyer) return;
+    let rows = [];
+    if (!live) {
+      const d = loadDemo();
+      rows = (d.messages || []).filter(m => m.buyer_id === buyer.id)
+        .map(m => ({ ...m, item_no: (d.items.find(x => x.id === m.item_id) || {}).item_no || null }));
+    } else {
+      const { data, error } = await sb.rpc("get_my_messages", { p_buyer_id: buyer.id });
+      if (error) { $("msgMsg").textContent = "读取留言失败：" + error.message; return; }
+      rows = data || [];
+    }
+    renderThread($("msgThread"), rows);
+  }
+  $("contactBtn").onclick = async () => {
+    openModal("msgModal");
+    const logged = !!buyer;
+    $("msgNeedLogin").classList.toggle("hidden", logged);
+    $("msgMain").classList.toggle("hidden", !logged);
+    if (logged) {
+      const sel = $("msgItem");
+      sel.innerHTML = "<option value=''>（不指定藏品）</option>" +
+        items.map(it => `<option value="${it.id}">${itemLabel(it.item_no)} — ${it.title}</option>`).join("");
+      await loadMyThread();
+    }
+  };
+  $("msgGoLogin").onclick = () => { closeModal("msgModal"); openModal("loginModal"); };
+  $("msgSend").onclick = async () => {
+    if (!buyer) return;
+    const body = $("msgBody").value.trim();
+    if (!body) { $("msgMsg").textContent = "请先写留言内容。"; return; }
+    const itemId = $("msgItem").value || null;
+    if (!live) {
+      const d = loadDemo(); if (!d.messages) d.messages = [];
+      d.messages.push({ buyer_id: buyer.id, item_id: itemId, sender: "buyer", body, created_at: new Date().toISOString() });
+      saveDemo(d);
+    } else {
+      const { data, error } = await sb.rpc("send_message", { p_buyer_id: buyer.id, p_item_id: itemId, p_body: body });
+      if (error || data !== "ok") { $("msgMsg").textContent = "发送失败：" + (error ? error.message : data); return; }
+    }
+    $("msgBody").value = ""; $("msgMsg").textContent = "已发送，卖家会回复你。";
+    loadMyThread();
+  };
+
+  // 卖家收件箱（密码就是进入卖家视图用的那个密码，只存内存，不落盘）
+  let sellerPw = null;
+  async function loadSellerInbox() {
+    const box = $("sellerInbox");
+    if (!live) {
+      const d = loadDemo();
+      const byBuyer = {};
+      (d.messages || []).forEach(m => { (byBuyer[m.buyer_id] = byBuyer[m.buyer_id] || []).push(m); });
+      const ids = Object.keys(byBuyer);
+      box.innerHTML = ids.length ? "" : "<p class='msg'>还没有买家留言。</p>";
+      for (const bid of ids) {
+        const b = d.buyers.find(x => x.id === bid) || {};
+        const rows = byBuyer[bid].map(m => ({ ...m, item_no: (d.items.find(x => x.id === m.item_id) || {}).item_no || null }));
+        const div = document.createElement("div"); div.className = "thread-box";
+        div.innerHTML = `<h4>${b.name || ""} · ${paddleLabel(b.paddle_no || 0)}</h4><div class="thread"></div>
+          <label>回复 <textarea rows="2"></textarea></label> <button>发送回复</button> <span class="msg"></span>`;
+        renderThread(div.querySelector(".thread"), rows);
+        div.querySelector("button").onclick = () => {
+          const body = div.querySelector("textarea").value.trim(); if (!body) return;
+          const dd = loadDemo(); if (!dd.messages) dd.messages = [];
+          dd.messages.push({ buyer_id: bid, item_id: rows.length ? rows[rows.length - 1].item_id : null, sender: "seller", body, created_at: new Date().toISOString() });
+          saveDemo(dd); loadSellerInbox();
+        };
+        box.appendChild(div);
+      }
+      return;
+    }
+    const { data, error } = await sb.rpc("seller_list_messages", { p_password: sellerPw });
+    if (error) { box.innerHTML = "<p class='msg'>读取留言失败：" + error.message + "（如果还没运行 fix-messages.sql，或留言密码和这里输入的不一致，就会这样。）</p>"; return; }
+    const byBuyer = {};
+    (data || []).forEach(m => { (byBuyer[m.buyer_id] = byBuyer[m.buyer_id] || []).push(m); });
+    const ids = Object.keys(byBuyer);
+    box.innerHTML = ids.length ? "" : "<p class='msg'>还没有买家留言。</p>";
+    for (const bid of ids) {
+      const rows = byBuyer[bid];
+      const first = rows[0];
+      const div = document.createElement("div"); div.className = "thread-box";
+      div.innerHTML = `<h4>${first.buyer_name || ""} · ${paddleLabel(first.paddle_no || 0)}</h4><div class="thread"></div>
+        <label>回复 <textarea rows="2"></textarea></label> <button>发送回复</button> <span class="msg"></span>`;
+      renderThread(div.querySelector(".thread"), rows);
+      div.querySelector("button").onclick = async () => {
+        const body = div.querySelector("textarea").value.trim(); if (!body) return;
+        const lastItem = [...rows].reverse().find(m => m.item_no);
+        const itemId = lastItem ? (items.find(x => x.item_no === lastItem.item_no) || {}).id || null : null;
+        const { data: r, error: e2 } = await sb.rpc("seller_reply", { p_password: sellerPw, p_buyer_id: bid, p_item_id: itemId, p_body: body });
+        if (e2 || r !== "ok") { div.querySelector(".msg").textContent = "发送失败：" + (e2 ? e2.message : r); return; }
+        loadSellerInbox();
+      };
+      box.appendChild(div);
+    }
+  }
+
   // ---------------- 卖家入口（底部小字，密码门） ----------------
   $("sellerEntry").onclick = async (e) => {
     e.preventDefault();
@@ -248,12 +354,14 @@
       else ok = pw === saved;
     }
     if (!ok) { alert("密码不正确。"); return; }
+    sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
+    loadSellerInbox();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
   };
-  $("sellerLogout").onclick = () => { $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); };
+  $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); };
   $("newItemBtn").onclick = async () => {
     const title = $("newTitle").value.trim(); if (!title) { $("sellerMsg").textContent = "请填名称。"; return; }
     const listed = new Date(); const deadline = new Date(listed); deadline.setMonth(deadline.getMonth() + 2);
@@ -265,12 +373,15 @@
         reference_price: null, cover_url: null, photos: [], status: "bidding", listed_at: iso(listed), deadline: iso(deadline), comps: [] });
       saveDemo(d); $("sellerMsg").textContent = "已上架（演示模式），编号自动生成，截止 = 上架 + 2 个月。"; renderGrid(); return;
     }
-    const { data: maxRows } = await sb.from("items").select("item_no").order("item_no", { ascending: false }).limit(1);
-    const nextNo = maxRows && maxRows.length ? maxRows[0].item_no + 1 : 1;
-    const { error } = await sb.from("items").insert({ item_no: nextNo, title, era: $("newEra").value.trim(),
-      starting_price: Number($("newStart").value) || null, listed_at: iso(listed), deadline: iso(deadline) });
-    // 注意：items 表默认 RLS 只开了公开读，卖家写入需按 README 加卖家策略后才行。
-    $("sellerMsg").textContent = error ? ("上架失败（多半是还没给卖家开写入策略，见 README）：" + error.message) : "已上架。";
+    // 上架走 seller_add_item 函数：服务端先核对卖家密码（seller_auth），通过才插入。
+    // 需要先在 Supabase 运行 fix-seller-add-item.sql。items 表本身仍只开公开读。
+    const { data: newNo, error } = await sb.rpc("seller_add_item", {
+      p_password: sellerPw,
+      p_title: title,
+      p_era: $("newEra").value.trim(),
+      p_starting_price: Number($("newStart").value) || null
+    });
+    $("sellerMsg").textContent = error ? ("上架失败：" + error.message) : ("已上架，编号 Item #" + String(newNo).padStart(3, "0") + "，截止 = 上架 + 2 个月。");
     if (!error) renderGrid();
   };
 
