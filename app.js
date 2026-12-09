@@ -12,6 +12,12 @@
     "演示模式（未连接 Supabase）：注册/出价只存在本机浏览器，部署时请按 README 填 config.js。";
 
   const $ = (id) => document.getElementById(id);
+if (document.addEventListener) document.addEventListener("click", (e) => {
+  const t = e.target.closest(".wxToggle");
+  if (!t) return;
+  e.preventDefault();
+  document.querySelectorAll(".wxQr").forEach(q => q.classList.toggle("hidden"));
+});
   // ---------------- 中英双语（买家界面；卖家视图保持中文） ----------------
   let lang = localStorage.getItem("hgj_lang") || (((navigator.language || "").toLowerCase().startsWith("en")) ? "en" : "zh");
   const I18N = {
@@ -26,7 +32,7 @@
       back: "← 返回列表",
       footerRule: "每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。",
       contactSeller: "联系卖家",
-      backupContact: '备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：Tracy华州房产经纪人（扫下方二维码添加）',
+      backupContact: '备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：<a href="#" class="wxToggle">Tracy</a>（点击显示二维码）',
       sellerEntry: "卖家入口", addrLabel: "地址", editInfo: "编辑注册信息", saveInfo: "保存修改",
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
@@ -72,7 +78,7 @@
       back: "← Back to list",
       footerRule: "Each buyer gets only one bid per item. A submitted bid is an expression of interest only — it becomes official after the seller contacts you to confirm. No reply within 48 hours voids it; if the highest bidder cannot be reached, the next highest is contacted in order.",
       contactSeller: "Contact Seller",
-      backupContact: 'Backup contact: Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · WeChat: Tracy华州房产经纪人 (scan the QR code below)',
+      backupContact: 'Backup contact: Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · WeChat: <a href="#" class="wxToggle">Tracy</a> (tap to show QR code)',
       sellerEntry: "Seller entry", addrLabel: "Address", editInfo: "Edit my info", saveInfo: "Save changes",
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
