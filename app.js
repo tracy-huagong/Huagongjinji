@@ -219,7 +219,9 @@
     const { expired } = itemState(it);
     $("gridView").classList.add("hidden"); $("detailView").classList.remove("hidden");
     $("detail").innerHTML = `
-      <div class="detail-photo">${it.cover_url ? `<img src="${it.cover_url}" style="max-width:100%">` : t("photoSlotLong")}</div>
+      ${(() => { const ph = (Array.isArray(it.photos) && it.photos.length) ? it.photos : (it.cover_url ? [it.cover_url] : []); return ph.length ? `
+      <div class="detail-photo"><img id="detailMain" src="${ph[0]}" style="max-width:100%"></div>
+      ${ph.length > 1 ? `<div class="thumb-row">${ph.map(u => `<img class="thumb" src="${u}" alt="">`).join("")}</div>` : ""}` : `<div class="detail-photo">${t("photoSlotLong")}</div>`; })()}
       <span class="badge">${t("bidding")}</span> <span class="meta">${itemLabel(it.item_no)}</span>
       <h2>${it.title}</h2>
       ${it.video_url ? `<p><a href="${it.video_url}" target="_blank" rel="noopener">${t("watchVideo")}</a></p>` : ""}
@@ -239,6 +241,7 @@
     tickCountdowns();
     const btn = $("bidBtn");
     if (btn) btn.onclick = () => placeBid(it);
+    document.querySelectorAll("#detail .thumb").forEach(th => th.onclick = () => { const m = $("detailMain"); if (m) m.src = th.src; });
   }
   $("backBtn").onclick = () => { currentDetailId = null; $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
 

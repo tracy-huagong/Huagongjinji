@@ -40,6 +40,10 @@ textarea, select { width: 100%; padding: 0.45rem; margin: 0.25rem 0 0.6rem; bord
 .bubble.from-seller { margin-right: auto; background: var(--surface, #f4f4f4); }
 .thread-box { border-top: 1px solid var(--border, #ddd); padding: 0.6rem 0; }
 
+/* 详情页照片画廊 */
+.thumb-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid #e3d9c8; }
+
 /* 对话弹窗 / 会话列表 */
 #chatThread { max-height: 46vh; }
 .convo-row { cursor: pointer; }
