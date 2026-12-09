@@ -31,7 +31,7 @@
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", myBids: "我的出价", myFavs: "我的收藏", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新上市", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -77,7 +77,7 @@
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", myBids: "My bids", myFavs: "My favorites", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -257,6 +257,19 @@
     return query.split(/\s+/).every(w => hay.includes(w));
   }
   let gridSeq = 0;
+  // 上市未满 7 天 = 新上市；满 7 天自动按普通藏品处理
+  function isNewItem(it) {
+    if (!it.listed_at) return false;
+    const age = Date.now() - new Date(it.listed_at + "T00:00:00").getTime();
+    return age >= 0 && age < 7 * 864e5;
+  }
+  // 买家页排序：浏览量最高的 2 件在最前，其后是新上市（按浏览量），再其后是其余藏品（按浏览量）
+  function orderForBuyers(rows) {
+    const head = rows.slice(0, 2);
+    const rest = rows.slice(2);
+    return [...head, ...rest.filter(isNewItem), ...rest.filter(x => !isNewItem(x))];
+  }
+  function newBadgeHtml(it) { return isNewItem(it) ? ` <span class="new-badge">${t("newBadge")}</span>` : ""; }
   async function renderGrid() {
     // 防重复：renderGrid 会被初始化、语言切换、地区识别多次触发。
     // 旧写法边查出价边逐个 append，两次渲染交错时同一藏品会出现两次。
@@ -265,8 +278,9 @@
     const allRows = await fetchItems();
     await refreshViewCounts();
     if (seq !== gridSeq) return;
-    const rows = allRows.filter(it => itemMatches(it, gridQuery))
-      .sort((a, b) => ((viewCounts[b.id] || 0) - (viewCounts[a.id] || 0)) || (a.item_no - b.item_no)); // 访问次数多的排前面
+    const baseSorted = allRows.filter(it => itemMatches(it, gridQuery))
+      .sort((a, b) => ((viewCounts[b.id] || 0) - (viewCounts[a.id] || 0)) || (a.item_no - b.item_no)); // 先按访问次数排
+    const rows = orderForBuyers(baseSorted); // 再把新上市的挪到第 3 位起
     items = rows;
     const prepared = [];
     for (const it of rows) {
@@ -288,7 +302,7 @@
         <div class="body">
           <span class="badge">${t("bidding")}</span>
           <p class="meta">${itemLabel(it.item_no)}</p>
-          <h3>${itemTitle(it)}</h3>
+          <h3>${itemTitle(it)}${newBadgeHtml(it)}</h3>
           ${(() => { const v = pickVideo(it); return v ? `<p class="meta"><a href="${v.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t(v.key)}</a></p>` : ""; })()}
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
           <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
@@ -311,6 +325,28 @@
       };
       card.onclick = () => showDetail(it.id);
       grid.appendChild(card);
+    }
+    // 新上市专区：仅登录买家可见；一周内的新品集中展示，满一周自动回到普通列表逻辑
+    const nsec = $("newSection"), ngrid = $("newGrid");
+    if (nsec && ngrid) {
+      const news = (buyer && !gridQuery) ? prepared.filter(x => isNewItem(x.it)) : [];
+      nsec.classList.toggle("hidden", !news.length);
+      ngrid.innerHTML = "";
+      for (const { it, top, bidCount } of news) {
+        const c2 = document.createElement("div"); c2.className = "item-card";
+        c2.innerHTML = `
+        <div class="cover">${it.cover_url ? `<img src="${it.cover_url}" alt="">` : t("photoSlot")}</div>
+        <div class="body">
+          <span class="badge">${t("bidding")}</span>
+          <p class="meta">${itemLabel(it.item_no)}</p>
+          <h3>${itemTitle(it)}${newBadgeHtml(it)}</h3>
+          <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
+          <p class="meta">${t("curHigh")}${top == null ? t("noBids") : fmtApprox(top)}${bidCount ? t("bidders", bidCount) : ""}</p>
+          <p class="meta countdown" data-deadline="${it.deadline}"></p>
+        </div>`;
+        c2.onclick = () => showDetail(it.id);
+        ngrid.appendChild(c2);
+      }
     }
     tickCountdowns();
     renderSold();
@@ -391,7 +427,7 @@
       <div class="detail-photo"><img id="detailMain" src="${ph[0]}" style="max-width:100%"></div>
       ${ph.length > 1 ? `<div class="thumb-row">${ph.map(u => `<img class="thumb" src="${u}" alt="">`).join("")}</div>` : ""}` : `<div class="detail-photo">${t("photoSlotLong")}</div>`; })()}
       <span class="badge">${t("bidding")}</span> <span class="meta">${itemLabel(it.item_no)}</span>
-      <h2>${itemTitle(it)}</h2>
+      <h2>${itemTitle(it)}${newBadgeHtml(it)}</h2>
       ${(() => { const v = pickVideo(it); return v ? `<p><a href="${v.url}" target="_blank" rel="noopener">${t(v.key)}</a></p>` : ""; })()}
       <p class="meta">${t("era")}：${it.era || ""} · ${t("category")}：${it.category || ""} · ${t("condition")}：${it.condition || ""}</p>
       <p>${it.description || ""}</p>

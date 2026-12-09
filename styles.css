@@ -66,3 +66,5 @@ h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
 
 .icon-btn { background: none; border: none; font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 6px; color: inherit; }
 .icon-btn.faved { color: #c0392b; }
+
+.new-badge { background: #c0392b; color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 6px; vertical-align: middle; font-weight: 700; white-space: nowrap; }
