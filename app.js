@@ -572,13 +572,13 @@
         ${it.seller_remarks ? `<p class="meta">备注：${it.seller_remarks}</p>` : ""}`;
       const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.className = "btn-secondary"; b.onclick = fn; div.appendChild(b); div.appendChild(document.createTextNode(" ")); };
       if (mode === "active") {
-        mk("编辑", () => openItemEditor(it));
+        mk("编辑", () => openItemEditor(it, div));
         mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
         mk("下架", async () => { if (!confirm("确定下架这件藏品？下架后归入 Inactive，可以编辑、可以重新上架。")) return; await setItemStatus(it, "delisted"); });
       } else if (mode === "unsold") {
         mk("标记已成交", async () => { if (!confirm("确定把这件藏品标记为已成交？成交后归入 Sold Items，不能再编辑。")) return; await setItemStatus(it, "sold"); });
       } else if (mode === "inactive") {
-        mk("编辑", () => openItemEditor(it));
+        mk("编辑", () => openItemEditor(it, div));
         mk("重新上架", async () => {
           if (!confirm("确定重新上架？将开启新的 2 个月竞价期（从今天算起）。")) return;
           const { data: r, error } = await sb.rpc("seller_relist_item", { p_password: sellerPw, p_item_id: it.id });
@@ -604,8 +604,9 @@
     if (error || r !== "ok") { alert("操作失败：" + (error ? error.message : r)); return; }
     loadSellerItems(); renderGrid();
   }
-  function openItemEditor(it) {
+  function openItemEditor(it, rowEl) {
     editingItemId = it.id;
+    if (rowEl && rowEl.after) rowEl.after($("itemEditBox"));
     $("editTitle").value = it.title || ""; $("editEra").value = it.era || "";
     $("editCategory").value = it.category || ""; $("editCondition").value = it.condition || "";
     $("editSize").value = it.size || ""; $("editDesc").value = it.description || "";
