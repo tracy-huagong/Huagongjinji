@@ -296,9 +296,33 @@
   <button id="sellerLogout" class="linklike">退出卖家视图（回到买家页）</button>
 </section>
 
-<a id="feedbackBtn" href="https://docs.google.com/forms/d/e/1FAIpQLSdNfNCFYjr_QKwwXCr2kLzrlQCZwLuHoaz5Lgw22b2c8l4i7w/viewform" target="_blank" rel="noopener">💬 给网站提建议 · Feedback</a>
+<button id="feedbackBtn" type="button">💬 给网站提建议 · Feedback</button>
+<div id="feedbackPanel" class="hidden">
+  <div id="fbStepAsk">
+    <p>愿意花一分钟回答一份简短问卷，帮我们改进网站吗？<br><span class="meta">Would you like to answer a short questionnaire to help us improve?</span></p>
+    <p><button id="fbYes" type="button">愿意 · Yes</button> <button id="fbNo" type="button">不愿意 · No</button></p>
+  </div>
+  <div id="fbStepOpen" class="hidden">
+    <p>问卷已在新页面打开。答完了吗？<br><span class="meta">The questionnaire is open in a new tab. Have you finished it?</span></p>
+    <p><button id="fbContinue" type="button">继续填写 · Continue</button> <button id="fbDone" type="button">我已答完 · Done</button> <button id="fbLater" type="button">先关闭 · Later</button></p>
+  </div>
+</div>
 <script>
-(function(){var b=document.getElementById('feedbackBtn');if(!b)return;try{if(localStorage.getItem('hgj_feedback_done')){b.style.display='none';}b.addEventListener('click',function(){try{localStorage.setItem('hgj_feedback_done','1');}catch(e){}b.style.display='none';});}catch(e){}})();
+(function(){
+  var FORM="https://docs.google.com/forms/d/e/1FAIpQLSdNfNCFYjr_QKwwXCr2kLzrlQCZwLuHoaz5Lgw22b2c8l4i7w/viewform";
+  var b=document.getElementById('feedbackBtn'),p=document.getElementById('feedbackPanel');
+  if(!b||!p)return;
+  function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  if(ls('hgj_feedback_done')){b.style.display='none';return;}
+  function showStep(open){document.getElementById('fbStepAsk').classList.toggle('hidden',open);document.getElementById('fbStepOpen').classList.toggle('hidden',!open);}
+  b.addEventListener('click',function(){showStep(!!ls('hgj_feedback_started'));p.classList.toggle('hidden');});
+  document.getElementById('fbNo').addEventListener('click',function(){p.classList.add('hidden');});
+  document.getElementById('fbYes').addEventListener('click',function(){set('hgj_feedback_started','1');window.open(FORM,'_blank','noopener');showStep(true);});
+  document.getElementById('fbContinue').addEventListener('click',function(){window.open(FORM,'_blank','noopener');});
+  document.getElementById('fbLater').addEventListener('click',function(){p.classList.add('hidden');});
+  document.getElementById('fbDone').addEventListener('click',function(){set('hgj_feedback_done','1');p.classList.add('hidden');b.style.display='none';});
+})();
 </script>
 <script src="app.js"></script>
 </body>
