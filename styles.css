@@ -99,3 +99,17 @@ h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
 .sec-move button { margin: 0 2px; padding: 2px 12px; border: 1px solid #b09a6a; background: #fff8ec; color: #333; border-radius: 6px; font-size: 15px; cursor: pointer; }
 .sec-drag { display: inline-block; touch-action: none; cursor: grab; margin-right: 4px; padding: 2px 10px; border: 1px solid #b09a6a; background: #f3e9d2; color: #333; border-radius: 6px; font-size: 15px; user-select: none; -webkit-user-select: none; }
 .dragging { opacity: .55; }
+
+/* 卖家模式：进入卖家视图后，隐藏买家页的横幅照片/标题、买家评价条和页脚（出价规则、联系卖家、备用联系方式、卖家入口），
+   卖家页打开就是卖家视图本身；退出卖家视图自动恢复（Tracy 2026-12-09 要求：页面太长） */
+body.seller-mode header.banner,
+body.seller-mode #reviewsSection,
+body.seller-mode footer,
+body.seller-mode #installBar { display: none !important; }
+
+/* 大图查看器里的保存按钮：买家通过它保存的照片带华工锦集水印（Tracy 2026-12-09 要求） */
+.lightbox #lbSave { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: #7a1f1f; color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 10px 20px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.lightbox #lbSave:disabled { opacity: .6; cursor: default; }
+/* 编辑藏品：已上传照片可按住拖动排序，第一张带「封面」标记 */
+#editPhotoList .photo-drag { touch-action: none; }
+#editPhotoList .photo-cover-tag { position: absolute; left: 0; bottom: 0; background: rgba(122,31,31,.88); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 0 6px 0 6px; pointer-events: none; }

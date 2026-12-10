@@ -131,7 +131,7 @@
     </div>
   </div>
 
-  <div id="lightbox" class="lightbox hidden"><img alt=""></div>
+  <div id="lightbox" class="lightbox hidden"><img alt=""><button id="lbSave" type="button" data-i18n="savePhoto">⬇ 保存照片（带水印）</button></div>
 
   <div id="resetModal" class="modal hidden">
     <div class="modal-card">
@@ -315,14 +315,19 @@
   if(!b||!p)return;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-  if(ls('hgj_feedback_done')){b.style.display='none';return;}
+  var CYCLE=60*24*3600*1000; // 两个月重问周期（Tracy 2026-12-09 定：答过的、或点了不愿意的，都隔两个月再问一次，做前后对比，不再是永久不再问）
+  var next=parseInt(ls('hgj_feedback_next')||'0',10);
+  if(!next&&ls('hgj_feedback_done')){next=Date.now()+CYCLE;set('hgj_feedback_next',String(next));}
+  if(next&&Date.now()<next){b.style.display='none';return;}
+  if(next){try{localStorage.removeItem('hgj_feedback_started');}catch(e){}}
+  function snooze(){set('hgj_feedback_next',String(Date.now()+CYCLE));try{localStorage.removeItem('hgj_feedback_started');}catch(e){}p.classList.add('hidden');b.style.display='none';}
   function showStep(open){document.getElementById('fbStepAsk').classList.toggle('hidden',open);document.getElementById('fbStepOpen').classList.toggle('hidden',!open);}
   b.addEventListener('click',function(){showStep(!!ls('hgj_feedback_started'));p.classList.toggle('hidden');});
-  document.getElementById('fbNo').addEventListener('click',function(){p.classList.add('hidden');});
+  document.getElementById('fbNo').addEventListener('click',function(){snooze();});
   document.getElementById('fbYes').addEventListener('click',function(){set('hgj_feedback_started','1');window.open(FORM,'_blank','noopener');showStep(true);});
   document.getElementById('fbContinue').addEventListener('click',function(){window.open(FORM,'_blank','noopener');});
   document.getElementById('fbLater').addEventListener('click',function(){p.classList.add('hidden');});
-  document.getElementById('fbDone').addEventListener('click',function(){set('hgj_feedback_done','1');p.classList.add('hidden');b.style.display='none';});
+  document.getElementById('fbDone').addEventListener('click',function(){snooze();});
 })();
 </script>
 <script src="app.js"></script>

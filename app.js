@@ -37,7 +37,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", savePhoto: "⬇ 保存照片（带水印）", savePhotoBusy: "正在生成带水印照片…", savePhotoFail: "保存失败：这张照片暂时无法生成带水印版本，请稍后再试。", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -85,7 +85,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", savePhoto: "⬇ Save photo (watermarked)", savePhotoBusy: "Adding watermark…", savePhotoFail: "Could not create the watermarked copy of this photo. Please try again later.", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -615,6 +615,48 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   $("openLoginBtn").onclick = () => openModal("loginModal");
   if ($("forgotPinLink")) $("forgotPinLink").onclick = () => { closeModal("loginModal"); openModal("resetModal"); };
   if ($("lightbox")) $("lightbox").onclick = () => $("lightbox").classList.add("hidden");
+  // 买家保存照片：通过大图查看器里的保存按钮下载，下载的照片会打上「华工锦集」水印（Tracy 2026-12-09 要求）
+  async function saveWatermarkedPhoto(url) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    // 方章样式（Tracy 2026-12-09 定稿：右下角一枚正方形印章，橙色框 + 橙色字，中间透明不填充，四字 2×2，字体用常规粗体即可；深红太暗不明显，她指定改橙色）
+    const S = Math.round(c.width / 5.5);
+    const mgn = Math.round(c.width * 0.035);
+    const x0 = c.width - S - mgn, y0 = c.height - S - mgn;
+    g.save();
+    g.globalAlpha = 0.95;
+    g.strokeStyle = "#FF7A00";
+    g.lineWidth = Math.max(3, Math.round(S * 0.03));
+    g.strokeRect(x0, y0, S, S);
+    g.fillStyle = "#FF7A00";
+    g.font = "bold " + Math.round(S * 0.36) + "px sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const chars = ["华", "工", "锦", "集"];
+    const cells = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]];
+    chars.forEach((ch, i) => g.fillText(ch, x0 + S * cells[i][0], y0 + S * cells[i][1]));
+    g.restore();
+    const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.92));
+    if (!blob) throw new Error("canvas toBlob failed");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "huagongjinji-photo.jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  if ($("lbSave")) $("lbSave").onclick = async (e) => {
+    e.stopPropagation();
+    const lb = $("lightbox"); const im = lb ? lb.querySelector("img") : null;
+    if (!im || !im.src) return;
+    const btn = $("lbSave"); const old = btn.textContent;
+    btn.disabled = true; btn.textContent = t("savePhotoBusy");
+    try { await saveWatermarkedPhoto(im.src); } catch { alert(t("savePhotoFail")); }
+    btn.disabled = false; btn.textContent = old;
+  };
   document.querySelectorAll(".modal-close").forEach(b => b.onclick = () => closeModal(b.dataset.close));
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.add("hidden"); }));
   function showBuyer() {
@@ -1029,15 +1071,58 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const box = $("editPhotoList"); if (!box) return;
     box.innerHTML = "";
     editPhotoWorking.forEach((u, idx) => {
-      const wrap = document.createElement("span"); wrap.style.cssText = "position:relative;display:inline-block";
-      wrap.innerHTML = `<img class="thumb" src="${u}" alt="">`;
-      const x = document.createElement("button"); x.textContent = "×"; x.className = "btn-secondary";
+      const wrap = document.createElement("span"); wrap.className = "photo-drag"; wrap.style.cssText = "position:relative;display:inline-block";
+      wrap.innerHTML = `<img class="thumb" src="${u}" alt="" draggable="false">`;
+      if (idx === 0) { const tag = document.createElement("span"); tag.className = "photo-cover-tag"; tag.textContent = "封面"; wrap.appendChild(tag); }
+      const x = document.createElement("button"); x.textContent = "×"; x.className = "btn-secondary photo-del";
       x.style.cssText = "position:absolute;top:-6px;right:-6px;padding:0 6px;border-radius:50%";
       x.title = "删除这张";
       x.onclick = () => { editPhotoWorking.splice(idx, 1); renderEditPhotoList(); };
       wrap.appendChild(x); box.appendChild(wrap);
+      attachPhotoDrag(wrap, idx);
     });
-    if ($("editPhotoInfo")) $("editPhotoInfo").textContent = "现有照片 " + editPhotoWorking.length + " 张（点照片右上角 × 删除；下面选的新照片会追加到后面，第一张为封面）。";
+    if ($("editPhotoInfo")) $("editPhotoInfo").textContent = "现有照片 " + editPhotoWorking.length + " 张（按住照片拖动可调整顺序，第一张为封面；点右上角 × 删除；下面选的新照片会追加到后面）。";
+  }
+  // 编辑照片拖动排序：拖动中只用 transform 跟随手指、只算目标位置，松手才改数组并重画
+  // （与卖家分组排序同一修法：拖动中不搬 DOM 节点，避免 iOS 把触摸跟踪弄断）
+  function attachPhotoDrag(wrap, idx) {
+    wrap.addEventListener("pointerdown", e => {
+      if (e.target.closest(".photo-del")) return;
+      e.preventDefault();
+      const pid = e.pointerId, startX = e.clientX, startY = e.clientY;
+      let moved = false, target = idx;
+      try { wrap.setPointerCapture(pid); } catch {}
+      const onMove = ev => {
+        if (ev.pointerId !== pid) return;
+        const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if (!moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (!moved) { wrap.style.zIndex = "10"; wrap.style.opacity = ".85"; }
+        moved = true;
+        wrap.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.07)";
+        const box = $("editPhotoList"); if (!box) return;
+        const others = [...box.children].filter((w, i) => i !== idx);
+        let n = 0;
+        for (const el of others) {
+          const r = el.getBoundingClientRect();
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          if (cy < ev.clientY - r.height / 2) n++;
+          else if (Math.abs(cy - ev.clientY) <= r.height / 2 && cx < ev.clientX) n++;
+        }
+        target = n;
+      };
+      const onUp = ev => {
+        if (ev.pointerId !== pid) return;
+        wrap.removeEventListener("pointermove", onMove); wrap.removeEventListener("pointerup", onUp); wrap.removeEventListener("pointercancel", onUp);
+        wrap.style.transform = ""; wrap.style.zIndex = ""; wrap.style.opacity = "";
+        if (moved) {
+          if (target !== idx) { const u = editPhotoWorking.splice(idx, 1)[0]; editPhotoWorking.splice(target, 0, u); }
+          renderEditPhotoList();
+        }
+      };
+      wrap.addEventListener("pointermove", onMove);
+      wrap.addEventListener("pointerup", onUp);
+      wrap.addEventListener("pointercancel", onUp);
+    });
   }
   const statusZhFull = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
   async function loadSellerItems() {
@@ -1406,6 +1491,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       if (msgBarKind === "seller") {
         if (sellerPw) {
           $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
+          document.body.classList.add("seller-mode");
           const ib = $("sellerInbox"); if (ib) ib.scrollIntoView({ behavior: "smooth" });
         } else { const se = $("sellerEntry"); if (se) se.click(); }
       } else { const cb = $("contactBtn"); if (cb) cb.click(); }
@@ -1610,13 +1696,14 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!ok) { alert("密码不正确。"); return; }
     sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
+    document.body.classList.add("seller-mode");
     applySellerOrder();
     loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats(); loadSellerReviews();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
   };
-  $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); try { localStorage.removeItem("hgj_seller_device"); localStorage.removeItem("hgj_seller_unread"); } catch {} refreshAlertsBadge(); };
+  $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); document.body.classList.remove("seller-mode"); try { localStorage.removeItem("hgj_seller_device"); localStorage.removeItem("hgj_seller_unread"); } catch {} refreshAlertsBadge(); };
   if ($("addItemBtn")) $("addItemBtn").onclick = () => {
     const box = $("addItemBox"); if (!box) return;
     if (box.classList.contains("hidden")) {
