@@ -269,13 +269,55 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
 
   // ---------------- 网格 ----------------
   // ---------------- 访问统计 ----------------
+  // 访客来源识别：链接标记 utm_source 优先（如 ?utm_source=instagram），
+  // 其次看来路域名（Instagram / Facebook / Google 等），都没有记为 direct。
+  // 同一会话内记住来源，详情浏览也归到进入网站的那个渠道。
+  function detectSource() {
+    try {
+      const norm = (s) => ({ ig: "instagram", insta: "instagram", fb: "facebook", wx: "wechat", weixin: "wechat" }[s] || s);
+      const qs0 = new URLSearchParams(location.search);
+      const utm = (qs0.get("utm_source") || qs0.get("s") || "").toLowerCase().trim();
+      if (utm) {
+        const v = norm(utm).slice(0, 24);
+        try { sessionStorage.setItem("hgj_source", v); } catch {}
+        return v;
+      }
+      let saved = null;
+      try { saved = sessionStorage.getItem("hgj_source"); } catch {}
+      if (saved) return saved;
+      let src = "direct";
+      const ref = document.referrer || "";
+      if (ref) {
+        let host = "";
+        try { host = new URL(ref).hostname.toLowerCase(); } catch {}
+        if (host && host !== location.hostname) {
+          if (host.includes("instagram")) src = "instagram";
+          else if (host.includes("facebook") || host === "fb.com") src = "facebook";
+          else if (host.includes("google.")) src = "google";
+          else if (host.includes("bing.")) src = "bing";
+          else if (host.includes("weixin") || host.includes("qq.com")) src = "wechat";
+          else if (host.includes("xiaohongshu") || host.includes("xhslink")) src = "xiaohongshu";
+          else if (host.includes("youtube") || host === "youtu.be") src = "youtube";
+          else src = host.replace(/^www\./, "").slice(0, 24);
+        }
+      }
+      try { sessionStorage.setItem("hgj_source", src); } catch {}
+      return src;
+    } catch { return "direct"; }
+  }
   function logSiteEvent(itemId) {
     if (!live) return;
-    // 带地区写入（地区只存国家/州代码，不存 IP）；新函数还没上线时自动回退到旧函数，保证计数不断。
-    const payload = { p_item_id: itemId || null, p_country: regionCC || null, p_region: visitorState || null };
+    // 带地区+来源写入（地区只存国家/州代码，不存 IP）；新函数还没上线时自动回退到旧函数，保证计数不断。
+    const payload = { p_item_id: itemId || null, p_country: regionCC || null, p_region: visitorState || null, p_source: detectSource() };
     try {
-      sb.rpc("log_site_event_r", payload).then(({ error }) => {
-        if (error) { try { sb.rpc("log_site_event", { p_item_id: itemId || null }).then(() => {}, () => {}); } catch {} }
+      sb.rpc("log_site_event_s", payload).then(({ error }) => {
+        if (error) {
+          try {
+            sb.rpc("log_site_event_r", { p_item_id: itemId || null, p_country: regionCC || null, p_region: visitorState || null }).then(({ error: e2 }) => {
+              if (e2) { try { sb.rpc("log_site_event", { p_item_id: itemId || null }).then(() => {}, () => {}); } catch {} }
+            }, () => {});
+          } catch {}
+        }
       }, () => {});
     } catch {}
   }
@@ -624,7 +666,14 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext("2d");
     g.drawImage(img, 0, 0);
-    // 方章样式（Tracy 2026-12-09 定稿：右下角一枚正方形印章，橙色框 + 橙色字，中间透明不填充，四字 2×2，字体用常规粗体即可；深红太暗不明显，她指定改橙色）
+    // 莲花透明二维码水印（Tracy 2026-12-10 定稿）：右下角，宽约照片 22%；加载失败则用下面的橙色方章兜底
+    try {
+      const wm = new Image();
+      await new Promise((res, rej) => { wm.onload = res; wm.onerror = rej; wm.src = "qr-lotus.png"; });
+      const W2 = Math.round(c.width * 0.22);
+      const m2 = Math.round(c.width * 0.02);
+      g.drawImage(wm, c.width - W2 - m2, c.height - W2 - m2, W2, W2);
+    } catch (e) {
     const S = Math.round(c.width / 5.5);
     const mgn = Math.round(c.width * 0.035);
     const x0 = c.width - S - mgn, y0 = c.height - S - mgn;
@@ -640,8 +689,16 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const cells = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]];
     chars.forEach((ch, i) => g.fillText(ch, x0 + S * cells[i][0], y0 + S * cells[i][1]));
     g.restore();
+    }
     const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.92));
     if (!blob) throw new Error("canvas toBlob failed");
+    // 优先用系统分享面板保存：iPhone 上会显示照片缩略图，点「存储图像」进相册；
+    // 直接 download 在 iOS 上预览是空白占位图（Tracy 2026-12-10 反馈）。
+    const file = new File([blob], "huagongjinji-photo.jpg", { type: "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; /* 用户取消不算失败；其他错误走下面的下载兜底 */ }
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "huagongjinji-photo.jpg";
@@ -1603,6 +1660,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const ranking = Array.isArray(data.ranking) ? data.ranking : [];
     const byHour = Array.isArray(data.by_hour) ? data.by_hour : null;
     const byRegion = Array.isArray(data.by_region) ? data.by_region : null;
+    const bySource = Array.isArray(data.by_source) ? data.by_source : null;
     const CC_NAMES = { US: "美国", CN: "中国", CA: "加拿大", GB: "英国", AU: "澳大利亚", JP: "日本", KR: "韩国", SG: "新加坡", TW: "台湾", HK: "香港", DE: "德国", FR: "法国", NZ: "新西兰", IN: "印度", VN: "越南", TH: "泰国", MY: "马来西亚", PH: "菲律宾" };
     const byCategory = Array.isArray(data.by_category) ? data.by_category : null;
     const itemHours = Array.isArray(data.item_hours) ? data.item_hours : null;
@@ -1647,10 +1705,24 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
           return `<li>${esc(name)}${reg} — 访问 ${Number(x.visits) || 0} 次 · 详情浏览 ${Number(x.views) || 0} 次</li>`;
         }).join("") + "</ul>";
     }
+    let sourceHtml = "";
+    if (bySource && bySource.length) {
+      const SRC_NAMES = { instagram: "Instagram", wechat: "微信", facebook: "Facebook", google: "Google 搜索", bing: "Bing 搜索", qr: "二维码", xiaohongshu: "小红书", youtube: "YouTube", direct: "直接访问", unknown: "更新前记录" };
+      const totV = bySource.reduce((a, x) => a + (Number(x.visits) || 0), 0);
+      const maxS = Math.max(...bySource.map(x => Number(x.visits) || 0), 1);
+      sourceHtml = `<p class="meta"><strong>📊 访客来源分布</strong>（按进入网站的渠道统计；来源从本次更新后开始记录，之前的显示为「更新前记录」。微信内打开通常不带来源信息，用带标记的链接分享才能统计到微信）</p>` +
+        bySource.map(x => {
+          const key = String(x.source || "unknown").toLowerCase();
+          const label = SRC_NAMES[key] || key;
+          const v = Number(x.visits) || 0;
+          const pct = totV ? Math.round(v / totV * 100) : 0;
+          return hbar(esc(label), v, maxS, `访问 ${v} 次（${pct}%）· 详情浏览 ${Number(x.views) || 0} 次`);
+        }).join("");
+    }
     box.innerHTML = `<p class="meta">网站总访问：${Number(data.total_visits) || 0} 次（按浏览器会话计，同一会话只记一次） · 藏品详情总浏览：${Number(data.total_item_views) || 0} 次</p>
       <p class="meta">统计从本功能上线后开始累计；不记录 IP 和个人信息。买家页按访问次数从高到低排序；卖家页保持编号顺序。</p>
       ${ranking.length ? `<ul>${ranking.map((x, i) => `<li>第 ${i + 1} 名：${itemLabel(x.item_no)} ${esc(x.title || "")} — ${Number(x.views) || 0} 次</li>`).join("")}</ul>` : "<p class='msg'>暂无数据。</p>"}
-      ${hourHtml}${catHtml}${itemHourHtml}${regionHtml}`;
+      ${hourHtml}${catHtml}${itemHourHtml}${regionHtml}${sourceHtml}`;
   }
   async function loadPinResets() {
     const box = $("sellerPinResets");
