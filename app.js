@@ -1305,15 +1305,38 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const byHour = Array.isArray(data.by_hour) ? data.by_hour : null;
     const byRegion = Array.isArray(data.by_region) ? data.by_region : null;
     const CC_NAMES = { US: "美国", CN: "中国", CA: "加拿大", GB: "英国", AU: "澳大利亚", JP: "日本", KR: "韩国", SG: "新加坡", TW: "台湾", HK: "香港", DE: "德国", FR: "法国", NZ: "新西兰", IN: "印度", VN: "越南", TH: "泰国", MY: "马来西亚", PH: "菲律宾" };
+    const byCategory = Array.isArray(data.by_category) ? data.by_category : null;
+    const itemHours = Array.isArray(data.item_hours) ? data.item_hours : null;
+    const hbar = (label, n, max, suffix) => {
+      const pct = Math.max(2, Math.round((Number(n) || 0) / Math.max(max, 1) * 100));
+      return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0"><span style="width:86px;flex:none">${label}</span><span style="display:inline-block;height:10px;background:#7a1f1f;width:${pct}%"></span><span>${suffix}</span></div>`;
+    };
     let hourHtml = "";
     if (byHour && byHour.length) {
       const maxH = Math.max(...byHour.map(x => Number(x.events) || 0), 1);
       const peak = byHour.reduce((a, b) => ((Number(b.events) || 0) > (Number(a.events) || 0) ? b : a), byHour[0]);
-      hourHtml = `<p class="meta"><strong>访问时段分布</strong>（美西时间，访问+详情浏览合计；最热时段 ${String(peak.hour).padStart(2, "0")}:00）</p>` +
-        byHour.slice().sort((a, b) => a.hour - b.hour).map(x => {
-          const n = Number(x.events) || 0; const pct = Math.max(2, Math.round(n / maxH * 100));
-          return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0"><span style="width:40px;flex:none">${String(x.hour).padStart(2, "0")}:00</span><span style="display:inline-block;height:10px;background:#7a1f1f;width:${pct}%"></span><span>${n}</span></div>`;
-        }).join("");
+      hourHtml = `<p class="meta"><strong>📊 网站访问时段图</strong>（美西时间，访问+详情浏览合计；最热时段 ${String(peak.hour).padStart(2, "0")}:00）</p>` +
+        byHour.slice().sort((a, b) => a.hour - b.hour).map(x => hbar(String(x.hour).padStart(2, "0") + ":00", x.events, maxH, String(Number(x.events) || 0))).join("");
+    }
+    let catHtml = "";
+    if (byCategory && byCategory.length) {
+      const maxC = Math.max(...byCategory.map(x => Number(x.views) || 0), 1);
+      catHtml = `<p class="meta"><strong>📊 类别热度对比</strong>（按详情浏览次数，条越长越受欢迎）</p>` +
+        byCategory.map(x => hbar(esc(x.category || "未分类"), x.views, maxC, `${Number(x.views) || 0} 次 · 共 ${Number(x.items) || 0} 件`)).join("");
+    }
+    let itemHourHtml = "";
+    if (itemHours && itemHours.length) {
+      const blocks = itemHours.map(it => {
+        const slots = new Array(24).fill(0);
+        (it.hours || []).forEach(h => { const hh = Number(h.hour); if (hh >= 0 && hh < 24) slots[hh] = Number(h.views) || 0; });
+        const total = slots.reduce((a, b) => a + b, 0);
+        if (!total) return "";
+        const mx = Math.max(...slots, 1);
+        const peakH = slots.indexOf(Math.max(...slots));
+        const cols = slots.map((n, hh) => `<div title="${String(hh).padStart(2, "0")}:00 · ${n} 次" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:44px"><div style="background:${n ? "#7a1f1f" : "#e5ddd5"};height:${n ? Math.max(8, Math.round(n / mx * 100)) : 8}%;min-height:2px"></div></div>`).join("");
+        return `<div style="margin:8px 0"><p class="meta" style="margin:2px 0">${itemLabel(it.item_no)} ${esc(it.title || "")} — 共 ${total} 次 · 最热 ${String(peakH).padStart(2, "0")}:00</p><div style="display:flex;gap:1px;align-items:flex-end">${cols}</div><div style="display:flex;justify-content:space-between;font-size:10px;color:#888"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>`;
+      }).join("");
+      if (blocks) itemHourHtml = `<p class="meta"><strong>📊 每件藏品的访问时段图</strong>（美西时间，柱子越高，该时段看这件的人越多）</p>` + blocks;
     }
     let regionHtml = "";
     if (byRegion && byRegion.length) {
@@ -1328,7 +1351,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     box.innerHTML = `<p class="meta">网站总访问：${Number(data.total_visits) || 0} 次（按浏览器会话计，同一会话只记一次） · 藏品详情总浏览：${Number(data.total_item_views) || 0} 次</p>
       <p class="meta">统计从本功能上线后开始累计；不记录 IP 和个人信息。买家页按访问次数从高到低排序；卖家页保持编号顺序。</p>
       ${ranking.length ? `<ul>${ranking.map((x, i) => `<li>第 ${i + 1} 名：${itemLabel(x.item_no)} ${esc(x.title || "")} — ${Number(x.views) || 0} 次</li>`).join("")}</ul>` : "<p class='msg'>暂无数据。</p>"}
-      ${hourHtml}${regionHtml}`;
+      ${hourHtml}${catHtml}${itemHourHtml}${regionHtml}`;
   }
   async function loadPinResets() {
     const box = $("sellerPinResets");
