@@ -906,6 +906,118 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     };
   });
 
+  // ---------------- 卖家页分组排序（Tracy 自行调整，顺序存本机 localStorage） ----------------
+  const SELLER_UNITS = ["inbox", "stats", "pin", "reviews", "items", "bids", "buyers"];
+  const GROUP_MODES = ["active", "inactive", "unsold", "sold"];
+  let sellerReorderOn = false;
+  function readOrder(key, all) {
+    try { const a = JSON.parse(localStorage.getItem(key) || "null"); if (Array.isArray(a)) { const m = a.filter(k => all.includes(k)); all.forEach(k => { if (!m.includes(k)) m.push(k); }); return m; } } catch {}
+    return all.slice();
+  }
+  function sellerOrder() { return readOrder("hgj_seller_order", SELLER_UNITS); }
+  function sellerGroupOrder() { return readOrder("hgj_seller_group_order", GROUP_MODES); }
+  function unitNodes(key) {
+    const head = t => document.querySelector('.collapse-head[data-target="' + t + '"]');
+    switch (key) {
+      case "inbox": return [head("sellerInboxWrap"), $("sellerInboxWrap")];
+      case "stats": return [head("sellerStatsWrap"), $("sellerStatsWrap")];
+      case "pin": return [head("sellerPinResetsWrap"), $("sellerPinResetsWrap")];
+      case "reviews": return [head("sellerReviewsWrap"), $("sellerReviewsWrap")];
+      case "bids": return [head("sellerBidsWrap"), $("sellerBidsWrap")];
+      case "buyers": return [head("sellerBuyersWrap"), $("sellerBuyersWrap")];
+      case "items": { const p = $("addItemBtn") ? $("addItemBtn").closest("p") : null; const h = p ? p.nextElementSibling : null; const s = $("sellerSearch") ? $("sellerSearch").closest("p") : null; return [p, h, s, $("sellerItems"), $("itemEditBox"), $("addItemBox")].filter(Boolean); }
+    }
+    return [];
+  }
+  function unitHead(key) { const ns = unitNodes(key); return key === "items" ? (ns[1] || ns[0]) : ns[0]; }
+  function applySellerOrder(order) {
+    const sv = $("sellerView"); if (!sv) return;
+    (order || sellerOrder()).forEach(k => unitNodes(k).forEach(n => { if (n) sv.appendChild(n); }));
+    const lo = $("sellerLogout"); if (lo) sv.appendChild(lo);
+    decorateReorder();
+  }
+  // 拖动排序：按住 ⠿ 手柄拖动分组，松手自动保存（指针事件，手机触摸可用）
+  let justDragged = false;
+  if ($("sellerView")) $("sellerView").addEventListener("click", e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  function dragSpan(kind, k) {
+    let first = null, last = null;
+    if (kind === "unit") { const ns = unitNodes(k).filter(Boolean); if (!ns.length) return null; first = ns[0]; last = ns[ns.length - 1]; }
+    else { first = document.querySelector('#sellerItems .collapse-head[data-mode="' + k + '"]'); if (!first) return null; last = first.nextElementSibling || first; }
+    const a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+    return { top: a.top, bottom: b.bottom };
+  }
+  function attachDrag(handle, kind, key, headEl) {
+    handle.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation();
+      const pid = e.pointerId, startY = e.clientY;
+      let moved = false;
+      let work = (kind === "unit" ? sellerOrder() : sellerGroupOrder()).slice();
+      try { handle.setPointerCapture(pid); } catch {}
+      const onMove = ev => {
+        if (ev.pointerId !== pid) return;
+        if (!moved && Math.abs(ev.clientY - startY) < 6) return;
+        if (!moved && headEl) headEl.classList.add("dragging");
+        moved = true; justDragged = true;
+        if (ev.clientY < 80) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
+        const others = work.filter(k => k !== key);
+        let idx = others.length;
+        for (let i = 0; i < others.length; i++) { const s = dragSpan(kind, others[i]); if (s && ev.clientY < (s.top + s.bottom) / 2) { idx = i; break; } }
+        const cur = work.indexOf(key);
+        if (idx !== cur) {
+          work.splice(cur, 1); work.splice(idx, 0, key);
+          if (kind === "unit") applySellerOrder(work);
+          else { const box = $("sellerItems"); work.forEach(m => { const hd = document.querySelector('#sellerItems .collapse-head[data-mode="' + m + '"]'); if (hd && box) { const bd = hd.nextElementSibling; box.appendChild(hd); if (bd) box.appendChild(bd); } }); }
+        }
+      };
+      const onUp = ev => {
+        if (ev.pointerId !== pid) return;
+        handle.removeEventListener("pointermove", onMove); handle.removeEventListener("pointerup", onUp); handle.removeEventListener("pointercancel", onUp);
+        if (headEl) headEl.classList.remove("dragging");
+        if (moved) {
+          try { localStorage.setItem(kind === "unit" ? "hgj_seller_order" : "hgj_seller_group_order", JSON.stringify(work)); } catch {}
+          if (kind === "unit") applySellerOrder(); else loadSellerItems();
+          setTimeout(() => { justDragged = false; }, 80);
+        }
+      };
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onUp);
+      handle.addEventListener("pointercancel", onUp);
+    });
+  }
+  function moveUnit(key, dir) {
+    const a = sellerOrder(); const i = a.indexOf(key); const j = i + dir;
+    if (i < 0 || j < 0 || j >= a.length) return;
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+    try { localStorage.setItem("hgj_seller_order", JSON.stringify(a)); } catch {}
+    applySellerOrder();
+  }
+  function moveGroup(mode, dir) {
+    const a = sellerGroupOrder(); const i = a.indexOf(mode); const j = i + dir;
+    if (i < 0 || j < 0 || j >= a.length) return;
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+    try { localStorage.setItem("hgj_seller_group_order", JSON.stringify(a)); } catch {}
+    loadSellerItems();
+  }
+  function decorateReorder() {
+    document.querySelectorAll("#sellerView .sec-move").forEach(e => e.remove());
+    if (!sellerReorderOn) return;
+    const mk = (kind, key, hd, upFn, dnFn) => {
+      const sp = document.createElement("span"); sp.className = "sec-move";
+      const grip = document.createElement("span"); grip.className = "sec-drag"; grip.textContent = "⠿"; grip.title = "按住拖动";
+      attachDrag(grip, kind, key, hd);
+      const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "↑"; b1.onclick = e => { e.stopPropagation(); upFn(); };
+      const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "↓"; b2.onclick = e => { e.stopPropagation(); dnFn(); };
+      sp.appendChild(grip); sp.appendChild(b1); sp.appendChild(b2); return sp;
+    };
+    sellerOrder().forEach(k => { const hd = unitHead(k); if (hd) hd.appendChild(mk("unit", k, hd, () => moveUnit(k, -1), () => moveUnit(k, 1))); });
+    document.querySelectorAll("#sellerItems .collapse-head[data-mode]").forEach(hd => { const m = hd.dataset.mode; hd.appendChild(mk("group", m, hd, () => moveGroup(m, -1), () => moveGroup(m, 1))); });
+  }
+  if ($("sellerOrderBtn")) $("sellerOrderBtn").onclick = () => {
+    sellerReorderOn = !sellerReorderOn;
+    $("sellerOrderBtn").textContent = sellerReorderOn ? "✓ 完成排序" : "↕ 调整分组顺序";
+    decorateReorder();
+  };
+
   // ---------------- 卖家主页：藏品三分类 / 编辑 / 买家汇总评价 ----------------
   let editingItemId = null;
   let editPhotoWorking = [];
@@ -998,7 +1110,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     box.innerHTML = "";
     const section = (title, rows, mode) => {
       const open = false; // 四个分组默认全部收起，点标题才展开（Tracy 2026-12-09 定）
-      const h = document.createElement("h4"); h.className = "collapse-head";
+      const h = document.createElement("h4"); h.className = "collapse-head"; h.dataset.mode = mode;
       h.innerHTML = title + "（" + rows.length + "） <span class='arrow'>" + (open ? "▾" : "▸") + "</span>";
       const body = document.createElement("div");
       if (!open) body.classList.add("hidden");
@@ -1010,10 +1122,9 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       };
       box.appendChild(h); box.appendChild(body);
     };
-    section("Active Listings（竞价中）", groups.active, "active");
-    section("Inactive（已下架 / 已到期，可编辑可重新上架）", groups.inactive, "inactive");
-    section("Unsold Items（未售出）", groups.unsold, "unsold");
-    section("Sold Items（已成交）", groups.sold, "sold");
+    const groupTitles = { active: "Active Listings（竞价中）", inactive: "Inactive（已下架 / 已到期，可编辑可重新上架）", unsold: "Unsold Items（未售出）", sold: "Sold Items（已成交）" };
+    sellerGroupOrder().forEach(m => section(groupTitles[m], groups[m], m));
+    decorateReorder();
   }
   async function setItemStatus(it, status) {
     const { data: r, error } = await sb.rpc("seller_set_item_status", { p_password: sellerPw, p_item_id: it.id, p_status: status });
@@ -1495,6 +1606,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!ok) { alert("密码不正确。"); return; }
     sellerPw = pw;
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
+    applySellerOrder();
     loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats(); loadSellerReviews();
     $("sellerData").innerHTML = live
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
