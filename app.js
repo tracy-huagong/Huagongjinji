@@ -271,7 +271,13 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   // ---------------- 访问统计 ----------------
   function logSiteEvent(itemId) {
     if (!live) return;
-    try { sb.rpc("log_site_event", { p_item_id: itemId || null }).then(() => {}, () => {}); } catch {}
+    // 带地区写入（地区只存国家/州代码，不存 IP）；新函数还没上线时自动回退到旧函数，保证计数不断。
+    const payload = { p_item_id: itemId || null, p_country: regionCC || null, p_region: visitorState || null };
+    try {
+      sb.rpc("log_site_event_r", payload).then(({ error }) => {
+        if (error) { try { sb.rpc("log_site_event", { p_item_id: itemId || null }).then(() => {}, () => {}); } catch {} }
+      }, () => {});
+    } catch {}
   }
   let viewCounts = {}; // item_id -> 详情访问次数（买家页排序用）
   async function refreshViewCounts() {
@@ -1296,9 +1302,33 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const { data, error } = await sb.rpc("seller_site_stats", { p_password: sellerPw });
     if (error) { box.innerHTML = "<p class='msg'>读取数据监测失败：" + error.message + "（如果还没运行 fix-analytics.sql，就会这样。）</p>"; return; }
     const ranking = Array.isArray(data.ranking) ? data.ranking : [];
+    const byHour = Array.isArray(data.by_hour) ? data.by_hour : null;
+    const byRegion = Array.isArray(data.by_region) ? data.by_region : null;
+    const CC_NAMES = { US: "美国", CN: "中国", CA: "加拿大", GB: "英国", AU: "澳大利亚", JP: "日本", KR: "韩国", SG: "新加坡", TW: "台湾", HK: "香港", DE: "德国", FR: "法国", NZ: "新西兰", IN: "印度", VN: "越南", TH: "泰国", MY: "马来西亚", PH: "菲律宾" };
+    let hourHtml = "";
+    if (byHour && byHour.length) {
+      const maxH = Math.max(...byHour.map(x => Number(x.events) || 0), 1);
+      const peak = byHour.reduce((a, b) => ((Number(b.events) || 0) > (Number(a.events) || 0) ? b : a), byHour[0]);
+      hourHtml = `<p class="meta"><strong>访问时段分布</strong>（美西时间，访问+详情浏览合计；最热时段 ${String(peak.hour).padStart(2, "0")}:00）</p>` +
+        byHour.slice().sort((a, b) => a.hour - b.hour).map(x => {
+          const n = Number(x.events) || 0; const pct = Math.max(2, Math.round(n / maxH * 100));
+          return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0"><span style="width:40px;flex:none">${String(x.hour).padStart(2, "0")}:00</span><span style="display:inline-block;height:10px;background:#7a1f1f;width:${pct}%"></span><span>${n}</span></div>`;
+        }).join("");
+    }
+    let regionHtml = "";
+    if (byRegion && byRegion.length) {
+      regionHtml = `<p class="meta"><strong>访客地区分布</strong>（按 IP 归属地估算，只存国家/州，不存 IP；地区从本次更新后开始记录，之前的显示为未知）</p><ul>` +
+        byRegion.map(x => {
+          const cc = (x.country || "").toUpperCase();
+          const name = cc ? (CC_NAMES[cc] || cc) : "未知";
+          const reg = x.region ? " · " + esc(x.region) : "";
+          return `<li>${esc(name)}${reg} — 访问 ${Number(x.visits) || 0} 次 · 详情浏览 ${Number(x.views) || 0} 次</li>`;
+        }).join("") + "</ul>";
+    }
     box.innerHTML = `<p class="meta">网站总访问：${Number(data.total_visits) || 0} 次（按浏览器会话计，同一会话只记一次） · 藏品详情总浏览：${Number(data.total_item_views) || 0} 次</p>
       <p class="meta">统计从本功能上线后开始累计；不记录 IP 和个人信息。买家页按访问次数从高到低排序；卖家页保持编号顺序。</p>
-      ${ranking.length ? `<ul>${ranking.map((x, i) => `<li>第 ${i + 1} 名：${itemLabel(x.item_no)} ${esc(x.title || "")} — ${Number(x.views) || 0} 次</li>`).join("")}</ul>` : "<p class='msg'>暂无数据。</p>"}`;
+      ${ranking.length ? `<ul>${ranking.map((x, i) => `<li>第 ${i + 1} 名：${itemLabel(x.item_no)} ${esc(x.title || "")} — ${Number(x.views) || 0} 次</li>`).join("")}</ul>` : "<p class='msg'>暂无数据。</p>"}
+      ${hourHtml}${regionHtml}`;
   }
   async function loadPinResets() {
     const box = $("sellerPinResets");
@@ -1416,7 +1446,15 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     applyI18n(); showBuyer(); renderGrid();
     if (currentDetailId) showDetail(currentDetailId);
   };
-  try { if (!sessionStorage.getItem("hgj_visit_logged")) { sessionStorage.setItem("hgj_visit_logged", "1"); logSiteEvent(null); } } catch { logSiteEvent(null); }
+  // 网站访问计数：等地区判断回来再记（这样这条记录带地区）；4 秒还没回来就用已知信息先记，不丢计数。
+  let visitLogged = false;
+  function logVisitOnce() {
+    if (visitLogged) return;
+    visitLogged = true;
+    try { if (sessionStorage.getItem("hgj_visit_logged")) return; sessionStorage.setItem("hgj_visit_logged", "1"); } catch {}
+    logSiteEvent(null);
+  }
+  setTimeout(logVisitOnce, 4000);
   // ---------------- 添加到手机主屏幕（PWA） ----------------
   try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch {}
   let deferredInstallPrompt = null;
@@ -1450,5 +1488,5 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   applyI18n();
   showBuyer(); renderReviews();
   renderGrid().then(() => openDeepLink());
-  detectRegion().then(res => { if (!res) return; const changed = (res.cc && res.cc !== regionCC) || (res.state && res.state !== visitorState); if (res.cc) regionCC = res.cc; if (res.state) visitorState = res.state; if (changed) { renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
+  detectRegion().then(res => { if (!res) return; const changed = (res.cc && res.cc !== regionCC) || (res.state && res.state !== visitorState); if (res.cc) regionCC = res.cc; if (res.state) visitorState = res.state; logVisitOnce(); if (changed) { renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
 })();
