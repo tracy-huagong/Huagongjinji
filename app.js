@@ -858,7 +858,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
         });
         if (live && unread) {
           try { await sb.rpc("seller_mark_conversation_read", { p_password: sellerPw, p_buyer_id: g.buyer_id, p_item_no: g.item_no || null }); } catch {}
-          setTimeout(() => loadSellerMessages(), 600);
+          setTimeout(() => loadSellerInbox(), 600); // 标已读后立刻重刷收件箱：新留言标记、标题角标、顶部红条当场消失（旧代码调用了不存在的 loadSellerMessages，标记要等重新进卖家页才消失）
         }
       };
       box.appendChild(div);
@@ -997,7 +997,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     };
     box.innerHTML = "";
     const section = (title, rows, mode) => {
-      const open = mode === "active";
+      const open = false; // 四个分组默认全部收起，点标题才展开（Tracy 2026-12-09 定）
       const h = document.createElement("h4"); h.className = "collapse-head";
       h.innerHTML = title + "（" + rows.length + "） <span class='arrow'>" + (open ? "▾" : "▸") + "</span>";
       const body = document.createElement("div");

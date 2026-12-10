@@ -226,6 +226,10 @@
   <h2>卖家视图（仅 Tracy）</h2>
   <p class="msg">说明：买家联系方式和地址只应通过 Supabase 后台（卖家登录）或带 service role 的管理端查看。本页面的密码门只是入口遮挡，不是强安全，见 README。</p>
   <div id="sellerData"></div>
+  <h3 class="collapse-head" data-target="sellerInboxWrap">买家留言 <span id="msgBadge" class="badge-new hidden"></span> <span class="arrow">▸</span></h3>
+  <div id="sellerInboxWrap" class="hidden">
+    <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
   <h3 class="collapse-head" data-target="sellerStatsWrap">数据监测（访问统计） <span class="arrow">▸</span></h3>
   <div id="sellerStatsWrap" class="hidden">
     <div id="sellerStats"><p class="msg">进入卖家视图后加载。</p></div>
@@ -264,10 +268,6 @@
     <button id="editSaveBtn">保存修改</button>
     <button id="editCancelBtn" class="btn-secondary">取消</button>
     <p id="editMsg" class="msg"></p>
-  </div>
-  <h3 class="collapse-head" data-target="sellerInboxWrap">买家留言 <span id="msgBadge" class="badge-new hidden"></span> <span class="arrow">▸</span></h3>
-  <div id="sellerInboxWrap" class="hidden">
-    <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
   </div>
   <h3 class="collapse-head" data-target="sellerBidsWrap">出价管理（作废后买家页不再显示该价格，后台记录保留） <span class="arrow">▸</span></h3>
   <div id="sellerBidsWrap" class="hidden">
