@@ -868,6 +868,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     // 同步到桌面图标角标，并把计数缓存到本地（卖家下次打开网站时先贴上缓存值）
     try { localStorage.setItem("hgj_seller_device", "1"); localStorage.setItem("hgj_seller_unread", String(totalUnread)); } catch {}
     if (!buyer) updateAppBadge(totalUnread);
+    refreshMsgTopBar();
   }
 
   // ---------------- 卖家出价管理（作废价格，记录保留） ----------------
@@ -1256,9 +1257,54 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     try { const { data } = await sb.rpc("get_my_unread_replies", { p_buyer_id: buyer.id }); myUnreadReplies = Number(data) || 0; } catch { myUnreadReplies = 0; }
     if (b) { b.textContent = myUnreadReplies ? String(myUnreadReplies) : ""; b.classList.toggle("hidden", !myUnreadReplies); }
   }
+  // ---------------- 顶部悬浮留言提示条（主页最上方，卖家/买家共用） ----------------
+  // 卖家：这台设备登录过卖家页后，主页顶部浮出「有 N 条买家留言未读」（本次会话已进卖家页时
+  // 用实时数，否则用上次缓存数；点查看走密码门进卖家收件箱）。
+  // 买家：登录后有未读卖家回复时浮出「卖家回复了你的留言（N 条未读）」，点查看打开留言框。
+  // 卖家优先（Tracy 的手机可能同时登录着测试买家）。点 × 关掉后，未读数变多时才会再弹。
+  let msgBarKind = "", msgBarCount = 0, msgBarDismissedFor = -1;
+  function ensureMsgTopBar() {
+    let bar = $("msgTopBar");
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "msgTopBar";
+    bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:800;background:#7a1f1f;color:#fff;display:none;align-items:center;justify-content:center;gap:10px;padding:9px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+    const txt = document.createElement("span"); txt.id = "msgTopBarText";
+    const btn = document.createElement("button"); btn.id = "msgTopBarBtn"; btn.textContent = lang === "en" ? "View" : "查看";
+    btn.style.cssText = "background:#fff;color:#7a1f1f;border:none;border-radius:999px;padding:3px 14px;font-size:13px;cursor:pointer";
+    const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "close");
+    x.style.cssText = "background:none;border:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;padding:0 2px";
+    x.onclick = () => { msgBarDismissedFor = msgBarCount; bar.style.display = "none"; };
+    btn.onclick = () => {
+      if (msgBarKind === "seller") {
+        if (sellerPw) {
+          $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
+          const ib = $("sellerInbox"); if (ib) ib.scrollIntoView({ behavior: "smooth" });
+        } else { const se = $("sellerEntry"); if (se) se.click(); }
+      } else { const cb = $("contactBtn"); if (cb) cb.click(); }
+    };
+    bar.appendChild(txt); bar.appendChild(btn); bar.appendChild(x);
+    document.body.appendChild(bar);
+    return bar;
+  }
+  function refreshMsgTopBar() {
+    const bar = ensureMsgTopBar(); if (!bar) return;
+    let sellerN = 0;
+    if (sellerPw || sellerDeviceMode()) { try { sellerN = Number(localStorage.getItem("hgj_seller_unread")) || 0; } catch {} }
+    let kind = "", n = 0;
+    if (sellerN > 0) { kind = "seller"; n = sellerN; }
+    else if (myUnreadReplies > 0) { kind = "buyer"; n = myUnreadReplies; }
+    msgBarKind = kind; msgBarCount = n;
+    if (!kind || n <= msgBarDismissedFor) { bar.style.display = "none"; return; }
+    const txt = $("msgTopBarText");
+    if (txt) txt.textContent = kind === "seller"
+      ? (lang === "en" ? `💬 ${n} unread buyer message${n > 1 ? "s" : ""}` : `💬 有 ${n} 条买家留言未读`)
+      : (lang === "en" ? `💬 The seller replied to you (${n} unread)` : `💬 卖家回复了你的留言（${n} 条未读）`);
+    bar.style.display = "flex";
+  }
   async function refreshAlertsBadge() {
     const badge = $("alertsBadge"); if (!badge) return;
-    if (!buyer || !live) { badge.classList.add("hidden"); badge.textContent = ""; const b0 = $("contactBadge"); if (b0) { b0.classList.add("hidden"); b0.textContent = ""; } applyCachedSellerBadgeOrZero(); return; }
+    if (!buyer || !live) { badge.classList.add("hidden"); badge.textContent = ""; const b0 = $("contactBadge"); if (b0) { b0.classList.add("hidden"); b0.textContent = ""; } applyCachedSellerBadgeOrZero(); refreshMsgTopBar(); return; }
     await refreshMsgBadge();
     try {
       const { data } = await sb.rpc("get_my_alerts", { p_buyer_id: buyer.id });
@@ -1267,6 +1313,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       badge.classList.toggle("hidden", !n);
       updateAppBadge(n + myUnreadReplies);
     } catch { badge.classList.add("hidden"); }
+    refreshMsgTopBar();
   }
   try {
     if (typeof document.addEventListener === "function") document.addEventListener("visibilitychange", async () => {
@@ -1278,6 +1325,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
           const n = Number(data) || 0;
           try { localStorage.setItem("hgj_seller_unread", String(n)); } catch {}
           if (!buyer) updateAppBadge(n);
+          refreshMsgTopBar();
         } catch {}
       }
     });
