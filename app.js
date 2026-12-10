@@ -329,6 +329,11 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     return [...head, ...rest.filter(isNewItem), ...rest.filter(x => !isNewItem(x))];
   }
   function newBadgeHtml(it) { return isNewItem(it) ? ` <span class="new-badge">${t("newBadge")}</span>` : ""; }
+  // 详情页标题旁图标（Tracy 2026-12-09 指定款式：纸飞机分享 + 空心爱心收藏，放在名称/新徽章之后）
+  const PLANE_SVG = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 L11 13"/><path d="M22 2 L15 22 L11 13 L2 9 Z"/></svg>`;
+  const HEART_SVG = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  const HEART_FULL_SVG = `<svg viewBox="0 0 24 24" width="21" height="21" fill="#c0392b" stroke="#c0392b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  function heartSvg(on) { return on ? HEART_FULL_SVG : HEART_SVG; }
   async function renderGrid() {
     // 防重复：renderGrid 会被初始化、语言切换、地区识别多次触发。
     // 旧写法边查出价边逐个 append，两次渲染交错时同一藏品会出现两次。
@@ -522,11 +527,12 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       <div class="detail-photo"><img id="detailMain" src="${ph[0]}" style="max-width:100%"></div>
       ${ph.length > 1 ? `<div class="thumb-row">${ph.map(u => `<img class="thumb" src="${u}" alt="">`).join("")}</div>` : ""}` : `<div class="detail-photo">${t("photoSlotLong")}</div>`; })()}
       <span class="badge">${t("bidding")}</span> <span class="meta">${itemLabel(it.item_no)}</span>
-      <h2>${itemTitle(it)}${newBadgeHtml(it)}</h2>
+      <h2>${itemTitle(it)}${newBadgeHtml(it)} <button id="shareBtn" class="icon-btn" title="${t("shareItem")}" aria-label="${t("shareItem")}">${PLANE_SVG}</button> <button id="favBtn" class="icon-btn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${heartSvg(myFavIds.has(it.id))}</button></h2>
+      <p><span id="shareMsg" class="msg"></span></p>
       ${(() => { const v = pickVideo(it); return v ? `<p><a href="${v.url}" target="_blank" rel="noopener">${t(v.key)}</a></p>` : ""; })()}
       <p class="meta">${t("era")}：${it.era || ""} · ${t("category")}：${it.category || ""} · ${t("condition")}：${it.condition || ""}</p>
       <p>${it.description || ""}</p>
-      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="icon-btn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button> <button id="favBtn" class="icon-btn${myFavIds.has(it.id) ? " faved" : ""}" title="${t("fav")}" aria-label="${t("fav")}">${myFavIds.has(it.id) ? "♥" : "♡"}</button> <button id="shareBtn" class="icon-btn" title="${t("shareItem")}" aria-label="${t("shareItem")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1e9e57" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 L18 6"/><path d="M9.5 6 H18 V14.5"/></svg></button> <span id="shareMsg" class="msg"></span></p>
+      <p>${t("deadline")}${it.deadline} <span class="countdown" data-deadline="${it.deadline}"></span> <button id="calBtn" class="icon-btn" title="${t("addCal")}" aria-label="${t("addCal")}">📅</button></p>
       <p>${t("refPrice")}${fmt(it.reference_price)}</p>
       <ul>${(it.comps || []).map(c => `<li><a href="${c.source_url}" target="_blank" rel="noopener">${c.title} ↗</a> — ${fmt(c.price)}（${t("source")}：${c.source_name || ""}）</li>`).join("")}</ul>
       <h3>${t("bidStatus")}</h3>
@@ -565,11 +571,11 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const fb = $("favBtn");
     if (fb) fb.onclick = async () => {
       if (!buyer) { openModal("loginModal"); return; }
-      if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); fb.textContent = myFavIds.has(it.id) ? "♥" : "♡"; fb.classList.toggle("faved", myFavIds.has(it.id)); return; }
+      if (!live) { myFavIds.has(it.id) ? myFavIds.delete(it.id) : myFavIds.add(it.id); fb.innerHTML = heartSvg(myFavIds.has(it.id)); fb.classList.toggle("faved", myFavIds.has(it.id)); return; }
       const { data: r, error } = await sb.rpc("toggle_favorite", { p_buyer_id: buyer.id, p_item_id: it.id });
       if (error) return;
       if (r === "added") myFavIds.add(it.id); else myFavIds.delete(it.id);
-      fb.textContent = myFavIds.has(it.id) ? "♥" : "♡"; fb.classList.toggle("faved", myFavIds.has(it.id));
+      fb.innerHTML = heartSvg(myFavIds.has(it.id)); fb.classList.toggle("faved", myFavIds.has(it.id));
     };
     const shb = $("shareBtn");
     if (shb) shb.onclick = () => shareItem(it, $("shareMsg"));
