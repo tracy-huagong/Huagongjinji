@@ -937,8 +937,11 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!skipDecorate) decorateReorder();
   }
   // 拖动排序：按住 ⠿ 手柄拖动分组，松手自动保存（指针事件，手机触摸可用）
-  let justDragged = false;
-  if ($("sellerView")) $("sellerView").addEventListener("click", e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // 关键原则：拖动过程中绝不移动任何 DOM 节点。iPhone Safari 里，被触摸捕获的元素一旦在 DOM 里被搬动，
+  // 拖动就会断掉、顺序停在半路（表现为别的分组“弹回去”）；而且 pointerup 丢失会让旧版的 justDragged
+  // 标记永远卡住，把之后所有点击（包括 ↑↓ 箭头）全吞掉。所以：拖动中只算目标位置，松手时一次性应用。
+  let dragEndAt = 0;
+  if ($("sellerView")) $("sellerView").addEventListener("click", e => { if (Date.now() - dragEndAt < 250) { e.stopPropagation(); e.preventDefault(); } }, true);
   function dragSpan(kind, k) {
     let first = null, last = null;
     if (kind === "unit") { const ns = unitNodes(k).filter(Boolean); if (!ns.length) return null; first = ns[0]; last = ns[ns.length - 1]; }
@@ -951,34 +954,33 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
       const pid = e.pointerId, startY = e.clientY;
       let moved = false;
-      let work = (kind === "unit" ? sellerOrder() : sellerGroupOrder()).slice();
+      const work = (kind === "unit" ? sellerOrder() : sellerGroupOrder()).slice();
+      let target = work.indexOf(key);
       try { handle.setPointerCapture(pid); } catch {}
       const onMove = ev => {
         if (ev.pointerId !== pid) return;
         if (!moved && Math.abs(ev.clientY - startY) < 6) return;
         if (!moved && headEl) headEl.classList.add("dragging");
-        moved = true; justDragged = true;
+        moved = true;
         if (ev.clientY < 80) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 80) window.scrollBy(0, 14);
+        // 只计算目标位置，不动 DOM、不保存——布局全程不变，位置测量始终一致
         const others = work.filter(k => k !== key);
         let idx = others.length;
         for (let i = 0; i < others.length; i++) { const s = dragSpan(kind, others[i]); if (s && ev.clientY < (s.top + s.bottom) / 2) { idx = i; break; } }
-        const cur = work.indexOf(key);
-        if (idx !== cur) {
-          work.splice(cur, 1); work.splice(idx, 0, key);
-          // 每移动一步就立即保存，且拖动中绝不重画手柄（重画会删掉正按着的手柄、弄断拖动——旧版弹回去就是这个原因）
-          try { localStorage.setItem(kind === "unit" ? "hgj_seller_order" : "hgj_seller_group_order", JSON.stringify(work)); } catch {}
-          if (kind === "unit") applySellerOrder(work, true);
-          else { const box = $("sellerItems"); work.forEach(m => { const hd = document.querySelector('#sellerItems .collapse-head[data-mode="' + m + '"]'); if (hd && box) { const bd = hd.nextElementSibling; box.appendChild(hd); if (bd) box.appendChild(bd); } }); }
-        }
+        target = idx;
       };
       const onUp = ev => {
         if (ev.pointerId !== pid) return;
         handle.removeEventListener("pointermove", onMove); handle.removeEventListener("pointerup", onUp); handle.removeEventListener("pointercancel", onUp);
         if (headEl) headEl.classList.remove("dragging");
         if (moved) {
-          try { localStorage.setItem(kind === "unit" ? "hgj_seller_order" : "hgj_seller_group_order", JSON.stringify(work)); } catch {}
+          dragEndAt = Date.now();
+          const cur = work.indexOf(key);
+          if (target !== cur) {
+            work.splice(cur, 1); work.splice(target, 0, key);
+            try { localStorage.setItem(kind === "unit" ? "hgj_seller_order" : "hgj_seller_group_order", JSON.stringify(work)); } catch {}
+          }
           if (kind === "unit") applySellerOrder(); else loadSellerItems();
-          setTimeout(() => { justDragged = false; }, 80);
         } else if (kind === "unit") decorateReorder();
       };
       handle.addEventListener("pointermove", onMove);
