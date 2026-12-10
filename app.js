@@ -1061,6 +1061,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   if ($("sellerOrderBtn")) $("sellerOrderBtn").onclick = () => {
     sellerReorderOn = !sellerReorderOn;
     $("sellerOrderBtn").textContent = sellerReorderOn ? "✓ 完成排序" : "↕ 调整分组顺序";
+    const hint = $("sellerOrderHint"); if (hint) hint.classList.toggle("hidden", !sellerReorderOn);
     decorateReorder();
   };
 
@@ -1699,9 +1700,10 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     document.body.classList.add("seller-mode");
     applySellerOrder();
     loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats(); loadSellerReviews();
-    $("sellerData").innerHTML = live
-      ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
-      : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
+    // 卖家视图顶部提示段落已按 Tracy 要求隐藏（2026-12-09），原文保留在此备查：
+    // 正式版："已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。"
+    // 演示版："演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。"
+    $("sellerData").innerHTML = "";
   };
   $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); document.body.classList.remove("seller-mode"); try { localStorage.removeItem("hgj_seller_device"); localStorage.removeItem("hgj_seller_unread"); } catch {} refreshAlertsBadge(); };
   if ($("addItemBtn")) $("addItemBtn").onclick = () => {
