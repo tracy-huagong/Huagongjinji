@@ -1251,11 +1251,23 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (sellerDeviceMode()) { let n = 0; try { n = Number(localStorage.getItem("hgj_seller_unread")) || 0; } catch {} updateAppBadge(n); }
     else updateAppBadge(0);
   }
+  function ensureContactBadge() {
+    // 「联系卖家」按钮上的数字角标：语言切换会重写按钮文字、把角标冲掉，所以每次刷新时
+    // 先确认角标还在，不在就重建（样式用内联，不依赖 styles.css 里有没有这个类）。
+    let b = $("contactBadge");
+    if (!b) {
+      const cb = $("contactBtn"); if (!cb) return null;
+      b = document.createElement("span"); b.id = "contactBadge";
+      cb.appendChild(b);
+    }
+    b.style.cssText = "display:none;background:#c0392b;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:6px;vertical-align:middle";
+    return b;
+  }
   async function refreshMsgBadge() {
-    const b = $("contactBadge");
-    if (!buyer || !live) { myUnreadReplies = 0; if (b) { b.classList.add("hidden"); b.textContent = ""; } return; }
+    const b = ensureContactBadge();
+    if (!buyer || !live) { myUnreadReplies = 0; if (b) { b.style.display = "none"; b.textContent = ""; } return; }
     try { const { data } = await sb.rpc("get_my_unread_replies", { p_buyer_id: buyer.id }); myUnreadReplies = Number(data) || 0; } catch { myUnreadReplies = 0; }
-    if (b) { b.textContent = myUnreadReplies ? String(myUnreadReplies) : ""; b.classList.toggle("hidden", !myUnreadReplies); }
+    if (b) { b.textContent = myUnreadReplies ? String(myUnreadReplies) : ""; b.style.display = myUnreadReplies ? "inline-block" : "none"; }
   }
   // ---------------- 顶部悬浮留言提示条（主页最上方，卖家/买家共用） ----------------
   // 卖家：这台设备登录过卖家页后，主页顶部浮出「有 N 条买家留言未读」（本次会话已进卖家页时
