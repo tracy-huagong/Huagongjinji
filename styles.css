@@ -86,3 +86,7 @@ h4.collapse-head { cursor: pointer; user-select: none; margin: 14px 0 6px; }
 
 #installBar { max-width: 980px; margin: 8px auto; padding: 10px 12px; background: #fff7e8; border: 1px solid #e3d9c8; border-radius: 10px; display: flex; gap: 8px; align-items: center; font-size: 14px; }
 #installBar #installText { flex: 1; }
+
+/* Floating feedback button (added 2026-12-09): links to the anonymous feedback form; hides after click */
+#feedbackBtn { position: fixed; right: 14px; bottom: 18px; z-index: 900; background: #8a6d3b; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+#feedbackBtn:active { opacity: .85; }

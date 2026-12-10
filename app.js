@@ -55,6 +55,8 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       bidTitle: "出价",
       bidNote: "出价只有一次机会，请慎重出价。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废。不收押金、页面内不付款，验货满意后再付款。",
       expired: "已到期，不再接受新出价。", bidAmount: "出价（USD）", submitBid: "提交出价",
+      taxNote: "提示：你位于华盛顿州 — 华州境内交付或自提，成交时按 Kirkland 销售税 10.4% 在出价之外另加税款；如改为寄往外州交付，则不加华州销售税。",
+      taxLine: (tax, total) => `税款（10.4%）：${tax} · 含税总价：${total}`,
       loginFirst: "请先注册或登录。", addrFirst: "出价前请先在首页填写收货地址。", invalidAmount: "请输入有效金额。",
       alreadyBid: "你已出价 — 每位买家对每件藏品只有一次出价机会。", bidFailGeneric: "提交没有成功，请稍后再试，或联系卖家。", addrRequiredBid: "出价前请先填写收货地址。",
       itemClosed: "这件藏品已截止或下架。", bidOk: "出价成功！卖家会联系你确认，确认后才正式生效。",
@@ -101,6 +103,8 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       bidTitle: "Place a bid",
       bidNote: "You get only one bid — please bid carefully. A submitted bid is an expression of interest only; it becomes official after the seller contacts you to confirm. No reply within 48 hours voids it. No deposit and no payment on this page — pay after you have inspected the item and are satisfied.",
       expired: "This item has expired and no longer accepts bids.", bidAmount: "Your bid (USD)", submitBid: "Submit bid",
+      taxNote: "Note: you are visiting from Washington State — for delivery or pickup within Washington, Kirkland sales tax of 10.4% will be added on top of the winning bid; if the item is shipped and delivered outside Washington instead, no WA sales tax is charged.",
+      taxLine: (tax, total) => `Tax (10.4%): ${tax} · Total incl. tax: ${total}`,
       loginFirst: "Please register or log in first.", addrFirst: "Please fill in your shipping address on the home page before bidding.", invalidAmount: "Please enter a valid amount.",
       alreadyBid: "You have already bid — each buyer gets one bid per item.", bidFailGeneric: "Your bid didn't go through. Please try again later, or contact the seller.", addrRequiredBid: "Please fill in your shipping address before bidding.",
       itemClosed: "This item is closed or delisted.", bidOk: "Bid placed successfully! The seller will contact you to confirm; it becomes official after confirmation.",
@@ -128,6 +132,11 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   const fmt = (n) => n == null ? t("noRef") : "$" + Number(n).toLocaleString("en-US");
   // 公开显示的价格只给约数：向下取整到千（不足千取整到百）再加 +，如 8999 → $8,000+，不露具体金额
   const fmtApprox = (n) => { const v = Number(n); const step = v >= 1000 ? 1000 : 100; return "$" + (Math.floor(v / step) * step).toLocaleString("en-US") + "+"; };
+  // Kirkland, WA combined sales tax (WA DOR location 1716: 6.5% state + 3.9% local = 10.4%, 2026). 税率调整时只改这一处。
+  const TAX_RATE = 0.104;
+  const fmtTax = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const taxOf = (amount) => Number(amount) * TAX_RATE;
+  const inclTax = (amount) => Number(amount) * (1 + TAX_RATE);
   const itemLabel = (n) => "Item #" + String(n).padStart(3, "0");
   const itemTitle = (it) => (it && lang === "en" && it.title_en) ? it.title_en : (it ? (it.title || "") : "");
   // ---------------- 单件藏品分享链接 ----------------
@@ -176,18 +185,21 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   // 首选链接没填时自动用另一个兜底。地区判断是异步的，先按非中国渲染，
   // 判断出是中国后自动重渲染把链接换过来。
   let regionCC = "";
+  let visitorState = ""; // 访客所在州（美国州代码，如 "WA"）；拿不到为空。税费提示只对华州访客显示（Tracy 2026-12-09 定）。
   async function detectRegion() {
     try {
       const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 2500);
       const r = await fetch("https://ipapi.co/json/", { signal: ctrl.signal }); clearTimeout(to);
-      if (r && r.ok) { const j = await r.json(); if (j && j.country_code) return String(j.country_code).toUpperCase(); }
+      if (r && r.ok) { const j = await r.json(); if (j && j.country_code) return { cc: String(j.country_code).toUpperCase(), state: String(j.region_code || "").toUpperCase() }; }
     } catch {}
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      if (["Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "Asia/Kashgar"].includes(tz)) return "CN";
+      if (["Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "Asia/Kashgar"].includes(tz)) return { cc: "CN", state: "" };
+      if (tz === "America/Los_Angeles") return { cc: "", state: "WA" }; // 时区兜底：该时区基本对应华州，仅用于税费提示是否显示
     } catch {}
-    return "";
+    return { cc: "", state: "" };
   }
+  const isWAVisitor = () => visitorState === "WA";
   function pickVideo(it) {
     if (!it) return null;
     if (regionCC === "CN" && it.video_url_wechat) return { url: it.video_url_wechat, key: "watchVideoWechat" };
@@ -521,9 +533,11 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       <p>${bids.length ? t("bidStatusLine", bids.length, fmtApprox(Math.max(...bids.map(b => Number(b.amount))))) : t("noBids")}</p>
       <h3>${t("bidTitle")}</h3>
       <p class="meta">${t("bidNote")}</p>
+      ${isWAVisitor() ? `<p class="meta">${t("taxNote")}</p>` : ""}
       ${expired ? `<p class='msg'>${t("expired")}</p>` : `
       <label>${t("bidAmount")} <input id="bidAmount" type="number" min="1"></label>
-      <button id="bidBtn">${t("submitBid")}</button> <span id="bidMsg" class="msg"></span>`}
+      <button id="bidBtn">${t("submitBid")}</button> <span id="bidMsg" class="msg"></span>
+      <p class="meta" id="taxPreview"></p>`}
     `;
     tickCountdowns();
     startDetailViewTracking(it);
@@ -542,6 +556,8 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     }
     const btn = $("bidBtn");
     if (btn) btn.onclick = () => placeBid(it);
+    const baIn = $("bidAmount");
+    if (baIn) baIn.oninput = () => { const tp = $("taxPreview"); if (!tp) return; const v = Number(baIn.value); tp.textContent = (isWAVisitor() && v > 0) ? t("taxLine", fmtTax(taxOf(v)), fmtTax(inclTax(v))) : ""; };
     document.querySelectorAll("#detail .thumb").forEach(th => th.onclick = () => { const m = $("detailMain"); if (m) m.src = th.src; });
     const mainImg = $("detailMain");
     if (mainImg) mainImg.onclick = () => { const lb = $("lightbox"); if (lb) { lb.querySelector("img").src = mainImg.src; lb.classList.remove("hidden"); } };
@@ -849,7 +865,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const statusZh = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
     for (const b of data) {
       const div = document.createElement("div"); div.className = "thread-box";
-      div.innerHTML = `<p>${itemLabel(b.item_no)} ${b.item_title || ""} · ${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""} · $${Number(b.amount).toLocaleString("en-US")} · ${statusZh[b.status] || b.status} · ${new Date(b.created_at).toLocaleString()}</p>`;
+      div.innerHTML = `<p>${itemLabel(b.item_no)} ${b.item_title || ""} · ${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""} · $${Number(b.amount).toLocaleString("en-US")}（含税 ${fmtTax(inclTax(b.amount))}） · ${statusZh[b.status] || b.status} · ${new Date(b.created_at).toLocaleString()}</p>`;
       if (b.status === "pending" || b.status === "confirmed") {
         const btn = document.createElement("button"); btn.textContent = "作废这笔出价"; btn.className = "btn-secondary";
         btn.onclick = async () => {
@@ -1428,5 +1444,5 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   applyI18n();
   showBuyer(); renderReviews();
   renderGrid().then(() => openDeepLink());
-  detectRegion().then(cc => { if (cc && cc !== regionCC) { regionCC = cc; renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
+  detectRegion().then(res => { if (!res) return; const changed = (res.cc && res.cc !== regionCC) || (res.state && res.state !== visitorState); if (res.cc) regionCC = res.cc; if (res.state) visitorState = res.state; if (changed) { renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
 })();
