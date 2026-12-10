@@ -757,6 +757,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const rows = await fetchChatRows();
     const names = chatCtx.mode === "seller" ? { seller: t("me"), buyer: "买家" } : { seller: t("seller"), buyer: t("me") };
     renderThread($("chatThread"), rows, names);
+    if (chatCtx.mode === "buyer") refreshAlertsBadge(); // 打开留言即已读（get_my_messages 已标记），刷新角标
   }
   $("chatSend").onclick = async () => {
     const ctx = chatCtx; if (!ctx) return;
@@ -864,6 +865,9 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     }
     const badge = $("msgBadge");
     if (badge) { badge.textContent = totalUnread ? "● " + totalUnread + " 条新留言" : ""; badge.classList.toggle("hidden", !totalUnread); }
+    // 同步到桌面图标角标，并把计数缓存到本地（卖家下次打开网站时先贴上缓存值）
+    try { localStorage.setItem("hgj_seller_device", "1"); localStorage.setItem("hgj_seller_unread", String(totalUnread)); } catch {}
+    if (!buyer) updateAppBadge(totalUnread);
   }
 
   // ---------------- 卖家出价管理（作废价格，记录保留） ----------------
@@ -1234,17 +1238,50 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       if (p && p.catch) p.catch(() => {});
     } catch {}
   }
+  // 「联系卖家」按钮上的未读回复数字角标（JS 动态添加，不用改 index.html）
+  try { const cb0 = $("contactBtn"); if (cb0 && !$("contactBadge")) { const s = document.createElement("span"); s.id = "contactBadge"; s.className = "unread-badge hidden"; cb0.appendChild(s); } } catch {}
+  // ---------------- 留言未读角标（买家：卖家回复数；卖家：买家留言数） ----------------
+  // 桌面图标角标 = 站内提醒数 + 未读卖家回复数（买家）；卖家在这台设备登录过卖家页后，
+  // 图标角标改由未读买家留言数驱动（密码只在本次会话里有，计数缓存到本地，打开网站时重贴）。
+  // 注意：角标在打开网站/切回前台时刷新；网站完全关闭时来新留言，角标不会自己变（那需要 Web Push，未做）。
+  let myUnreadReplies = 0;
+  const sellerDeviceMode = () => { try { return localStorage.getItem("hgj_seller_device") === "1"; } catch { return false; } };
+  function applyCachedSellerBadgeOrZero() {
+    if (sellerDeviceMode()) { let n = 0; try { n = Number(localStorage.getItem("hgj_seller_unread")) || 0; } catch {} updateAppBadge(n); }
+    else updateAppBadge(0);
+  }
+  async function refreshMsgBadge() {
+    const b = $("contactBadge");
+    if (!buyer || !live) { myUnreadReplies = 0; if (b) { b.classList.add("hidden"); b.textContent = ""; } return; }
+    try { const { data } = await sb.rpc("get_my_unread_replies", { p_buyer_id: buyer.id }); myUnreadReplies = Number(data) || 0; } catch { myUnreadReplies = 0; }
+    if (b) { b.textContent = myUnreadReplies ? String(myUnreadReplies) : ""; b.classList.toggle("hidden", !myUnreadReplies); }
+  }
   async function refreshAlertsBadge() {
     const badge = $("alertsBadge"); if (!badge) return;
-    if (!buyer || !live) { badge.classList.add("hidden"); badge.textContent = ""; updateAppBadge(0); return; }
+    if (!buyer || !live) { badge.classList.add("hidden"); badge.textContent = ""; const b0 = $("contactBadge"); if (b0) { b0.classList.add("hidden"); b0.textContent = ""; } applyCachedSellerBadgeOrZero(); return; }
+    await refreshMsgBadge();
     try {
       const { data } = await sb.rpc("get_my_alerts", { p_buyer_id: buyer.id });
       const n = (data || []).length;
       badge.textContent = n ? String(n) : "";
       badge.classList.toggle("hidden", !n);
-      updateAppBadge(n);
+      updateAppBadge(n + myUnreadReplies);
     } catch { badge.classList.add("hidden"); }
   }
+  try {
+    if (typeof document.addEventListener === "function") document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState !== "visible") return;
+      if (buyer) refreshAlertsBadge();
+      if (sellerPw && live) {
+        try {
+          const { data } = await sb.rpc("seller_unread_count", { p_password: sellerPw });
+          const n = Number(data) || 0;
+          try { localStorage.setItem("hgj_seller_unread", String(n)); } catch {}
+          if (!buyer) updateAppBadge(n);
+        } catch {}
+      }
+    });
+  } catch {}
   if ($("catSubBtn")) $("catSubBtn").onclick = async () => {
     if (!buyer) { openModal("loginModal"); return; }
     openModal("catSubModal");
@@ -1403,7 +1440,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       ? "<p>已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。</p>"
       : "<p>演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。</p>";
   };
-  $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); };
+  $("sellerLogout").onclick = () => { sellerPw = null; $("sellerView").classList.add("hidden"); $("buyerView").classList.remove("hidden"); try { localStorage.removeItem("hgj_seller_device"); localStorage.removeItem("hgj_seller_unread"); } catch {} refreshAlertsBadge(); };
   if ($("addItemBtn")) $("addItemBtn").onclick = () => {
     const box = $("addItemBox"); if (!box) return;
     if (box.classList.contains("hidden")) {
