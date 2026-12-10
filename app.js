@@ -669,7 +669,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     // 莲花透明二维码水印（Tracy 2026-12-10 定稿）：右下角，宽约照片 22%；加载失败则用下面的橙色方章兜底
     try {
       const wm = new Image();
-      await new Promise((res, rej) => { wm.onload = res; wm.onerror = rej; wm.src = "qr-lotus.png"; });
+      await new Promise((res, rej) => { wm.onload = res; wm.onerror = rej; wm.src = "image.png"; });
       const W2 = Math.round(c.width * 0.22);
       const m2 = Math.round(c.width * 0.02);
       g.drawImage(wm, c.width - W2 - m2, c.height - W2 - m2, W2, W2);
