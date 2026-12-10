@@ -930,11 +930,11 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     return [];
   }
   function unitHead(key) { const ns = unitNodes(key); return key === "items" ? (ns[1] || ns[0]) : ns[0]; }
-  function applySellerOrder(order) {
+  function applySellerOrder(order, skipDecorate) {
     const sv = $("sellerView"); if (!sv) return;
     (order || sellerOrder()).forEach(k => unitNodes(k).forEach(n => { if (n) sv.appendChild(n); }));
     const lo = $("sellerLogout"); if (lo) sv.appendChild(lo);
-    decorateReorder();
+    if (!skipDecorate) decorateReorder();
   }
   // 拖动排序：按住 ⠿ 手柄拖动分组，松手自动保存（指针事件，手机触摸可用）
   let justDragged = false;
@@ -965,7 +965,9 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
         const cur = work.indexOf(key);
         if (idx !== cur) {
           work.splice(cur, 1); work.splice(idx, 0, key);
-          if (kind === "unit") applySellerOrder(work);
+          // 每移动一步就立即保存，且拖动中绝不重画手柄（重画会删掉正按着的手柄、弄断拖动——旧版弹回去就是这个原因）
+          try { localStorage.setItem(kind === "unit" ? "hgj_seller_order" : "hgj_seller_group_order", JSON.stringify(work)); } catch {}
+          if (kind === "unit") applySellerOrder(work, true);
           else { const box = $("sellerItems"); work.forEach(m => { const hd = document.querySelector('#sellerItems .collapse-head[data-mode="' + m + '"]'); if (hd && box) { const bd = hd.nextElementSibling; box.appendChild(hd); if (bd) box.appendChild(bd); } }); }
         }
       };
@@ -977,7 +979,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
           try { localStorage.setItem(kind === "unit" ? "hgj_seller_order" : "hgj_seller_group_order", JSON.stringify(work)); } catch {}
           if (kind === "unit") applySellerOrder(); else loadSellerItems();
           setTimeout(() => { justDragged = false; }, 80);
-        }
+        } else if (kind === "unit") decorateReorder();
       };
       handle.addEventListener("pointermove", onMove);
       handle.addEventListener("pointerup", onUp);
