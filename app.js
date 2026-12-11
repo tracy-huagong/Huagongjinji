@@ -286,11 +286,18 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       try { saved = sessionStorage.getItem("hgj_source"); } catch {}
       if (saved) return saved;
       let src = "direct";
+      // App 内置浏览器打开时，来路信息常被去掉，但浏览器标识里带 App 名字，可据此识别渠道。
+      const ua = (navigator.userAgent || "").toLowerCase();
+      if (ua.includes("micromessenger")) src = "wechat";
+      else if (ua.includes("instagram")) src = "instagram";
+      else if (ua.includes("fban") || ua.includes("fbav") || ua.includes("fb_iab")) src = "facebook";
+      else if (ua.includes("tiktok") || ua.includes("musical_ly")) src = "tiktok";
+      else if (ua.includes("xiaohongshu") || ua.includes("xhs")) src = "xiaohongshu";
       const ref = document.referrer || "";
       if (ref) {
         let host = "";
         try { host = new URL(ref).hostname.toLowerCase(); } catch {}
-        if (host && host !== location.hostname) {
+        if (src === "direct" && host && host !== location.hostname) {
           if (host.includes("instagram")) src = "instagram";
           else if (host.includes("facebook") || host === "fb.com") src = "facebook";
           else if (host.includes("google.")) src = "google";
@@ -1707,7 +1714,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     }
     let sourceHtml = "";
     if (bySource && bySource.length) {
-      const SRC_NAMES = { instagram: "Instagram", wechat: "微信", facebook: "Facebook", google: "Google 搜索", bing: "Bing 搜索", qr: "二维码", xiaohongshu: "小红书", youtube: "YouTube", direct: "直接访问", unknown: "更新前记录" };
+      const SRC_NAMES = { instagram: "Instagram", wechat: "微信", facebook: "Facebook", google: "Google 搜索", bing: "Bing 搜索", qr: "二维码", xiaohongshu: "小红书", youtube: "YouTube", tiktok: "TikTok", threads: "Threads", direct: "直接访问", unknown: "更新前记录" };
       const totV = bySource.reduce((a, x) => a + (Number(x.visits) || 0), 0);
       const maxS = Math.max(...bySource.map(x => Number(x.visits) || 0), 1);
       sourceHtml = `<p class="meta"><strong>📊 访客来源分布</strong>（按进入网站的渠道统计；来源从本次更新后开始记录，之前的显示为「更新前记录」。微信内打开通常不带来源信息，用带标记的链接分享才能统计到微信）</p>` +
@@ -1886,4 +1893,15 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   showBuyer(); renderReviews();
   renderGrid().then(() => openDeepLink());
   detectRegion().then(res => { if (!res) return; const changed = (res.cc && res.cc !== regionCC) || (res.state && res.state !== visitorState); if (res.cc) regionCC = res.cc; if (res.state) visitorState = res.state; logVisitOnce(); if (changed) { renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
+})();
+
+/* 藏品照片防长按/右键保存原图（存图走带水印按钮）；截图无法阻止 */
+(function () {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+  });
+  document.addEventListener('dragstart', function (e) {
+    if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+  });
 })();

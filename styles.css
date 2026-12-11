@@ -113,3 +113,5 @@ body.seller-mode #installBar { display: none !important; }
 /* 编辑藏品：已上传照片可按住拖动排序，第一张带「封面」标记 */
 #editPhotoList .photo-drag { touch-action: none; }
 #editPhotoList .photo-cover-tag { position: absolute; left: 0; bottom: 0; background: rgba(122,31,31,.88); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 0 6px 0 6px; pointer-events: none; }
+/* 藏品照片防长按保存：禁止 iOS 长按弹出保存菜单，存图走带水印按钮 */
+img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
