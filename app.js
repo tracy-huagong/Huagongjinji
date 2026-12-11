@@ -913,6 +913,155 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
 
   // 卖家收件箱（密码就是进入卖家视图用的那个密码，只存内存，不落盘）
   let sellerPw = null;
+
+  // ---------------- 出价跟进状态（P3，2026-12-11） ----------------
+  // 跟进状态是卖家自己的记录（待联系→已联系→验货中→已成交/联系不上），
+  // 与 bids.status（待确认/已确认/作废，影响买家页）互不影响。
+  // 数据来自 fix-bid-followup.sql 的两个新 RPC；SQL 未运行时 followupMap=false，
+  // 界面不显示跟进下拉，其余功能照常（降级不报错）。
+  const FOLLOWUP_ZH = { to_contact: "待联系", contacted: "已联系", inspecting: "验货中", done: "已成交", unreachable: "联系不上" };
+  let followupMap = null; // null=还没查；false=SQL 未运行；对象=bid_id -> {follow_up, follow_up_at}
+  async function loadFollowups() {
+    if (!live) { followupMap = false; return followupMap; }
+    try {
+      const { data, error } = await sb.rpc("seller_list_bid_followups", { p_password: sellerPw });
+      if (error) { followupMap = false; return followupMap; }
+      followupMap = {};
+      (data || []).forEach(r => { followupMap[r.bid_id] = r; });
+    } catch { followupMap = false; }
+    return followupMap;
+  }
+  function bidFollowup(b) {
+    return (followupMap && followupMap[b.bid_id]) || { follow_up: "to_contact", follow_up_at: null };
+  }
+  // 最高出价停在待联系/已联系超过 48 小时未推进的藏品（48 小时规则：联系不上就递补下一位）
+  function overdueTopBids(allBids) {
+    const byItem = {};
+    (allBids || []).filter(b => b.status === "pending" || b.status === "confirmed")
+      .forEach(b => { (byItem[b.item_no] = byItem[b.item_no] || []).push(b); });
+    const out = [];
+    Object.values(byItem).forEach(list => {
+      list.sort((a, b) => Number(b.amount) - Number(a.amount));
+      const top = list[0], fu = bidFollowup(top);
+      if (fu.follow_up !== "to_contact" && fu.follow_up !== "contacted") return;
+      const since = new Date(fu.follow_up_at || top.created_at).getTime();
+      if (Date.now() - since > 48 * 3600 * 1000) out.push({ item_no: top.item_no, top, next: list[1] || null });
+    });
+    return out;
+  }
+  function overdueWarningEl(o) {
+    const p = document.createElement("p");
+    p.style.cssText = "color:#c0392b;font-weight:700;font-size:13px;margin:4px 0";
+    p.textContent = `⚠ 最高出价（${paddleLabel(o.top.paddle_no || 0)} $${Number(o.top.amount).toLocaleString("en-US")}）已超 48 小时未推进` +
+      (o.next ? `，建议联系下一位：${paddleLabel(o.next.paddle_no || 0)} ${o.next.buyer_name || ""} $${Number(o.next.amount).toLocaleString("en-US")}` : "，且没有下一位出价者");
+    return p;
+  }
+  // 跟进状态下拉（手机好点的大字号 select）；SQL 未运行时返回 null，界面不显示
+  function followupSelectEl(b, onDone) {
+    if (!followupMap) return null;
+    const wrap = document.createElement("span");
+    wrap.style.cssText = "display:inline-block;margin:2px 6px 2px 0";
+    const lab = document.createElement("span"); lab.className = "meta"; lab.textContent = "跟进：";
+    const sel = document.createElement("select");
+    sel.style.cssText = "font-size:14px;padding:6px 8px;border-radius:6px";
+    Object.keys(FOLLOWUP_ZH).forEach(k => {
+      const op = document.createElement("option"); op.value = k; op.textContent = FOLLOWUP_ZH[k]; sel.appendChild(op);
+    });
+    sel.value = bidFollowup(b).follow_up;
+    sel.onchange = async () => {
+      const prev = bidFollowup(b).follow_up, val = sel.value;
+      sel.disabled = true;
+      try {
+        const { data: r, error } = await sb.rpc("seller_set_bid_followup", { p_password: sellerPw, p_bid_id: b.bid_id, p_follow_up: val });
+        if (error || r !== "ok") throw new Error(error ? error.message : r);
+        followupMap[b.bid_id] = { bid_id: b.bid_id, follow_up: val, follow_up_at: new Date().toISOString() };
+        if (onDone) onDone(val);
+      } catch (e) {
+        sel.value = prev;
+        alert("保存跟进状态失败：" + e.message + "（如果还没运行 fix-bid-followup.sql，就会这样。）");
+      }
+      sel.disabled = false;
+    };
+    wrap.appendChild(lab); wrap.appendChild(sel);
+    return wrap;
+  }
+
+  // ---------------- 卖家待办汇总条（P1，2026-12-11） ----------------
+  // 打开卖家页第一眼看到今天要处理什么；每一项可点，展开对应分区并滚过去。
+  // 数据全部复用已有 RPC，不新增 SQL。没有待办时整条隐藏，不打扰。
+  function expandSellerSection(wrapId) {
+    const w = $(wrapId); if (!w) return;
+    w.classList.remove("hidden");
+    const hd = document.querySelector('.collapse-head[data-target="' + wrapId + '"]');
+    if (hd) { const ar = hd.querySelector(".arrow"); if (ar) ar.textContent = "▾"; hd.scrollIntoView({ behavior: "smooth" }); }
+    else w.scrollIntoView({ behavior: "smooth" });
+  }
+  async function loadSellerTodos() {
+    const bar = $("sellerTodos"); if (!bar || !live || !sellerPw) return;
+    const chips = [];
+    try {
+      const { data: bids } = await sb.rpc("seller_list_bids", { p_password: sellerPw });
+      await loadFollowups();
+      const pending = (bids || []).filter(b => b.status === "pending");
+      if (pending.length) {
+        const oldest = pending.reduce((m, b) => b.created_at < m ? b.created_at : m, pending[0].created_at);
+        const hrs = Math.floor((Date.now() - new Date(oldest).getTime()) / 3600000);
+        chips.push({
+          text: `🔔 待确认出价 ${pending.length} 笔（最久等了 ${hrs >= 24 ? Math.floor(hrs / 24) + " 天" : hrs + " 小时"}）`,
+          go: () => expandSellerSection("sellerBidsWrap")
+        });
+      }
+      const overdue = overdueTopBids(bids || []);
+      if (overdue.length) chips.push({
+        text: `⏰ ${overdue.length} 件藏品的最高出价已超 48 小时未推进（点开看建议联系的下一位）`,
+        go: () => expandSellerSection("sellerBidsWrap")
+      });
+    } catch {}
+    try {
+      const { data } = await sb.rpc("seller_unread_count", { p_password: sellerPw });
+      const n = Number(data) || 0;
+      if (n) chips.push({ text: `💬 未回买家留言 ${n} 条`, go: () => expandSellerSection("sellerInboxWrap") });
+    } catch {}
+    try {
+      const { data: allItems } = await sb.rpc("seller_list_items", { p_password: sellerPw });
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const soon = (allItems || []).filter(it => {
+        if (it.status !== "bidding" || Number(it.bid_count) > 0) return false;
+        const left = new Date(it.deadline + "T23:59:59") - today;
+        return left >= 0 && left <= 7 * 86400000;
+      });
+      if (soon.length) chips.push({
+        text: `⚠ ${soon.length} 件藏品 7 天内截止且无人出价（${soon.map(it => itemLabel(it.item_no)).join("、")}）`,
+        go: () => {
+          const hd = document.querySelector('#sellerItems .collapse-head[data-mode="active"]');
+          if (hd && hd.nextElementSibling) {
+            hd.nextElementSibling.classList.remove("hidden");
+            const ar = hd.querySelector(".arrow"); if (ar) ar.textContent = "▾";
+          }
+          ($("sellerItems") || hd || bar).scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    } catch {}
+    try {
+      const { data: pins } = await sb.rpc("seller_list_pin_resets", { p_password: sellerPw });
+      if (pins && pins.length) chips.push({
+        text: `🔑 PIN 重置申请 ${pins.length} 个`,
+        go: () => expandSellerSection("sellerPinResetsWrap")
+      });
+    } catch {}
+    bar.innerHTML = "";
+    if (!chips.length) { bar.classList.add("hidden"); return; }
+    bar.classList.remove("hidden");
+    const title = document.createElement("strong"); title.textContent = "📌 今日待办";
+    bar.appendChild(title);
+    chips.forEach(c => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = c.text;
+      b.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0 0;padding:10px 12px;font-size:14px;background:#fff8e6;border:1px solid #e0b34c;border-radius:8px;cursor:pointer;color:#333";
+      b.onclick = c.go;
+      bar.appendChild(b);
+    });
+  }
+
   async function loadSellerInbox() {
     const box = $("sellerInbox");
     let groups = {};
@@ -975,6 +1124,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     try { localStorage.setItem("hgj_seller_device", "1"); localStorage.setItem("hgj_seller_unread", String(totalUnread)); } catch {}
     if (!buyer) updateAppBadge(totalUnread);
     refreshMsgTopBar();
+    loadSellerTodos();
   }
 
   // ---------------- 卖家出价管理（作废价格，记录保留） ----------------
@@ -983,12 +1133,24 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!live) { box.innerHTML = "<p class='msg'>演示模式：出价管理只在正式站可用。</p>"; return; }
     const { data, error } = await sb.rpc("seller_list_bids", { p_password: sellerPw });
     if (error) { box.innerHTML = "<p class='msg'>读取出价失败：" + error.message + "</p>"; return; }
-    if (!data || !data.length) { box.innerHTML = "<p class='msg'>还没有任何出价。</p>"; return; }
+    try { const mx = (data || []).reduce((m, b) => b.created_at > m ? b.created_at : m, ""); if (mx) localStorage.setItem("hgj_bids_seen_at", mx); } catch {}
+    newBidCount = 0; refreshMsgTopBar();
+    if (!data || !data.length) { box.innerHTML = "<p class='msg'>还没有任何出价。</p>"; loadSellerTodos(); return; }
+    await loadFollowups();
     box.innerHTML = "";
     const statusZh = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
+    // 每件藏品最高出价超 48 小时未推进的提醒（挂在该笔出价行下面）
+    const warnByBid = {};
+    overdueTopBids(data).forEach(o => { warnByBid[o.top.bid_id] = overdueWarningEl(o); });
     for (const b of data) {
       const div = document.createElement("div"); div.className = "thread-box";
       div.innerHTML = `<p>${itemLabel(b.item_no)} ${b.item_title || ""} · ${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""} · $${Number(b.amount).toLocaleString("en-US")}（含税 ${fmtTax(inclTax(b.amount))}） · ${statusZh[b.status] || b.status} · ${new Date(b.created_at).toLocaleString()}</p>`;
+      if (warnByBid[b.bid_id]) div.appendChild(warnByBid[b.bid_id]);
+      const fuSel = followupSelectEl(b, val => {
+        if (warnByBid[b.bid_id] && val !== "to_contact" && val !== "contacted") warnByBid[b.bid_id].remove();
+        loadSellerTodos();
+      });
+      if (fuSel) div.appendChild(fuSel);
       if (b.status === "pending" || b.status === "confirmed") {
         const btn = document.createElement("button"); btn.textContent = "作废这笔出价"; btn.className = "btn-secondary";
         btn.onclick = async () => {
@@ -1001,6 +1163,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       }
       box.appendChild(div);
     }
+    loadSellerTodos();
   }
 
   document.querySelectorAll(".collapse-head[data-target]").forEach(hd => {
@@ -1207,6 +1370,18 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       if (!page || page.length < 1000) break;
     }
     if (pageError) { box.innerHTML = "<p class='msg'>读取藏品失败：" + pageError.message + "（如果还没运行 fix-seller-dashboard.sql，就会这样。）</p>"; return; }
+    let bidsByItem = {};
+    try {
+      const { data: allBids } = await sb.rpc("seller_list_bids", { p_password: sellerPw });
+      (allBids || []).forEach(b => { (bidsByItem[b.item_no] = bidsByItem[b.item_no] || []).push(b); });
+    } catch {}
+    // 每件藏品收藏数（P2，fix-seller-favorites-count.sql）；SQL 未运行时 favByItem=null，漏斗不显示收藏
+    let favByItem = null;
+    try {
+      const { data: favs, error: favErr } = await sb.rpc("seller_favorite_counts", { p_password: sellerPw });
+      if (!favErr && favs) { favByItem = {}; favs.forEach(r => { favByItem[r.item_no] = Number(r.fav_count) || 0; }); }
+    } catch {}
+    await loadFollowups();
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const groups = { active: [], inactive: [], unsold: [], sold: [] };
     const visibleData = (data || []).filter(it => itemMatches(it, sellerQuery));
@@ -1221,13 +1396,27 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     }
     const renderRow = (it, mode) => {
       const div = document.createElement("div"); div.className = "thread-box";
+      // 漏斗：浏览 → 收藏 → 出价（收藏数拿不到时省略收藏一级）
+      const funnelTxt = `浏览 ${Number(it.view_count) || 0}${favByItem ? ` → 收藏 ${favByItem[it.item_no] || 0}` : ""} → 出价 ${Number(it.bid_count) || 0}`;
+      // 截止预警（P4）：竞价中显示还剩几天，≤7 天标红加 ⚠
+      const daysLeft = Math.ceil((new Date(it.deadline + "T23:59:59") - new Date()) / 86400000);
+      const deadlineHtml = mode !== "active" ? "" :
+        (daysLeft <= 0 ? ` · <span style="color:#c0392b;font-weight:700">⚠ 今天截止</span>`
+          : daysLeft <= 7 ? ` · <span style="color:#c0392b;font-weight:700">⚠ 还剩 ${daysLeft} 天截止</span>`
+          : ` · 还剩 ${daysLeft} 天截止`);
+      // 价格差距（P4）：最高价与最低售出价比；没填最低价或没出价时不显示
+      const gapTxt = (it.min_price != null && it.top_amount != null)
+        ? (Number(it.top_amount) >= Number(it.min_price)
+            ? " · 已达到最低售出价 ✓"
+            : ` · 距最低售出价还差 $${(Number(it.min_price) - Number(it.top_amount)).toLocaleString("en-US")}`)
+        : "";
       div.innerHTML = `<p>${it.cover_url ? `<img src="${it.cover_url}" style="width:64px;height:64px;object-fit:cover;vertical-align:middle"> ` : ""}<strong>${itemLabel(it.item_no)} ${it.title}</strong></p>
         <p class="meta">英文名：${it.title_en || "（未填，英文界面暂时显示中文名）"}</p>
         ${it.video_url ? `<p class="meta"><a href="${it.video_url}" target="_blank" rel="noopener">▶ 看视频介绍（Instagram）</a></p>` : ""}
         ${it.video_url_wechat ? `<p class="meta"><a href="${it.video_url_wechat}" target="_blank" rel="noopener">▶ 看视频介绍（微信视频号）</a></p>` : ""}
         <p class="meta">年代：${it.era || ""} · 起拍价：${it.starting_price == null ? "" : "$" + Number(it.starting_price).toLocaleString("en-US")} · 参考价：${it.reference_price == null ? "没有参考价" : "$" + Number(it.reference_price).toLocaleString("en-US")} · 截止：${it.deadline}</p>
-        <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}</p>
-        <p class="meta">访问次数：${Number(it.view_count) || 0} 次（详情页打开次数）</p>
+        <p class="meta">出价：${Number(it.bid_count) || 0} 笔${it.top_amount != null ? " · 最高 $" + Number(it.top_amount).toLocaleString("en-US") : ""}${gapTxt}${deadlineHtml}</p>
+        <p class="meta">${funnelTxt}（浏览为详情页打开次数）</p>
         ${(it.cost_price != null || it.min_price != null) ? `<p class="meta">成本价：${it.cost_price == null ? "未填" : "$" + Number(it.cost_price).toLocaleString("en-US")} · 最低售出价：${it.min_price == null ? "未填" : "$" + Number(it.min_price).toLocaleString("en-US")}（仅卖家可见）</p>` : ""}
         ${it._auto === "unsold_low" ? `<p class="meta">到期自动归类：最高出价低于最低售出价。如与买家谈妥可重新上架，或在「出价管理」里继续联系。</p>` : ""}
         ${it._auto === "inactive_high" ? `<p class="meta">到期自动归类：最高出价已达到最低售出价。买家付款后点「标记已售出」即进入 Sold。</p>` : ""}
@@ -1256,6 +1445,21 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
           loadSellerItems(); renderGrid();
         });
       }
+      const itemBids = bidsByItem[it.item_no] || [];
+      if (itemBids.length) {
+        const listBox = document.createElement("div"); listBox.className = "hidden";
+        const stZh = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
+        overdueTopBids(itemBids).forEach(o => listBox.appendChild(overdueWarningEl(o)));
+        itemBids.slice().sort((a, b) => Number(b.amount) - Number(a.amount)).forEach(b => {
+          const p = document.createElement("p"); p.className = "meta";
+          p.textContent = `🔔 ${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""} · $${Number(b.amount).toLocaleString("en-US")} · ${stZh[b.status] || b.status} · ${new Date(b.created_at).toLocaleString()} `;
+          const fuSel = followupSelectEl(b, () => loadSellerTodos());
+          if (fuSel) p.appendChild(fuSel);
+          listBox.appendChild(p);
+        });
+        const vb = mk(`看谁出价（${itemBids.length} 笔）`, () => { listBox.classList.toggle("hidden"); vb.textContent = listBox.classList.contains("hidden") ? `看谁出价（${itemBids.length} 笔）` : "收起出价名单"; });
+        div.appendChild(listBox);
+      }
       if (mode === "active" || mode === "inactive" || it._auto === "unsold_low") {
         const cb = mk("复制链接", async () => { const ok = await copyText(itemShareUrl(it)); cb.textContent = ok ? "已复制" : itemShareUrl(it); setTimeout(() => { cb.textContent = "复制链接"; }, 2200); });
       }
@@ -1265,7 +1469,8 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const section = (title, rows, mode) => {
       const open = false; // 四个分组默认全部收起，点标题才展开（Tracy 2026-12-09 定）
       const h = document.createElement("h4"); h.className = "collapse-head"; h.dataset.mode = mode;
-      h.innerHTML = title + "（" + rows.length + "） <span class='arrow'>" + (open ? "▾" : "▸") + "</span>";
+      const groupBids = rows.reduce((sum, it) => sum + (bidsByItem[it.item_no] || []).length, 0);
+      h.innerHTML = title + "（" + rows.length + "）" + (groupBids ? " · 🔔 共 " + groupBids + " 笔出价" : "") + " <span class='arrow'>" + (open ? "▾" : "▸") + "</span>";
       const body = document.createElement("div");
       if (!open) body.classList.add("hidden");
       if (!rows.length) { const p = document.createElement("p"); p.className = "msg"; p.textContent = "暂无。"; body.appendChild(p); }
@@ -1283,7 +1488,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   async function setItemStatus(it, status) {
     const { data: r, error } = await sb.rpc("seller_set_item_status", { p_password: sellerPw, p_item_id: it.id, p_status: status });
     if (error || r !== "ok") { alert("操作失败：" + (error ? error.message : r)); return; }
-    loadSellerItems(); renderGrid();
+    loadSellerItems(); renderGrid(); loadSellerTodos();
   }
   function openItemEditor(it, rowEl) {
     editingItemId = it.id;
@@ -1515,6 +1720,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   function applyCachedSellerBadgeOrZero() {
     if (sellerDeviceMode()) { let n = 0; try { n = Number(localStorage.getItem("hgj_seller_unread")) || 0; } catch {} updateAppBadge(n); }
     else updateAppBadge(0);
+    checkNewBids();
   }
   function ensureContactBadge() {
     // 「联系卖家」按钮上的数字角标：语言切换会重写按钮文字、把角标冲掉，所以每次刷新时
@@ -1540,6 +1746,18 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   // 买家：登录后有未读卖家回复时浮出「卖家回复了你的留言（N 条未读）」，点查看打开留言框。
   // 卖家优先（Tracy 的手机可能同时登录着测试买家）。点 × 关掉后，未读数变多时才会再弹。
   let msgBarKind = "", msgBarCount = 0, msgBarDismissedFor = -1;
+  let newBidCount = 0;
+  // 新出价检查（仅卖家设备）：与本地「已看时间」比对公开出价记录；进出价管理即标记已看。
+  async function checkNewBids() {
+    if (!live || !sellerDeviceMode()) { newBidCount = 0; return; }
+    try {
+      let seen = localStorage.getItem("hgj_bids_seen_at");
+      if (!seen) { seen = new Date(Date.now() - 24 * 3600 * 1000).toISOString(); localStorage.setItem("hgj_bids_seen_at", seen); }
+      const { data } = await sb.from("public_bid_records").select("created_at").gt("created_at", seen);
+      newBidCount = (data || []).length;
+    } catch { newBidCount = 0; }
+    refreshMsgTopBar();
+  }
   function ensureMsgTopBar() {
     let bar = $("msgTopBar");
     if (bar) return bar;
@@ -1553,7 +1771,14 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     x.style.cssText = "background:none;border:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;padding:0 2px";
     x.onclick = () => { msgBarDismissedFor = msgBarCount; bar.style.display = "none"; };
     btn.onclick = () => {
-      if (msgBarKind === "seller") {
+      if (msgBarKind === "bids") {
+        if (sellerPw) {
+          $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
+          document.body.classList.add("seller-mode");
+          loadSellerBids();
+          const sb2 = $("sellerBids"); if (sb2) sb2.scrollIntoView({ behavior: "smooth" });
+        } else { const se = $("sellerEntry"); if (se) se.click(); }
+      } else if (msgBarKind === "seller") {
         if (sellerPw) {
           $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
           document.body.classList.add("seller-mode");
@@ -1570,12 +1795,15 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     let sellerN = 0;
     if (sellerPw || sellerDeviceMode()) { try { sellerN = Number(localStorage.getItem("hgj_seller_unread")) || 0; } catch {} }
     let kind = "", n = 0;
-    if (sellerN > 0) { kind = "seller"; n = sellerN; }
+    if (newBidCount > 0 && sellerDeviceMode()) { kind = "bids"; n = newBidCount; }
+    else if (sellerN > 0) { kind = "seller"; n = sellerN; }
     else if (myUnreadReplies > 0) { kind = "buyer"; n = myUnreadReplies; }
     msgBarKind = kind; msgBarCount = n;
     if (!kind || n <= msgBarDismissedFor) { bar.style.display = "none"; return; }
     const txt = $("msgTopBarText");
-    if (txt) txt.textContent = kind === "seller"
+    if (txt) txt.textContent = kind === "bids"
+      ? (lang === "en" ? `🔔 ${n} new bid${n > 1 ? "s" : ""} on your auction` : `🔔 华工锦集有 ${n} 笔新出价`)
+      : kind === "seller"
       ? (lang === "en" ? `💬 ${n} unread buyer message${n > 1 ? "s" : ""}` : `💬 有 ${n} 条买家留言未读`)
       : (lang === "en" ? `💬 The seller replied to you (${n} unread)` : `💬 卖家回复了你的留言（${n} 条未读）`);
     bar.style.display = "flex";
@@ -1596,6 +1824,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   try {
     if (typeof document.addEventListener === "function") document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState !== "visible") return;
+      checkNewBids();
       if (buyer) refreshAlertsBadge();
       if (sellerPw && live) {
         try {
@@ -1737,7 +1966,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!live) { box.innerHTML = "<p class='msg'>演示模式：正式站可用。</p>"; return; }
     const { data, error } = await sb.rpc("seller_list_pin_resets", { p_password: sellerPw });
     if (error) { box.innerHTML = "<p class='msg'>读取重置申请失败：" + error.message + "（如果还没运行 fix-pin-reset.sql，就会这样。）</p>"; return; }
-    if (!data || !data.length) { box.innerHTML = "<p class='msg'>暂无待处理的 PIN 重置申请。</p>"; return; }
+    if (!data || !data.length) { box.innerHTML = "<p class='msg'>暂无待处理的 PIN 重置申请。</p>"; loadSellerTodos(); return; }
     box.innerHTML = "";
     for (const r of data) {
       const div = document.createElement("div"); div.className = "thread-box";
@@ -1778,7 +2007,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     $("buyerView").classList.add("hidden"); $("sellerView").classList.remove("hidden");
     document.body.classList.add("seller-mode");
     applySellerOrder();
-    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats(); loadSellerReviews();
+    loadSellerInbox(); loadSellerBids(); loadSellerItems(); loadSellerBuyers(); loadPinResets(); loadSellerStats(); loadSellerReviews(); loadSellerTodos();
     // 卖家视图顶部提示段落已按 Tracy 要求隐藏（2026-12-09），原文保留在此备查：
     // 正式版："已通过密码门。出价确认、买家联系方式与地址请在 Supabase 后台 Table Editor 里处理（bids 表改 status 为 confirmed / void；buyers 表看联系方式），或按 README 给卖家账号加 authenticated 策略后再扩展本页。"
     // 演示版："演示模式：本地数据在浏览器 localStorage（hgj_demo）里，可在开发者工具查看。正式卖家数据请在 Supabase 后台处理。"
