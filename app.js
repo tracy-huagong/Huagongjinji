@@ -1152,6 +1152,18 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       });
       if (fuSel) div.appendChild(fuSel);
       if (b.status === "pending" || b.status === "confirmed") {
+        const cbtn = document.createElement("button");
+        cbtn.textContent = b.status === "pending" ? "✓ 确认出价" : "取消确认";
+        cbtn.className = "btn-secondary";
+        if (b.status === "pending") cbtn.style.cssText = "background:#7a1f1f;color:#fff;border-color:#7a1f1f;font-weight:600";
+        cbtn.onclick = async () => {
+          const target = b.status === "pending" ? "confirmed" : "pending";
+          if (target === "confirmed" && !confirm("确认这笔出价？确认后即正式生效（你已联系买家并得到确认）。")) return;
+          const { data: r, error: e2 } = await sb.rpc("seller_set_bid_status", { p_password: sellerPw, p_bid_id: b.bid_id, p_status: target });
+          if (e2 || r !== "ok") { alert("操作失败：" + (e2 ? e2.message + "（如果还没运行 fix-seller-confirm-bid.sql，就会这样）" : r)); return; }
+          loadSellerBids(); loadSellerItems(); renderGrid();
+        };
+        div.appendChild(cbtn); div.appendChild(document.createTextNode(" "));
         const btn = document.createElement("button"); btn.textContent = "作废这笔出价"; btn.className = "btn-secondary";
         btn.onclick = async () => {
           if (!confirm("确定作废这笔出价？作废后买家页不再显示这笔价格，但后台记录保留。")) return;
@@ -1469,7 +1481,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const section = (title, rows, mode) => {
       const open = false; // 四个分组默认全部收起，点标题才展开（Tracy 2026-12-09 定）
       const h = document.createElement("h4"); h.className = "collapse-head"; h.dataset.mode = mode;
-      const groupBids = rows.reduce((sum, it) => sum + (bidsByItem[it.item_no] || []).length, 0);
+      const groupBids = rows.reduce((sum, it) => sum + (bidsByItem[it.item_no] || []).filter(b => b.status === "pending" || b.status === "confirmed").length, 0);
       h.innerHTML = title + "（" + rows.length + "）" + (groupBids ? " · 🔔 共 " + groupBids + " 笔出价" : "") + " <span class='arrow'>" + (open ? "▾" : "▸") + "</span>";
       const body = document.createElement("div");
       if (!open) body.classList.add("hidden");
