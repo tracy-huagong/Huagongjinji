@@ -1127,6 +1127,73 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     loadSellerTodos();
   }
 
+  // 联系买家组件：展开名字/电话/email，可一键打开确认邮件草稿或复制 email（出价管理与 Active Listings 共用）
+  function bidContactEl(b) {
+    const wrap = document.createElement("span");
+    // 联系买家：展开名字/电话/email，可一键打开确认邮件草稿或复制 email
+    {
+      const contactBox = document.createElement("div"); contactBox.className = "hidden";
+      const amt = "$" + Number(b.amount).toLocaleString("en-US");
+      const subject = `华工锦集 · 请确认您的出价 / Please confirm your bid — ${itemLabel(b.item_no)} ${b.item_title || ""}`;
+      const body = [
+        `${b.buyer_name || ""} 您好，`,
+        ``,
+        `感谢您在华工锦集出价。想跟您核实一下：`,
+        `拍品：${itemLabel(b.item_no)} ${b.item_title || ""}`,
+        `您的出价：${amt}`,
+        ``,
+        `请回复确认：这是您确认的最终出价吗？`,
+        `确认后这笔出价即正式生效。按规则，如 48 小时内未收到回复，该出价将作废。`,
+        ``,
+        `谢谢！`,
+        `Tracy · 华工锦集`,
+        `https://huagongjinji.vercel.app`,
+        ``,
+        `— — —`,
+        `Hello ${b.buyer_name || ""},`,
+        ``,
+        `Thank you for bidding at 华工锦集. Please confirm your bid:`,
+        `Item: ${itemLabel(b.item_no)} ${b.item_title || ""}`,
+        `Your bid: ${amt}`,
+        ``,
+        `Is this your confirmed final bid? Once confirmed, the bid becomes formal. Per our rules, if we don't hear back within 48 hours, the bid will be voided.`,
+        ``,
+        `Thank you!`,
+        `Tracy · 华工锦集`,
+      ].join("\n");
+      const info = document.createElement("p"); info.className = "meta";
+      info.textContent = `买家：${b.buyer_name || ""}（${paddleLabel(b.paddle_no || 0)}） · 电话：${b.buyer_phone || "（未提供）"} · Email：${b.buyer_email || "（未提供）"}`;
+      contactBox.appendChild(info);
+      if (b.buyer_email) {
+        const mailBtn = document.createElement("button"); mailBtn.textContent = "✉️ 发确认邮件"; mailBtn.className = "btn-secondary";
+        mailBtn.onclick = () => { location.href = `mailto:${b.buyer_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; };
+        contactBox.appendChild(mailBtn); contactBox.appendChild(document.createTextNode(" "));
+        const copyBtn = document.createElement("button"); copyBtn.textContent = "复制 Email"; copyBtn.className = "btn-secondary";
+        copyBtn.onclick = async () => {
+          try { await navigator.clipboard.writeText(b.buyer_email); copyBtn.textContent = "已复制 ✓"; setTimeout(() => copyBtn.textContent = "复制 Email", 2000); }
+          catch { prompt("复制这个 email：", b.buyer_email); }
+        };
+        contactBox.appendChild(copyBtn); contactBox.appendChild(document.createTextNode(" "));
+        const copyTpl = document.createElement("button"); copyTpl.textContent = "复制邮件全文"; copyTpl.className = "btn-secondary";
+        copyTpl.onclick = async () => {
+          try { await navigator.clipboard.writeText(subject + "\n\n" + body); copyTpl.textContent = "已复制 ✓"; setTimeout(() => copyTpl.textContent = "复制邮件全文", 2000); }
+          catch { prompt("复制邮件全文：", subject + "\n\n" + body); }
+        };
+        contactBox.appendChild(copyTpl);
+      } else {
+        const hint = document.createElement("p"); hint.className = "meta";
+        hint.textContent = "（还没读到买家 email：请先在 Supabase 运行 fix-bid-buyer-contact.sql）";
+        contactBox.appendChild(hint);
+      }
+      const toggle = document.createElement("button"); toggle.textContent = "联系买家"; toggle.className = "btn-secondary";
+      toggle.onclick = () => { contactBox.classList.toggle("hidden"); toggle.textContent = contactBox.classList.contains("hidden") ? "联系买家" : "收起联系方式"; };
+      wrap.appendChild(toggle); wrap.appendChild(document.createTextNode(" "));
+      wrap.appendChild(contactBox);
+      return wrap;
+    }
+  }
+
+
   // ---------------- 卖家出价管理（作废价格，记录保留） ----------------
   async function loadSellerBids() {
     const box = $("sellerBids");
@@ -1151,66 +1218,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
         loadSellerTodos();
       });
       if (fuSel) div.appendChild(fuSel);
-      // 联系买家：展开名字/电话/email，可一键打开确认邮件草稿或复制 email
-      {
-        const contactBox = document.createElement("div"); contactBox.className = "hidden";
-        const amt = "$" + Number(b.amount).toLocaleString("en-US");
-        const subject = `华工锦集 · 请确认您的出价 / Please confirm your bid — ${itemLabel(b.item_no)} ${b.item_title || ""}`;
-        const body = [
-          `${b.buyer_name || ""} 您好，`,
-          ``,
-          `感谢您在华工锦集出价。想跟您核实一下：`,
-          `拍品：${itemLabel(b.item_no)} ${b.item_title || ""}`,
-          `您的出价：${amt}`,
-          ``,
-          `请回复确认：这是您确认的最终出价吗？`,
-          `确认后这笔出价即正式生效。按规则，如 48 小时内未收到回复，该出价将作废。`,
-          ``,
-          `谢谢！`,
-          `Tracy · 华工锦集`,
-          `https://huagongjinji.vercel.app`,
-          ``,
-          `— — —`,
-          `Hello ${b.buyer_name || ""},`,
-          ``,
-          `Thank you for bidding at 华工锦集. Please confirm your bid:`,
-          `Item: ${itemLabel(b.item_no)} ${b.item_title || ""}`,
-          `Your bid: ${amt}`,
-          ``,
-          `Is this your confirmed final bid? Once confirmed, the bid becomes formal. Per our rules, if we don't hear back within 48 hours, the bid will be voided.`,
-          ``,
-          `Thank you!`,
-          `Tracy · 华工锦集`,
-        ].join("\n");
-        const info = document.createElement("p"); info.className = "meta";
-        info.textContent = `买家：${b.buyer_name || ""}（${paddleLabel(b.paddle_no || 0)}） · 电话：${b.buyer_phone || "（未提供）"} · Email：${b.buyer_email || "（未提供）"}`;
-        contactBox.appendChild(info);
-        if (b.buyer_email) {
-          const mailBtn = document.createElement("button"); mailBtn.textContent = "✉️ 发确认邮件"; mailBtn.className = "btn-secondary";
-          mailBtn.onclick = () => { location.href = `mailto:${b.buyer_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; };
-          contactBox.appendChild(mailBtn); contactBox.appendChild(document.createTextNode(" "));
-          const copyBtn = document.createElement("button"); copyBtn.textContent = "复制 Email"; copyBtn.className = "btn-secondary";
-          copyBtn.onclick = async () => {
-            try { await navigator.clipboard.writeText(b.buyer_email); copyBtn.textContent = "已复制 ✓"; setTimeout(() => copyBtn.textContent = "复制 Email", 2000); }
-            catch { prompt("复制这个 email：", b.buyer_email); }
-          };
-          contactBox.appendChild(copyBtn); contactBox.appendChild(document.createTextNode(" "));
-          const copyTpl = document.createElement("button"); copyTpl.textContent = "复制邮件全文"; copyTpl.className = "btn-secondary";
-          copyTpl.onclick = async () => {
-            try { await navigator.clipboard.writeText(subject + "\n\n" + body); copyTpl.textContent = "已复制 ✓"; setTimeout(() => copyTpl.textContent = "复制邮件全文", 2000); }
-            catch { prompt("复制邮件全文：", subject + "\n\n" + body); }
-          };
-          contactBox.appendChild(copyTpl);
-        } else {
-          const hint = document.createElement("p"); hint.className = "meta";
-          hint.textContent = "（还没读到买家 email：请先在 Supabase 运行 fix-bid-buyer-contact.sql）";
-          contactBox.appendChild(hint);
-        }
-        const toggle = document.createElement("button"); toggle.textContent = "联系买家"; toggle.className = "btn-secondary";
-        toggle.onclick = () => { contactBox.classList.toggle("hidden"); toggle.textContent = contactBox.classList.contains("hidden") ? "联系买家" : "收起联系方式"; };
-        div.appendChild(toggle); div.appendChild(document.createTextNode(" "));
-        div.appendChild(contactBox);
-      }
+      div.appendChild(bidContactEl(b));
       if (b.status === "pending" || b.status === "confirmed") {
         const cbtn = document.createElement("button");
         cbtn.textContent = b.status === "pending" ? "✓ 确认出价" : "取消确认";
@@ -1527,6 +1535,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
           p.textContent = `🔔 ${paddleLabel(b.paddle_no || 0)} ${b.buyer_name || ""} · $${Number(b.amount).toLocaleString("en-US")} · ${stZh[b.status] || b.status} · ${new Date(b.created_at).toLocaleString()} `;
           const fuSel = followupSelectEl(b, () => loadSellerTodos());
           if (fuSel) p.appendChild(fuSel);
+          p.appendChild(bidContactEl(b));
           listBox.appendChild(p);
         });
         const vb = mk(`看谁出价（${itemBids.length} 笔）`, () => { listBox.classList.toggle("hidden"); vb.textContent = listBox.classList.contains("hidden") ? `看谁出价（${itemBids.length} 笔）` : "收起出价名单"; });
