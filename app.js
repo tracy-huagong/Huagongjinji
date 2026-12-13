@@ -1127,6 +1127,17 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     loadSellerTodos();
   }
 
+  // 买家已回复标记（Muse 查 Gmail 后写入 bid_replies，卖家页读取显示红点）
+  let bidReplies = [];
+  async function loadBidReplies() {
+    try { const { data } = await sb.rpc("seller_list_bid_replies", { p_password: sellerPw }); bidReplies = data || []; }
+    catch { bidReplies = []; }
+  }
+  function buyerReplied(b) {
+    if (!b.buyer_email) return null;
+    return bidReplies.find(r => r.item_no === b.item_no && (r.buyer_email || "").toLowerCase() === b.buyer_email.toLowerCase()) || null;
+  }
+
   // 联系买家组件：展开名字/电话/email，可一键打开确认邮件草稿或复制 email（出价管理与 Active Listings 共用）
   function bidContactEl(b) {
     const wrap = document.createElement("span");
@@ -1187,6 +1198,14 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       }
       const toggle = document.createElement("button"); toggle.textContent = "联系买家"; toggle.className = "btn-secondary";
       toggle.onclick = () => { contactBox.classList.toggle("hidden"); toggle.textContent = contactBox.classList.contains("hidden") ? "联系买家" : "收起联系方式"; };
+      const rep = buyerReplied(b);
+      if (rep && b.status === "pending") {
+        const flag = document.createElement("span");
+        flag.textContent = "🔴 买家已回复 ";
+        flag.style.cssText = "color:#c0392b;font-weight:700";
+        flag.title = "回复时间：" + new Date(rep.replied_at).toLocaleString() + (rep.note ? "；" + rep.note : "");
+        wrap.appendChild(flag);
+      }
       wrap.appendChild(toggle); wrap.appendChild(document.createTextNode(" "));
       wrap.appendChild(contactBox);
       return wrap;
@@ -1203,7 +1222,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     try { const mx = (data || []).reduce((m, b) => b.created_at > m ? b.created_at : m, ""); if (mx) localStorage.setItem("hgj_bids_seen_at", mx); } catch {}
     newBidCount = 0; refreshMsgTopBar();
     if (!data || !data.length) { box.innerHTML = "<p class='msg'>还没有任何出价。</p>"; loadSellerTodos(); return; }
-    await loadFollowups();
+    await loadFollowups(); await loadBidReplies();
     box.innerHTML = "";
     const statusZh = { pending: "待确认", confirmed: "已确认", void: "已作废", unreachable: "联系不上" };
     // 每件藏品最高出价超 48 小时未推进的提醒（挂在该笔出价行下面）
@@ -1453,6 +1472,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     let bidsByItem = {};
     try {
       const { data: allBids } = await sb.rpc("seller_list_bids", { p_password: sellerPw });
+      await loadBidReplies();
       (allBids || []).forEach(b => { (bidsByItem[b.item_no] = bidsByItem[b.item_no] || []).push(b); });
     } catch {}
     // 每件藏品收藏数（P2，fix-seller-favorites-count.sql）；SQL 未运行时 favByItem=null，漏斗不显示收藏
