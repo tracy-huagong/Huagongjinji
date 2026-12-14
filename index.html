@@ -38,7 +38,7 @@
 </header>
 
 <main id="buyerView">
-  <div style="display:flex;gap:10px;align-items:stretch;margin:0"><section class="card" id="registerCard" style="flex:1;margin:0">
+  <div id="homeTopRow" style="display:flex;gap:10px;align-items:stretch;margin:0"><section class="card" id="registerCard" style="flex:1;margin:0">
     <div id="authBar">
       <button id="langToggle" class="btn-secondary">EN</button>
       <button id="openRegBtn" data-i18n="register">注册</button>
@@ -162,14 +162,17 @@
       <h3 data-i18n="soldTitle">已售出（成交价公开）</h3>
       <div id="soldGrid" class="grid"></div>
     </div>
-    <div id="museumSection">
-      <button id="museumToggle" type="button" aria-expanded="false"><span data-i18n="museumTitle">华工锦集博物馆</span><span id="museumArrow">▾</span></button>
-      <div id="museumBody" class="hidden">
-        <p class="meta" id="museumOverview"></p>
-        <div id="museumCats" class="museum-cats"></div>
-        <div id="museumGrid" class="grid"></div>
-      </div>
+  </section>
+
+  <section id="museumView" class="hidden">
+    <div class="museum-topbar">
+      <button id="museumBackBtn" type="button" class="linklike" data-i18n="museumBack">← 返回首页</button>
+      <button id="museumLangToggle" type="button" class="btn-secondary">EN</button>
     </div>
+    <h2 class="museum-page-title" data-i18n="museumTitle">华工锦集博物馆</h2>
+    <p class="meta" id="museumOverview"></p>
+    <div id="museumCats" class="museum-cats"></div>
+    <div id="museumGrid" class="grid"></div>
   </section>
 
   <section id="detailView" class="hidden">
@@ -195,6 +198,9 @@
   <p data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：<a href="#" class="wxToggle">Tracy</a>（点击显示二维码）</p>
   <p class="wxQr hidden"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/wechat-qr.jpg" alt="WeChat QR" style="width:140px;height:auto"><br><span class="meta" data-i18n="wechatScan">微信扫码添加：Tracy华州房产经纪人</span></p>
   <p><a href="#" id="sellerEntry" data-i18n="sellerEntry">卖家入口</a></p>
+  <div id="museumSection">
+    <button id="museumToggle" type="button"><span data-i18n="museumTitle">华工锦集博物馆</span><span aria-hidden="true">›</span></button>
+  </div>
 </footer>
 
 <!-- 弹窗：编辑注册信息 -->

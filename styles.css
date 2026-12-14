@@ -121,7 +121,6 @@ img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 #museumSection { margin-top: 22px; }
 #museumSection { text-align: center; }
 #museumToggle { background:#fffaf0; color:#24324a; border:1px solid #e3d9c8; border-radius:999px; padding:14px 36px; font-size:18px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; gap:8px; align-items:center; }
-#museumBody { text-align:left; margin-top:10px; }
 .museum-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 12px; }
 .museum-cat { background: #fffaf0; color: #24324a; border: 1px solid #e3d9c8; border-radius: 14px; padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font: inherit; }
 .museum-cat-ch { background: #24324a; color: #fff; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
@@ -129,3 +128,21 @@ img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 .museum-cat-count { font-size: 12px; color: #777; }
 .museum-cat.active { background: #f7ecd2; border-color: #b3862c; box-shadow: inset 0 0 0 1px #b3862c; }
 @media(max-width:480px){ .museum-cat-ch{width:34px;height:34px;font-size:16px} .museum-cat-name{font-size:13px} }
+
+/* 华工锦集博物馆独立页（Tracy 2026-12-14）：点页脚最下方按钮进入，隐藏首页其他内容，顶部返回+中/EN */
+body.museum-mode header.banner,
+body.museum-mode #homeTopRow,
+body.museum-mode #userCard,
+body.museum-mode #gridView,
+body.museum-mode #installBar,
+body.museum-mode #reviewsSection,
+body.museum-mode footer,
+body.museum-mode #feedbackBtn { display: none !important; }
+#museumSection { margin: 18px 0 6px; text-align: center; }
+.museum-topbar { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 2px; }
+#museumBackBtn { font-size: 16px; padding: 6px 2px; }
+#museumLangToggle { border-radius: 999px; padding: 7px 18px; font-weight: 700; }
+.museum-page-title { text-align: center; font-size: 22px; color: #24324a; margin: 8px 0 4px; }
+#museumOverview { font-size: 13px; }
+/* 详情页打开时不显示页脚的博物馆按钮，避免和返回逻辑打架 */
+body:has(#detailView:not(.hidden)) #museumSection { display: none; }

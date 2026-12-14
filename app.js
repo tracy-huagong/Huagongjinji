@@ -37,7 +37,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", savePhoto: "⬇ 保存照片（带水印）", savePhotoBusy: "正在生成带水印照片…", savePhotoFail: "保存失败：这张照片暂时无法生成带水印版本，请稍后再试。", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", museumTitle: "华工锦集博物馆", museumAll: "总览", museumEmpty: "这个分类暂时还没有藏品。", stSold: "已售出", stUnsold: "未售出", stDelisted: "已下架", stClosed: "已截止", museumOverview: (n,b,s2) => `馆藏共 ${n} 件 · 竞价中 ${b} 件 · 已售出 ${s2} 件（收录所有录入过的藏品，含已售与下架）`, museumCats: { textile: "织物", porcelain: "瓷器", jade: "玉器", misc: "杂项" }, museumCount: (n) => `${n} 件`, museumNote: "这件藏品已不在竞价中，仅作博物馆展示。", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", alertNoBid: "🔴 你收藏的藏品明天截止，你还没有出价", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱，我们会把重置链接和重置码发到这个邮箱（几分钟内到，请也看一下垃圾邮件箱）。点邮件里的链接，或在下面输入重置码，设一个新 PIN 即可。", resetSubmit: "发送重置邮件", resetDone: "重置邮件正在发送，几分钟内到你的邮箱（请也看垃圾邮件箱）。点邮件里的链接，或把邮件里的重置码填到下面，设新 PIN。重置码 60 分钟内有效。", emailPlaceholder: "注册邮箱", goRegister: "去注册", resetNotReg: "这个邮箱没有被注册过，要不要重新注册？", loginNotReg: "这个邮箱没有被注册过，要不要重新注册？", loginNotRegPhone: "这个电话没有被注册过，要不要重新注册？", resetCodeLabel: "重置码（邮件里那串）", resetNewPinLabel: "新 PIN 码（4–6 位数字）", resetDo: "设置新 PIN", resetOk: "新 PIN 已设置，请用新 PIN 登录。", resetInvalid: "重置码不对，请检查邮件里的重置码再试（输错 5 次作废）。", resetExpired: "重置码已过期，请重新发送重置邮件。", resetNeedEmail: "请先输入注册时用的邮箱。", resetBadEmail: "找回 PIN 要用注册邮箱，请填邮箱地址。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", savePhoto: "⬇ 保存照片（带水印）", savePhotoBusy: "正在生成带水印照片…", savePhotoFail: "保存失败：这张照片暂时无法生成带水印版本，请稍后再试。", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", museumTitle: "华工锦集博物馆", museumBack: "← 返回首页", backToMuseum: "← 返回博物馆", museumAll: "总览", museumEmpty: "这个分类暂时还没有藏品。", stSold: "已售出", stUnsold: "未售出", stDelisted: "已下架", stClosed: "已截止", museumOverview: (n,b,s2) => `馆藏共 ${n} 件 · 竞价中 ${b} 件 · 已售出 ${s2} 件（收录所有录入过的藏品，含已售与下架）`, museumCats: { textile: "织物", porcelain: "瓷器", jade: "玉器", misc: "杂项" }, museumCount: (n) => `${n} 件`, museumNote: "这件藏品已不在竞价中，仅作博物馆展示。", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", alertNoBid: "🔴 你收藏的藏品明天截止，你还没有出价", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱，我们会把重置链接和重置码发到这个邮箱（几分钟内到，请也看一下垃圾邮件箱）。点邮件里的链接，或在下面输入重置码，设一个新 PIN 即可。", resetSubmit: "发送重置邮件", resetDone: "重置邮件正在发送，几分钟内到你的邮箱（请也看垃圾邮件箱）。点邮件里的链接，或把邮件里的重置码填到下面，设新 PIN。重置码 60 分钟内有效。", emailPlaceholder: "注册邮箱", goRegister: "去注册", resetNotReg: "这个邮箱没有被注册过，要不要重新注册？", loginNotReg: "这个邮箱没有被注册过，要不要重新注册？", loginNotRegPhone: "这个电话没有被注册过，要不要重新注册？", resetCodeLabel: "重置码（邮件里那串）", resetNewPinLabel: "新 PIN 码（4–6 位数字）", resetDo: "设置新 PIN", resetOk: "新 PIN 已设置，请用新 PIN 登录。", resetInvalid: "重置码不对，请检查邮件里的重置码再试（输错 5 次作废）。", resetExpired: "重置码已过期，请重新发送重置邮件。", resetNeedEmail: "请先输入注册时用的邮箱。", resetBadEmail: "找回 PIN 要用注册邮箱，请填邮箱地址。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -85,7 +85,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", savePhoto: "⬇ Save photo (watermarked)", savePhotoBusy: "Adding watermark…", savePhotoFail: "Could not create the watermarked copy of this photo. Please try again later.", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", museumTitle: "Huagong Jinji Museum", museumAll: "All", museumEmpty: "No items in this category yet.", stSold: "Sold", stUnsold: "Unsold", stDelisted: "Delisted", stClosed: "Closed", museumOverview: (n,b,s2) => `${n} items in the collection · ${b} bidding · ${s2} sold (every item ever listed, including sold and delisted)`, museumCats: { textile: "Textiles", porcelain: "Porcelain", jade: "Jade", misc: "Miscellaneous" }, museumCount: (n) => `${n} item${n===1?"":"s"}`, museumNote: "This item is no longer up for bidding; shown for the museum collection only.", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", alertNoBid: "🔴 Ends tomorrow · you have not bid yet", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email you registered with and we will email you a reset link and code (within a few minutes — please also check spam). Tap the link in the email, or enter the code below, to set a new PIN.", resetSubmit: "Send reset email", resetDone: "Your reset email is on its way and should arrive within a few minutes (please also check spam). Tap the link in the email, or enter the code below, to set a new PIN. The code is valid for 60 minutes.", emailPlaceholder: "Registered email", goRegister: "Register", resetNotReg: "This email has not been registered. Would you like to register?", loginNotReg: "This email has not been registered. Would you like to register?", loginNotRegPhone: "This phone number has not been registered. Would you like to register?", resetCodeLabel: "Reset code (from the email)", resetNewPinLabel: "New PIN (4–6 digits)", resetDo: "Set new PIN", resetOk: "Your new PIN is set. Please log in with it.", resetInvalid: "That reset code does not match. Please check the code in the email and try again (5 wrong tries void it).", resetExpired: "That reset code has expired. Please send a new reset email.", resetNeedEmail: "Please enter the email you registered with.", resetBadEmail: "PIN reset works by email — please enter your email address.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", savePhoto: "⬇ Save photo (watermarked)", savePhotoBusy: "Adding watermark…", savePhotoFail: "Could not create the watermarked copy of this photo. Please try again later.", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", museumTitle: "Huagong Jinji Museum", museumBack: "← Back to home", backToMuseum: "← Back to museum", museumAll: "All", museumEmpty: "No items in this category yet.", stSold: "Sold", stUnsold: "Unsold", stDelisted: "Delisted", stClosed: "Closed", museumOverview: (n,b,s2) => `${n} items in the collection · ${b} bidding · ${s2} sold (every item ever listed, including sold and delisted)`, museumCats: { textile: "Textiles", porcelain: "Porcelain", jade: "Jade", misc: "Miscellaneous" }, museumCount: (n) => `${n} item${n===1?"":"s"}`, museumNote: "This item is no longer up for bidding; shown for the museum collection only.", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", alertNoBid: "🔴 Ends tomorrow · you have not bid yet", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email you registered with and we will email you a reset link and code (within a few minutes — please also check spam). Tap the link in the email, or enter the code below, to set a new PIN.", resetSubmit: "Send reset email", resetDone: "Your reset email is on its way and should arrive within a few minutes (please also check spam). Tap the link in the email, or enter the code below, to set a new PIN. The code is valid for 60 minutes.", emailPlaceholder: "Registered email", goRegister: "Register", resetNotReg: "This email has not been registered. Would you like to register?", loginNotReg: "This email has not been registered. Would you like to register?", loginNotRegPhone: "This phone number has not been registered. Would you like to register?", resetCodeLabel: "Reset code (from the email)", resetNewPinLabel: "New PIN (4–6 digits)", resetDo: "Set new PIN", resetOk: "Your new PIN is set. Please log in with it.", resetInvalid: "That reset code does not match. Please check the code in the email and try again (5 wrong tries void it).", resetExpired: "That reset code has expired. Please send a new reset email.", resetNeedEmail: "Please enter the email you registered with.", resetBadEmail: "PIN reset works by email — please enter your email address.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -127,6 +127,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     document.querySelectorAll("[data-i18n-html]").forEach(el => { const v = I18N[lang][el.dataset.i18nHtml]; if (typeof v === "string") el.innerHTML = v; });
     document.querySelectorAll("[data-i18n-ph]").forEach(el => { const v = I18N[lang][el.dataset.i18nPh]; if (typeof v === "string") el.placeholder = v; });
     const lt = $("langToggle"); if (lt) lt.textContent = lang === "en" ? "中文" : "EN";
+    const mlt = $("museumLangToggle"); if (mlt) mlt.textContent = lang === "en" ? "中文" : "EN";
   }
 
   const fmt = (n) => n == null ? t("noRef") : "$" + Number(n).toLocaleString("en-US");
@@ -511,16 +512,37 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   // 四大分类框框同仕途雅玩：织物 / 瓷器 / 玉器 / 杂项，映射现有类别：
   // 服饰·配饰·织绣 -> 织物；瓷器 -> 瓷器；玉器 -> 玉器；书画·文玩杂项·其他/未分类 -> 杂项。
   let museumFilter = "all";
-  let museumOpen = false;
-  function syncMuseumToggle() {
-    const btn = $("museumToggle"), body = $("museumBody"), arrow = $("museumArrow");
-    if (!btn || !body) return;
-    body.classList.toggle("hidden", !museumOpen);
-    btn.setAttribute("aria-expanded", museumOpen ? "true" : "false");
-    if (arrow) arrow.textContent = museumOpen ? "▴" : "▾";
+  let museumOpen = false;        // 博物馆独立页是否打开（含从博物馆进的详情）
+  let detailFromMuseum = false;  // 当前详情是否从博物馆进入，决定详情返回去向
+  let homeScrollY = 0, museumScrollY = 0;
+  function openMuseum() {
+    homeScrollY = window.scrollY || 0;
+    museumOpen = true; detailFromMuseum = false;
+    document.body.classList.add("museum-mode");
+    $("gridView").classList.add("hidden");
+    $("detailView").classList.add("hidden");
+    $("museumView").classList.remove("hidden");
+    try { const u = new URL(window.location.href); u.searchParams.delete("item"); u.hash = "museum"; history.replaceState(null, "", u.toString()); } catch {}
+    renderMuseum();
+    window.scrollTo(0, 0);
   }
-  if ($("museumToggle")) $("museumToggle").onclick = () => { museumOpen = !museumOpen; syncMuseumToggle(); if (museumOpen) renderMuseum(); };
-  syncMuseumToggle();
+  function closeMuseum() {
+    museumOpen = false; detailFromMuseum = false;
+    document.body.classList.remove("museum-mode");
+    $("museumView").classList.add("hidden");
+    $("detailView").classList.add("hidden");
+    $("gridView").classList.remove("hidden");
+    try { const u = new URL(window.location.href); u.searchParams.delete("item"); u.hash = ""; history.replaceState(null, "", u.toString()); } catch {}
+    renderGrid();
+    window.scrollTo(0, homeScrollY);
+  }
+  if ($("museumToggle")) $("museumToggle").onclick = openMuseum;
+  if ($("museumBackBtn")) $("museumBackBtn").onclick = closeMuseum;
+  // 博物馆页顶部中/EN 切换：复用首页语言切换（标题/分类/状态/总览/返回全变），再立即重渲染博物馆
+  if ($("museumLangToggle")) $("museumLangToggle").onclick = () => {
+    const lt = $("langToggle"); if (lt) lt.click();
+    if (museumOpen && !currentDetailId) renderMuseum();
+  };
   function museumCatOf(it) {
     const c = (it.category || "").trim();
     if (["服饰", "配饰", "织绣", "织物"].includes(c)) return "textile";
@@ -535,8 +557,19 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (it.status === "bidding") return itemState(it).expired ? t("stClosed") : t("bidding");
     return it.status || "";
   }
+  // 博物馆卡片上的年代/原类别：英文模式下也翻成英文（标题用 title_en，状态/分类框已走 i18n）
+  function museumEraLabel(era) {
+    if (lang !== "en") return era;
+    const map = { "清代": "Qing dynasty", "清": "Qing dynasty", "清末": "Late Qing", "清末民国": "Late Qing / Republic", "民国": "Republic of China", "明代": "Ming dynasty", "明": "Ming dynasty", "明末清初": "Late Ming / early Qing", "宋代": "Song dynasty", "唐代": "Tang dynasty", "元代": "Yuan dynasty", "汉代": "Han dynasty" };
+    return map[(era || "").trim()] || era;
+  }
+  function museumCatLabel(cat) {
+    if (lang !== "en") return cat;
+    const map = { "服饰": "Clothing", "配饰": "Accessories", "织绣": "Textiles & embroidery", "织物": "Textiles", "瓷器": "Porcelain", "玉器": "Jade", "书画": "Painting & calligraphy", "文玩杂项": "Miscellaneous", "杂项": "Miscellaneous", "其他": "Other" };
+    return map[(cat || "").trim()] || cat;
+  }
   function renderMuseum(allRows) {
-    const sec = $("museumSection"); if (!sec) return;
+    const sec = $("museumView"); if (!sec) return;
     const rows = (allRows || allItemsCache || []).slice().sort((x, y) => (x.item_no || 0) - (y.item_no || 0));
     const cats = [
       { key: "all", ch: lang === "en" ? "All" : "总", name: t("museumAll") },
@@ -568,10 +601,10 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
         <div class="body">
           <span class="badge">${museumStatusLabel(it)}</span>
           <h3>${esc(itemTitle(it))}</h3>
-          <p class="meta">${itemLabel(it.item_no)}${it.era ? " · " + esc(it.era) : ""}${it.category ? " · " + esc(it.category) : ""}</p>
+          <p class="meta">${itemLabel(it.item_no)}${it.era ? " · " + esc(museumEraLabel(it.era)) : ""}${it.category ? " · " + esc(museumCatLabel(it.category)) : ""}</p>
           <p class="meta">${t("refPrice")}${fmt(it.reference_price)}</p>
         </div>`;
-      card.onclick = () => showDetail(it.id);
+      card.onclick = () => { museumScrollY = window.scrollY || 0; showDetail(it.id); };
       grid.appendChild(card);
     }
   }
@@ -641,13 +674,22 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   async function showDetail(id) {
     const it = items.find(x => x.id === id) || (allItemsCache || []).find(x => x.id === id); if (!it) return;
+    // 判断详情来源：从博物馆列表进来 -> 返回回博物馆；从首页进来 -> 返回回首页；
+    // 详情内点相似藏品/出价后刷新/切语言重渲染时保持原来源不变。
+    const mv = $("museumView"), dv0 = $("detailView");
+    if (mv && !mv.classList.contains("hidden")) detailFromMuseum = true;
+    else if (dv0 && dv0.classList.contains("hidden")) detailFromMuseum = false;
     currentDetailId = id;
     try { const u = new URL(window.location.href); u.searchParams.set("item", String(it.item_no).padStart(3, "0")); u.hash = ""; history.replaceState(null, "", u.toString()); } catch {}
     setShareMeta(it);
     logSiteEvent(id); // 记一次详情访问（所有访客）
     const bids = await fetchPublicBids(id);
     const { expired } = itemState(it);
-    $("gridView").classList.add("hidden"); $("detailView").classList.remove("hidden");
+    $("gridView").classList.add("hidden");
+    if ($("museumView")) $("museumView").classList.add("hidden");
+    $("detailView").classList.remove("hidden");
+    $("backBtn").textContent = detailFromMuseum ? t("backToMuseum") : t("back");
+    window.scrollTo(0, 0);
     $("detail").innerHTML = `
       ${(() => { const ph = (Array.isArray(it.photos) && it.photos.length) ? it.photos : (it.cover_url ? [it.cover_url] : []); return ph.length ? `
       <div class="detail-photo"><img id="detailMain" src="${ph[0]}" style="max-width:100%"></div>
@@ -706,7 +748,25 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const shb = $("shareBtn");
     if (shb) shb.onclick = () => shareItem(it, $("shareMsg"));
   }
-  $("backBtn").onclick = async () => { await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null; try { const u = new URL(window.location.href); u.searchParams.delete("item"); history.replaceState(null, "", u.toString()); } catch {} $("detailView").classList.add("hidden"); $("gridView").classList.remove("hidden"); renderGrid(); };
+  $("backBtn").onclick = async () => {
+    await flushDetailViewDuration(); clearDetailViewTimer(); currentDetailId = null;
+    if (detailFromMuseum && museumOpen) {
+      // 从博物馆进的详情：返回博物馆独立页（保留分类筛选和滚动位置）
+      try { const u = new URL(window.location.href); u.searchParams.delete("item"); u.hash = "museum"; history.replaceState(null, "", u.toString()); } catch {}
+      $("detailView").classList.add("hidden");
+      $("museumView").classList.remove("hidden");
+      renderMuseum();
+      window.scrollTo(0, museumScrollY);
+      return;
+    }
+    detailFromMuseum = false;
+    document.body.classList.remove("museum-mode");
+    try { const u = new URL(window.location.href); u.searchParams.delete("item"); u.hash = ""; history.replaceState(null, "", u.toString()); } catch {}
+    $("detailView").classList.add("hidden");
+    if ($("museumView")) $("museumView").classList.add("hidden");
+    $("gridView").classList.remove("hidden");
+    renderGrid();
+  };
 
   async function placeBid(it) {
     const msg = $("bidMsg");
@@ -2358,6 +2418,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     lang = lang === "en" ? "zh" : "en";
     localStorage.setItem("hgj_lang", lang);
     applyI18n(); showBuyer(); renderGrid();
+    if (museumOpen && !currentDetailId) renderMuseum();
     if (currentDetailId) showDetail(currentDetailId);
   };
   // 网站访问计数：等地区判断回来再记（这样这条记录带地区）；4 秒还没回来就用已知信息先记，不丢计数。
@@ -2401,7 +2462,10 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   loadMyFavs(); loadMySubs();
   applyI18n();
   showBuyer(); renderReviews();
-  renderGrid().then(() => openDeepLink());
+  renderGrid().then(() => {
+    openDeepLink();
+    try { if (window.location.hash === "#museum" && !new URLSearchParams(window.location.search).get("item")) openMuseum(); } catch {}
+  });
   detectRegion().then(res => { if (!res) return; const changed = (res.cc && res.cc !== regionCC) || (res.state && res.state !== visitorState); if (res.cc) regionCC = res.cc; if (res.state) visitorState = res.state; logVisitOnce(); if (changed) { renderGrid(); if (currentDetailId) showDetail(currentDetailId); } });
 })();
 
