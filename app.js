@@ -2314,10 +2314,10 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     $("installText").textContent = lang === "en" ? "Add Huagong Jinji to your home screen — open it like an app." : "把「华工锦集」放到手机桌面，下次点图标直接打开。";
     const btn = $("installBtn");
     if (isIOS) {
-      btn.textContent = lang === "en" ? "How?" : "怎么放？";
-      btn.onclick = () => { $("installText").textContent = lang === "en" ? "Tap the Share button in your browser, then choose “Add to Home Screen”." : "点浏览器下方的「分享」按钮，再选「添加到主屏幕」，桌面上就会出现华工锦集图标。"; btn.classList.add("hidden"); };
+      btn.textContent = lang === "en" ? "Add to Home Screen" : "加到主屏幕";
+      btn.onclick = () => { $("installText").textContent = lang === "en" ? "Steps: 1. Open huagongjinji.vercel.app in Safari; 2. Tap the Share button; 3. Choose “Add to Home Screen”; 4. Tap “Add”." : "操作步骤：1. 在 Safari 打开 huagongjinji.vercel.app；2. 点浏览器下方「分享」按钮；3. 向下滑动，选「添加到主屏幕」；4. 点「添加」，桌面出现华工锦集图标，下次点图标直接打开。"; btn.classList.add("hidden"); };
     } else {
-      btn.textContent = lang === "en" ? "Add" : "添加";
+      btn.textContent = lang === "en" ? "Add to Home Screen" : "加到主屏幕";
       btn.onclick = async () => {
         if (deferredInstallPrompt) { try { await deferredInstallPrompt.prompt(); } catch {} deferredInstallPrompt = null; bar.classList.add("hidden"); }
         else { $("installText").textContent = lang === "en" ? "Open your browser menu and choose “Add to Home screen” / “Install app”." : "点浏览器右上角菜单，选「添加到主屏幕」或「安装应用」，桌面上就会出现华工锦集图标。"; btn.classList.add("hidden"); }
