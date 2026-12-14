@@ -88,6 +88,7 @@
       <button id="idBtn" data-i18n="login">登录</button>
       <p><button id="forgotPinLink" class="linklike" data-modal-open="resetModal" data-i18n="forgotPin">忘记 PIN？</button></p>
       <p id="loginMsg" class="msg"></p>
+      <p><button id="loginGoRegBtn" class="hidden" data-i18n="goRegister">去注册</button></p>
     </div>
   </div>
 
@@ -136,10 +137,17 @@
     <div class="modal-card">
       <button class="modal-close" data-close="resetModal" aria-label="关闭">×</button>
       <h2 data-i18n="resetTitle">找回 PIN</h2>
-      <p data-i18n="resetHint">输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。</p>
-      <input id="resetIdent" data-i18n-ph="idPlaceholder" placeholder="邮箱或电话">
-      <button id="resetPinBtn" data-i18n="resetSubmit">提交重置申请</button>
+      <p data-i18n="resetHint">输入注册时用的邮箱，我们会把重置链接和重置码发到这个邮箱（几分钟内到，请也看一下垃圾邮件箱）。点邮件里的链接，或在下面输入重置码，设一个新 PIN 即可。</p>
+      <input id="resetIdent" type="email" autocomplete="email" data-i18n-ph="emailPlaceholder" placeholder="注册邮箱">
+      <button id="resetPinBtn" data-i18n="resetSubmit">发送重置邮件</button>
       <p id="resetMsg" class="msg"></p>
+      <p><button id="resetGoRegBtn" class="hidden" data-i18n="goRegister">去注册</button></p>
+      <div id="resetCodeBox" class="hidden">
+        <label><span data-i18n="resetCodeLabel">重置码（邮件里那串）</span><input id="resetCode" autocomplete="one-time-code"></label>
+        <label><span data-i18n="resetNewPinLabel">新 PIN 码（4–6 位数字）</span><input id="resetNewPin" type="password" inputmode="numeric" autocomplete="new-password"></label>
+        <button id="resetDoBtn" data-i18n="resetDo">设置新 PIN</button>
+        <p id="resetCodeMsg" class="msg"></p>
+      </div>
     </div>
   </div>
 

@@ -37,7 +37,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "当前 PIN（确认身份；还没设 PIN 可留空）",
   editOk: "注册信息已更新。", editDup: "这个邮箱或电话已被其他买家使用。", editFail: "保存没有成功，请稍后再试。",
       pinHintReg: "PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。",
-      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", savePhoto: "⬇ 保存照片（带水印）", savePhotoBusy: "正在生成带水印照片…", savePhotoFail: "保存失败：这张照片暂时无法生成带水印版本，请稍后再试。", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", alertNoBid: "🔴 你收藏的藏品明天截止，你还没有出价", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。", resetSubmit: "提交重置申请", resetDone: "已提交。卖家核对后会重置你的 PIN，并通过你留的联系方式通知你。",
+      pinHintLogin: "PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。", forgotPin: "忘记 PIN？", newBadge: "新", newTitle: "新上市（本周新品）", myBids: "我的出价", myFavs: "我的收藏", savePhoto: "⬇ 保存照片（带水印）", savePhotoBusy: "正在生成带水印照片…", savePhotoFail: "保存失败：这张照片暂时无法生成带水印版本，请稍后再试。", fav: "♡ 收藏", faved: "♥ 已收藏", addCal: "📅 加入日历", soldTitle: "已售出（成交价公开）", soldPriceLabel: "成交价：", shareItem: "分享这件藏品", linkCopied: "链接已复制，可以粘贴发送。", similarTitle: "你可能还喜欢", catSub: "关注类别", catSubTitle: "关注类别", catSubHint: "勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。", myAlerts: "提醒", noAlerts: "暂时没有新提醒。", alertNew: "新上架", alertDeadline: "快截止了", alertNoBid: "🔴 你收藏的藏品明天截止，你还没有出价", noCategories: "目前还没有可关注的类别。", reviewsTitle: "买家评价", noReviews: "暂时还没有买家评价。", reviewLoginMsg: "完成购买的买家登录后，可以在这里评价整体购买体验。", reviewEligibleNone: "只有完成购买的买家可以评价整体购买体验。", reviewFormTitle: "评价你的购买体验", reviewRating: "整体评分", reviewComment: "评价（可选）", reviewSubmit: "提交评价", reviewPendingMsg: "已提交，卖家审核后会公开显示。", reviewNeedRating: "请选择 1–5 星评分。", noMyBids: "你还没有出价记录。", noMyFavs: "你还没有收藏任何藏品。点进藏品详情页，点「♡ 收藏」即可加入。", needLogin: "请先登录后使用。", bidStPending: "待卖家确认", bidStConfirmed: "已确认", bidStVoid: "已作废", resetTitle: "找回 PIN", resetHint: "输入注册时用的邮箱，我们会把重置链接和重置码发到这个邮箱（几分钟内到，请也看一下垃圾邮件箱）。点邮件里的链接，或在下面输入重置码，设一个新 PIN 即可。", resetSubmit: "发送重置邮件", resetDone: "重置邮件正在发送，几分钟内到你的邮箱（请也看垃圾邮件箱）。点邮件里的链接，或把邮件里的重置码填到下面，设新 PIN。重置码 60 分钟内有效。", emailPlaceholder: "注册邮箱", goRegister: "去注册", resetNotReg: "这个邮箱没有被注册过，要不要重新注册？", loginNotReg: "这个邮箱没有被注册过，要不要重新注册？", loginNotRegPhone: "这个电话没有被注册过，要不要重新注册？", resetCodeLabel: "重置码（邮件里那串）", resetNewPinLabel: "新 PIN 码（4–6 位数字）", resetDo: "设置新 PIN", resetOk: "新 PIN 已设置，请用新 PIN 登录。", resetInvalid: "重置码不对，请检查邮件里的重置码再试（输错 5 次作废）。", resetExpired: "重置码已过期，请重新发送重置邮件。", resetNeedEmail: "请先输入注册时用的邮箱。", resetBadEmail: "找回 PIN 要用注册邮箱，请填邮箱地址。",
       msgNeedLogin: "留言需要先登录，这样卖家回复后你能在这里看到。", goLogin: "去登录",
       msgNoAccount: "还没有账号？请先在首页「注册」。", msgItemLabel: "相关藏品", msgNoItem: "（不指定藏品）",
       msgBodyLabel: "留言", msgPlaceholder: "有什么问题想问卖家？", send: "发送",
@@ -85,7 +85,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   curPin: "Current PIN (to verify it is you; leave blank if you have not set one)",
   editOk: "Your information has been updated.", editDup: "That email or phone is already used by another buyer.", editFail: "Save didn't go through. Please try again later.",
       pinHintReg: "Your PIN is a login password you choose yourself (4–6 digits). Next time, log in with your email or phone + PIN. Please remember it — the seller cannot see your PIN; if you forget it, contact the seller.",
-      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", savePhoto: "⬇ Save photo (watermarked)", savePhotoBusy: "Adding watermark…", savePhotoFail: "Could not create the watermarked copy of this photo. Please try again later.", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", alertNoBid: "🔴 Ends tomorrow · you have not bid yet", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email or phone you registered with. The seller will verify your identity and reset your PIN. After the reset, log in with just your email or phone (no PIN), then set a new PIN from the home page prompt.", resetSubmit: "Request PIN reset", resetDone: "Request sent. The seller will verify and reset your PIN, then contact you.",
+      pinHintLogin: "Your PIN is the 4–6 digit number you set when registering. If you registered before PINs existed, just log in first — a \u201cSet PIN\u201d box will appear on the home page.", forgotPin: "Forgot your PIN?", newBadge: "NEW", newTitle: "New this week", myBids: "My bids", myFavs: "My favorites", savePhoto: "⬇ Save photo (watermarked)", savePhotoBusy: "Adding watermark…", savePhotoFail: "Could not create the watermarked copy of this photo. Please try again later.", fav: "♡ Save", faved: "♥ Saved", addCal: "📅 Add to calendar", soldTitle: "Sold (final prices shown)", soldPriceLabel: "Sold for: ", shareItem: "Share this item", linkCopied: "Link copied — you can paste it anywhere.", similarTitle: "You may also like", catSub: "Follow categories", catSubTitle: "Follow categories", catSubHint: "Pick categories you like: new listings and upcoming deadlines for followed or saved items will show under Alerts.", myAlerts: "Alerts", noAlerts: "No new alerts.", alertNew: "New listing", alertDeadline: "Ending soon", alertNoBid: "🔴 Ends tomorrow · you have not bid yet", noCategories: "No categories to follow yet.", reviewsTitle: "Buyer reviews", noReviews: "No buyer reviews yet.", reviewLoginMsg: "Buyers who completed a purchase can log in and rate the overall buying experience here.", reviewEligibleNone: "Only buyers who completed a purchase can rate the buying experience.", reviewFormTitle: "Rate your buying experience", reviewRating: "Overall rating", reviewComment: "Review (optional)", reviewSubmit: "Submit review", reviewPendingMsg: "Submitted. It will appear publicly after the seller approves it.", reviewNeedRating: "Please choose a 1–5 star rating.", noMyBids: "You have not placed any bids yet.", noMyFavs: "No favorites yet. Open an item and tap “♡ Save”.", needLogin: "Please log in first.", bidStPending: "Pending seller confirmation", bidStConfirmed: "Confirmed", bidStVoid: "Voided", resetTitle: "Reset PIN", resetHint: "Enter the email you registered with and we will email you a reset link and code (within a few minutes — please also check spam). Tap the link in the email, or enter the code below, to set a new PIN.", resetSubmit: "Send reset email", resetDone: "Your reset email is on its way and should arrive within a few minutes (please also check spam). Tap the link in the email, or enter the code below, to set a new PIN. The code is valid for 60 minutes.", emailPlaceholder: "Registered email", goRegister: "Register", resetNotReg: "This email has not been registered. Would you like to register?", loginNotReg: "This email has not been registered. Would you like to register?", loginNotRegPhone: "This phone number has not been registered. Would you like to register?", resetCodeLabel: "Reset code (from the email)", resetNewPinLabel: "New PIN (4–6 digits)", resetDo: "Set new PIN", resetOk: "Your new PIN is set. Please log in with it.", resetInvalid: "That reset code does not match. Please check the code in the email and try again (5 wrong tries void it).", resetExpired: "That reset code has expired. Please send a new reset email.", resetNeedEmail: "Please enter the email you registered with.", resetBadEmail: "PIN reset works by email — please enter your email address.",
       msgNeedLogin: "Please log in to leave a message, so you can see the seller's reply here.", goLogin: "Go to log in",
       msgNoAccount: "No account yet? Please register on the home page first.", msgItemLabel: "Related item", msgNoItem: "(No specific item)",
       msgBodyLabel: "Message", msgPlaceholder: "What would you like to ask the seller?", send: "Send",
@@ -771,12 +771,21 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     if (!live) {
       const b = loadDemo().buyers.find(x => x.email === v || x.phone === v);
       if (b && b.pin && b.pin !== pin) { $("loginMsg").textContent = t("pinWrong"); return; }
-      if (b) { setBuyer(b); } else $("loginMsg").textContent = t("buyerNotFound");
+      if (b) { setBuyer(b); } else { $("loginMsg").textContent = v.includes("@") ? t("loginNotReg") : t("loginNotRegPhone"); const gr = $("loginGoRegBtn"); if (gr) { gr.classList.remove("hidden"); gr.onclick = () => goRegisterPrefill(v); } }
       return;
     }
     const { data } = await sb.rpc("get_buyer", { p_identifier: v, p_pin: pin });
-    if (data && data.length) { setBuyer(data[0]); }
-    else $("loginMsg").textContent = t("buyerNotFoundPin");
+    if (data && data.length) { setBuyer(data[0]); return; }
+    // 没注册过的邮箱/电话：不报「没找到买家/PIN 不正确」，提示去注册并预填
+    let exists = true;
+    try { const { data: ex, error: exErr } = await sb.rpc("buyer_identifier_exists", { p_identifier: v }); if (!exErr) exists = ex === true; } catch {}
+    if (!exists) {
+      $("loginMsg").textContent = v.includes("@") ? t("loginNotReg") : t("loginNotRegPhone");
+      const gr = $("loginGoRegBtn"); if (gr) { gr.classList.remove("hidden"); gr.onclick = () => goRegisterPrefill(v); }
+    } else {
+      $("loginMsg").textContent = t("pinWrong");
+      const gr = $("loginGoRegBtn"); if (gr) gr.classList.add("hidden");
+    }
   };
   $("setPinBtn").onclick = async () => {
     if (!buyer) return;
@@ -953,6 +962,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     Object.values(byItem).forEach(list => {
       list.sort((a, b) => Number(b.amount) - Number(a.amount));
       const top = list[0], fu = bidFollowup(top);
+      if (top.status === "confirmed") return; // 已确认=有效，等截止后成交，不提醒推进
       if (fu.follow_up !== "to_contact" && fu.follow_up !== "contacted") return;
       const since = new Date(fu.follow_up_at || top.created_at).getTime();
       if (Date.now() - since > 48 * 3600 * 1000) out.push({ item_no: top.item_no, top, next: list[1] || null });
@@ -2033,15 +2043,60 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     });
     refreshAlertsBadge();
   };
-  // ---------------- 找回 PIN ----------------
+  // ---------------- 找回 PIN（邮件重置码，2026-12-14） ----------------
+  function goRegisterPrefill(ident) {
+    closeModal("loginModal"); closeModal("resetModal");
+    if (ident && ident.includes("@")) $("regEmail").value = ident;
+    else if (ident) $("regPhone").value = ident;
+    openModal("regModal");
+  }
   if ($("resetPinBtn")) $("resetPinBtn").onclick = async () => {
-    const ident = $("resetIdent").value.trim();
-    if (!ident) { $("resetMsg").textContent = lang === "en" ? "Please enter your email or phone." : "请先输入注册时用的邮箱或电话。"; return; }
-    if (!live) { $("resetMsg").textContent = t("resetDone"); return; }
-    const { data: r, error } = await sb.rpc("request_pin_reset", { p_identifier: ident });
-    $("resetMsg").textContent = (!error && r === "ok") ? t("resetDone") : (lang === "en" ? "Something went wrong — please contact the seller." : "提交失败，请直接联系卖家。");
-    if (!error && r === "ok") $("resetIdent").value = "";
+    const email = $("resetIdent").value.trim();
+    const gr = $("resetGoRegBtn"); if (gr) gr.classList.add("hidden");
+    if (!email) { $("resetMsg").textContent = t("resetNeedEmail"); return; }
+    if (!email.includes("@")) { $("resetMsg").textContent = t("resetBadEmail"); return; }
+    if (!live) { $("resetMsg").textContent = t("resetDone"); $("resetCodeBox").classList.remove("hidden"); return; }
+    const { data: r, error } = await sb.rpc("request_pin_reset_email", { p_email: email });
+    if (error) { $("resetMsg").textContent = lang === "en" ? "Something went wrong — please contact the seller." : "提交失败，请直接联系卖家。"; return; }
+    if (r === "not_registered") {
+      $("resetMsg").textContent = t("resetNotReg");
+      if (gr) { gr.classList.remove("hidden"); gr.onclick = () => goRegisterPrefill(email); }
+      return;
+    }
+    $("resetMsg").textContent = t("resetDone");
+    $("resetCodeBox").classList.remove("hidden");
   };
+  if ($("resetDoBtn")) $("resetDoBtn").onclick = async () => {
+    const email = $("resetIdent").value.trim();
+    const code = $("resetCode").value.trim();
+    const pin = $("resetNewPin").value.trim();
+    if (!email.includes("@")) { $("resetCodeMsg").textContent = t("resetNeedEmail"); return; }
+    if (!/^\d{4,6}$/.test(pin)) { $("resetCodeMsg").textContent = t("pinRuleShort"); return; }
+    if (!code) { $("resetCodeMsg").textContent = t("resetInvalid"); return; }
+    if (!live) { $("resetCodeMsg").textContent = t("resetOk"); return; }
+    const { data: r, error } = await sb.rpc("reset_pin_with_code", { p_email: email, p_code: code, p_new_pin: pin });
+    if (error) { $("resetCodeMsg").textContent = lang === "en" ? "Something went wrong — please contact the seller." : "提交失败，请直接联系卖家。"; return; }
+    if (r === "ok") {
+      closeModal("resetModal");
+      $("idInput").value = email; $("idPin").value = "";
+      $("loginMsg").textContent = t("resetOk");
+      openModal("loginModal");
+    } else if (r === "expired") $("resetCodeMsg").textContent = t("resetExpired");
+    else $("resetCodeMsg").textContent = t("resetInvalid");
+  };
+  // 邮件链接 ?reset=码&email=邮箱：打开找回框并预填
+  try {
+    const qs = new URLSearchParams(location.search);
+    const rc = qs.get("reset");
+    if (rc) {
+      if (qs.get("email")) $("resetIdent").value = qs.get("email");
+      $("resetCode").value = rc;
+      $("resetCodeBox").classList.remove("hidden");
+      openModal("resetModal");
+      qs.delete("reset"); qs.delete("email");
+      history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs.toString() : ""));
+    }
+  } catch {}
   async function loadSellerStats() {
     const box = $("sellerStats");
     if (!box) return;
