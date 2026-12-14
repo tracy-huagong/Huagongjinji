@@ -660,7 +660,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   // ---------------- 注册 / 登录 / 地址 ----------------
   function openModal(id) { $(id).classList.remove("hidden"); }
   function closeModal(id) { $(id).classList.add("hidden"); }
-  $("openRegBtn").onclick = () => openModal("regModal");
+  $("openRegBtn").onclick = () => { try { const gp = JSON.parse(localStorage.getItem("mingdai-game-player-v1") || "null"); if (gp && !$("regName").value) { $("regName").value = gp.name || ""; $("regEmail").value = gp.email || ""; $("regPhone").value = gp.phone || ""; } } catch(e){} openModal("regModal"); };
   $("openLoginBtn").onclick = () => openModal("loginModal");
   if ($("forgotPinLink")) $("forgotPinLink").onclick = () => { closeModal("loginModal"); openModal("resetModal"); };
   if ($("lightbox")) $("lightbox").onclick = () => $("lightbox").classList.add("hidden");

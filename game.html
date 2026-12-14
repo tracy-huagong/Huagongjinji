@@ -710,7 +710,7 @@
         </div>
         <p class="form-error" id="registerError" role="alert"></p>
         <button type="submit" class="btn" id="registerSubmit">注册，开始玩</button>
-        <p class="register-note" id="registerNote" data-i18n="registerNote">先存在这台设备上，以后可与华工锦集账号打通。</p>
+        <p class="register-note" id="registerNote" data-i18n="registerNote">先存在这台设备上。已在华工锦集注册的买家，打开游戏会自动登录。</p>
         <button type="button" class="register-back" id="registerBack" hidden data-i18n="back">← 返回</button>
       </form>
     </div>
@@ -1027,7 +1027,7 @@ zh:{
   registerIntro:"游戏名必填，email 和电话可选。官衔和进度都记在这个名字下。",
   nameLabel:"游戏名 / 用户名 *", namePlaceholder:"比如 ABC",
   emailLabel:"Email（可选）", phoneLabel:"电话（可选）", phonePlaceholder:"比如 425-555-0123",
-  registerNote:"先存在这台设备上，以后可与华工锦集账号打通。",
+  registerNote:"先存在这台设备上。已在华工锦集注册的买家，打开游戏会自动登录。",
   back:"← 返回", chooseNameTitle:"起个游戏名", editNameTitle:"修改个人信息",
   editProfileIntro:"游戏名必填，email 和电话可选。保存后首页名字同步更新，学分、官衔和进度不变。",
   editProfileTitle:"修改个人信息", editProfileSub:"游戏名 · email · 电话，进度官衔不变",
@@ -1194,7 +1194,7 @@ en:{
   registerIntro:"A game name is required; email and phone are optional. Your rank and progress are recorded under this name.",
   nameLabel:"Game name / username *", namePlaceholder:"e.g. ABC",
   emailLabel:"Email (optional)", phoneLabel:"Phone (optional)", phonePlaceholder:"e.g. 425-555-0123",
-  registerNote:"Saved on this device for now; it can link to your Huagong Jinji 华工锦集 account later.",
+  registerNote:"Saved on this device. Buyers already registered at Huagong Jinji 华工锦集 are signed in automatically.",
   back:"← Back", chooseNameTitle:"Choose a game name", editNameTitle:"Edit Profile",
   editProfileIntro:"A game name is required; email and phone are optional. Saving updates your name on the home screen — credits, rank and progress stay the same.",
   editProfileTitle:"Edit Profile", editProfileSub:"Game name · email · phone — rank & progress unchanged",
@@ -3162,6 +3162,32 @@ function loadPlayer(){
 function savePlayer(){
   try{ localStorage.setItem(PLAYER_KEY, JSON.stringify(player)); }catch(e){}
 }
+/* 华工锦集买家自动登录：游戏与拍卖站在同一域名时，拍卖站注册信息存在
+   localStorage 的 hgj_buyer 里。游戏还没有玩家、且那边有名字，就直接用
+   那个名字（及 email / 电话）建玩家进首页，不再走注册；已有玩家不覆盖。 */
+function autoLoginFromHuagong(){
+  if(player) return false;
+  try{
+    var raw = localStorage.getItem("hgj_buyer");
+    if(!raw) return false;
+    var d = JSON.parse(raw);
+    if(typeof d === "string") d = JSON.parse(d); /* 容忍二次编码 */
+    if(d && !d.name && !d.display_name && !d.buyer_name){
+      d = d.buyer || d.profile || d.data || d; /* 容忍嵌套一层 */
+    }
+    if(!d || typeof d !== "object") return false;
+    var name = String(d.name || d.display_name || d.buyer_name || "").trim();
+    if(!name) return false;
+    var email = String(d.email || "").trim();
+    var phone = String(d.phone || "").trim();
+    /* 与注册表单同样的校验：格式不对的联系方式不带进来，免得改资料时被拦 */
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = "";
+    if(phone && !/^[+()\-\s\d]{7,20}$/.test(phone)) phone = "";
+    player = { name:name, email:email, phone:phone };
+    savePlayer();
+    return true;
+  }catch(e){ return false; }
+}
 function playerLabel(){
   var rank = ranks()[rankIndex(totalCredits())].name;
   return player ? player.name + " · " + rank : rank;
@@ -4716,6 +4742,7 @@ document.getElementById("langEn").addEventListener("click", function(){
 });
 
 loadPlayer();
+autoLoginFromHuagong(); /* 已在华工锦集注册：自动登录，跳过注册直接进首页 */
 loadProgress();
 applyLanguage(LANG);
 if(player){
