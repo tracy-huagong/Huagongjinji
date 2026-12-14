@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>华工锦集 · 一口价拍卖</title>
+<meta name="description" content="华工锦集 · 中国古董拍卖 — 不收押金 · 不收买家佣金 · 验货满意后再付款">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="华工锦集">
+<meta property="og:title" content="华工锦集 · 一口价拍卖">
+<meta property="og:description" content="中国古董拍卖 — 不收押金 · 不收买家佣金 · 验货满意后再付款">
+<meta property="og:url" content="https://huagongjinji.vercel.app">
+<meta property="og:image" content="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(1).jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#7a1f1f">
+<link rel="apple-touch-icon" href="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(1).jpeg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="华工锦集">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="banner">
+  <!-- 横幅照片槽：把 Tracy 的三张真实古董照片依次放进这里（左：鹤纹补子 / 中：缎带裙片 / 右：三人物金线绣，原底色保留）。
+       现在是占位槽，不要用 AI 生成图替换真实藏品照片。 -->
+  <div class="banner-slots">
+    <div class="photo-slot"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(1).jpeg" alt="鹤纹绣品"></div>
+    <div class="photo-slot"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image.jpeg" alt="缎带裙片"></div>
+    <div class="photo-slot"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/image%20(2).jpeg" alt="三人物金线绣"></div>
+  </div>
+  <h1>华工锦集 · 一口价拍卖</h1>
+  <p class="sub" data-i18n="tagline">中国古董拍卖 · 浏览不需要注册 · 不收押金 · 不收买家佣金 · 页面内不付款，验货满意后再付款</p>
+  <p id="modeNote" class="mode-note"></p>
+</header>
+
+<main id="buyerView">
+  <section class="card" id="registerCard">
+    <div id="authBar">
+      <button id="langToggle" class="btn-secondary">EN</button>
+      <button id="openRegBtn" data-i18n="register">注册</button>
+      <button id="openLoginBtn" class="btn-secondary" data-i18n="login">登录</button>
+      <span class="auth-hint" data-i18n="authHint">出价前请先注册或登录</span>
+    </div>
+    <div id="userBar" class="hidden">
+      <span id="buyerInfo"></span>
+      <button id="openEditInfoBtn" class="btn-secondary" data-i18n="editInfo">编辑注册信息</button>
+      <button id="myBidsBtn" class="btn-secondary" data-i18n="myBids">我的出价</button>
+      <button id="myFavsBtn" class="btn-secondary" data-i18n="myFavs">我的收藏</button>
+      <a id="gameBtn" class="btn-secondary" href="game.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">🎮 仕途雅玩</a>
+      <button id="catSubBtn" class="btn-secondary" data-i18n="catSub">关注类别</button>
+      <button id="alertsBtn" class="btn-secondary"><span data-i18n="myAlerts">提醒</span> <span id="alertsBadge" class="unread-badge hidden"></span></button>
+    <button id="logoutBuyer" class="btn-secondary" data-i18n="logout">退出登录</button>
+    </div>
+    <div id="buyerBox" class="hidden">
+      <div id="pinBox" class="hidden">
+        <p data-i18n="pinSetHint">你的账号还没设 PIN 码，设置后登录需要 PIN，更安全：</p>
+        <label><span data-i18n="pinLabel">PIN 码（4–6 位数字）</span><input id="setPinInput" type="password" inputmode="numeric"></label>
+        <button id="setPinBtn" data-i18n="setPin">设置 PIN</button>
+        <p id="pinMsg" class="msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="regModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="regModal" aria-label="关闭">×</button>
+      <h2 data-i18n="register">注册</h2>
+      <label><span data-i18n="name">姓名</span> <input id="regName" autocomplete="name"></label>
+      <label><span data-i18n="phone">电话</span> <input id="regPhone" autocomplete="tel"></label>
+      <label><span data-i18n="email">邮箱</span> <input id="regEmail" type="email" autocomplete="email"></label>
+      <label><span data-i18n="regPinLabel">PIN 码（4–6 位数字，登录时要用）</span><input id="regPin" type="password" inputmode="numeric" autocomplete="new-password"></label>
+      <p class="meta" data-i18n="pinHintReg">PIN 是你自己设的登录密码（4–6 位数字），下次用邮箱或电话 + PIN 登录。请记住它 — 卖家看不到你的 PIN，忘了只能联系卖家处理。</p>
+      <button id="regBtn" data-i18n="register">注册</button>
+      <p id="regMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="loginModal" aria-label="关闭">×</button>
+      <h2 data-i18n="login">登录</h2>
+      <p data-i18n="loginHint">输入注册时用的邮箱或电话 + PIN 码：</p>
+      <input id="idInput" data-i18n-ph="idPlaceholder" placeholder="邮箱或电话">
+      <label><span data-i18n="pinLabelShort">PIN 码</span><input id="idPin" type="password" inputmode="numeric"></label>
+      <p class="meta" data-i18n="pinHintLogin">PIN 是注册时你自己设的 4–6 位数字。还没设过 PIN 的老买家：先直接登录，登录后首页会出现「设置 PIN」的框，设好即可。</p>
+      <button id="idBtn" data-i18n="login">登录</button>
+      <p><button id="forgotPinLink" class="linklike" data-modal-open="resetModal" data-i18n="forgotPin">忘记 PIN？</button></p>
+      <p id="loginMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <div id="myBidsModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="myBidsModal" aria-label="关闭">×</button>
+      <h2 data-i18n="myBids">我的出价</h2>
+      <div id="myBidsList"></div>
+    </div>
+  </div>
+
+  <div id="catSubModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="catSubModal" aria-label="关闭">×</button>
+      <h3 data-i18n="catSubTitle">关注类别</h3>
+      <p class="meta" data-i18n="catSubHint">勾选你感兴趣的类别：有新品上架、或关注/收藏的藏品快到截止时，会在「提醒」里出现。</p>
+      <div id="catSubList"></div>
+    </div>
+  </div>
+  <div id="alertsModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="alertsModal" aria-label="关闭">×</button>
+      <h3 data-i18n="myAlerts">提醒</h3>
+      <div id="alertsList"></div>
+    </div>
+  </div>
+  <div id="reviewsModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="reviewsModal" aria-label="关闭">×</button>
+      <h3 data-i18n="reviewsTitle">买家评价</h3>
+      <div id="reviewsList"></div>
+      <div id="reviewFormBox"></div>
+    </div>
+  </div>
+  <div id="myFavsModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="myFavsModal" aria-label="关闭">×</button>
+      <h2 data-i18n="myFavs">我的收藏</h2>
+      <div id="myFavsList"></div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox hidden"><img alt=""><button id="lbSave" type="button" data-i18n="savePhoto">⬇ 保存照片（带水印）</button></div>
+
+  <div id="resetModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="resetModal" aria-label="关闭">×</button>
+      <h2 data-i18n="resetTitle">找回 PIN</h2>
+      <p data-i18n="resetHint">输入注册时用的邮箱或电话，提交后卖家会核对身份并重置你的 PIN。重置后，用邮箱或电话直接登录（不用 PIN），再按首页提示设置新 PIN。</p>
+      <input id="resetIdent" data-i18n-ph="idPlaceholder" placeholder="邮箱或电话">
+      <button id="resetPinBtn" data-i18n="resetSubmit">提交重置申请</button>
+      <p id="resetMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <section id="gridView">
+    <p class="searchbar"><input id="itemSearch" type="search" placeholder="🔍 搜索藏品：名称、编号、类别、年代…"></p>
+    <div id="newSection" class="hidden">
+      <h3 data-i18n="newTitle">新上市（本周新品）</h3>
+      <div id="newGrid" class="grid"></div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="soldSection" class="hidden">
+      <h3 data-i18n="soldTitle">已售出（成交价公开）</h3>
+      <div id="soldGrid" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="detailView" class="hidden">
+    <button id="backBtn" class="linklike" data-i18n="back">← 返回列表</button>
+    <div id="detail"></div>
+    <div id="similarBox"></div>
+  </section>
+</main>
+
+<div id="installBar" class="hidden">
+  <span id="installText"></span>
+  <button id="installBtn" class="btn-secondary"></button>
+  <button id="installClose" class="icon-btn" aria-label="关闭">✕</button>
+</div>
+
+<section id="reviewsSection">
+  <button id="reviewsToggle" class="reviews-bar" type="button"><span data-i18n="reviewsTitle">买家评价</span> <span id="reviewsSummary"></span> <span class="reviews-arrow">›</span></button>
+</section>
+
+<footer>
+  <p data-i18n="footerRule">每位买家对每件藏品只有一次出价机会。提交只算意向登记，卖家联系确认后才正式生效；48 小时未回复作废，最高价者联系不上时按价格顺序联系下一位。</p>
+  <p><button id="contactBtn" data-i18n="contactSeller">联系卖家</button></p>
+  <p data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：<a href="#" class="wxToggle">Tracy</a>（点击显示二维码）</p>
+  <p class="wxQr hidden"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/wechat-qr.jpg" alt="WeChat QR" style="width:140px;height:auto"><br><span class="meta" data-i18n="wechatScan">微信扫码添加：Tracy华州房产经纪人</span></p>
+  <p><a href="#" id="sellerEntry" data-i18n="sellerEntry">卖家入口</a></p>
+</footer>
+
+<!-- 弹窗：编辑注册信息 -->
+<div id="editInfoModal" class="modal hidden">
+  <div class="modal-box">
+    <button class="modal-close" data-close="editInfoModal" aria-label="关闭">×</button>
+    <h3 data-i18n="editInfo">编辑注册信息</h3>
+    <label><span data-i18n="name">姓名</span> <input id="eiName"></label>
+    <label><span data-i18n="phone">电话</span> <input id="eiPhone"></label>
+    <label><span data-i18n="email">邮箱</span> <input id="eiEmail"></label>
+    <label><span data-i18n="curPin">当前 PIN（确认身份；还没设 PIN 可留空）</span> <input id="eiPin" type="password" inputmode="numeric" maxlength="6"></label>
+    <button id="eiSave" data-i18n="saveInfo">保存修改</button>
+    <p id="eiMsg" class="msg"></p>
+  </div>
+</div>
+
+<div id="chatModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="chatModal" aria-label="关闭">×</button>
+    <h2 id="chatTitle">联系卖家</h2>
+    <p class="meta" id="chatItemLabel"></p>
+    <div id="chatNeedLogin" class="hidden">
+      <p data-i18n="msgNeedLogin">留言需要先登录，这样卖家回复后你能在这里看到。</p>
+      <button id="chatGoLogin" data-i18n="goLogin">去登录</button>
+      <p class="meta" data-i18n="msgNoAccount">还没有账号？请先在首页「注册」。</p>
+    </div>
+    <div id="chatMain" class="hidden">
+      <label id="chatItemRow"><span data-i18n="msgItemLabel">相关藏品</span>
+        <select id="chatItemSel"><option value="" data-i18n="msgNoItem">（不指定藏品）</option></select>
+      </label>
+      <div id="chatThread" class="thread"></div>
+      <label><span data-i18n="msgBodyLabel">留言</span>
+        <textarea id="chatBody" rows="3" data-i18n-ph="msgPlaceholder" placeholder="有什么问题想问卖家？"></textarea>
+      </label>
+      <button id="chatSend" data-i18n="send">发送</button>
+      <p id="chatMsg" class="msg"></p>
+      <p class="meta" data-i18n-html="backupContact">备用联系方式：Instagram <a href="https://www.instagram.com/tracy.wears.history" target="_blank" rel="noopener">@tracy.wears.history</a> · 微信：<a href="#" class="wxToggle">Tracy</a>（点击显示二维码）</p>
+      <p class="wxQr hidden"><img src="https://rkhtbwfzmiekcbngjqyy.supabase.co/storage/v1/object/public/items/wechat-qr.jpg" alt="WeChat QR" style="width:110px;height:auto"></p>
+    </div>
+  </div>
+</div>
+
+<section id="sellerView" class="hidden card">
+  <h2>卖家视图（仅 Tracy）</h2>
+  <p class="msg hidden" id="sellerNote">说明：买家联系方式和地址只应通过 Supabase 后台（卖家登录）或带 service role 的管理端查看。本页面的密码门只是入口遮挡，不是强安全，见 README。</p>
+  <div id="sellerTodos" class="hidden" style="background:#fffdf4;border:1px solid #e0b34c;border-radius:10px;padding:10px 12px;margin:10px 0"></div>
+  <div id="sellerData"></div>
+  <p><button id="sellerOrderBtn" class="linklike">↕ 调整分组顺序</button> <span class="meta hidden" id="sellerOrderHint">点开后，按住分组标题旁的 ⠿ 直接拖到想要的位置，松手自动保存；也可以点 ↑ ↓ 微调。顺序记在这台设备上。</span></p>
+  <h3 class="collapse-head" data-target="sellerInboxWrap">买家留言 <span id="msgBadge" class="badge-new hidden"></span> <span class="arrow">▸</span></h3>
+  <div id="sellerInboxWrap" class="hidden">
+    <div id="sellerInbox"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerStatsWrap">数据监测（访问统计） <span class="arrow">▸</span></h3>
+  <div id="sellerStatsWrap" class="hidden">
+    <div id="sellerStats"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerPinResetsWrap">PIN 重置申请 <span class="arrow">▸</span></h3>
+  <div id="sellerPinResetsWrap" class="hidden">
+    <div id="sellerPinResets"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerReviewsWrap">买家评价审核（整体购买体验） <span class="arrow">▸</span></h3>
+  <div id="sellerReviewsWrap" class="hidden">
+    <div id="sellerReviews"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <p><button id="addItemBtn">+ 添加新藏品</button></p>
+  <h3>藏品分类</h3>
+  <p class="searchbar"><input id="sellerSearch" type="search" placeholder="🔍 搜索藏品：名称、英文名、编号、类别、年代…"></p>
+  <div id="sellerItems"><p class="msg">进入卖家视图后加载。</p></div>
+  <div id="itemEditBox" class="hidden">
+    <h3>编辑藏品（竞价中 / 已下架可编辑）</h3>
+    <label>名称 <input id="editTitle"></label>
+    <label>英文名（可空，买家切到英文时显示；不填则显示中文名） <input id="editTitleEn"></label>
+    <label>年代 <input id="editEra"></label>
+    <label>类别 <select id="editCategory"><option value="">请选择</option><option>服饰</option><option>配饰</option><option>织绣</option><option>瓷器</option><option>玉器</option><option>书画</option><option>文玩杂项</option></select></label>
+    <label>品相 <input id="editCondition"></label>
+    <label>尺寸 <input id="editSize"></label>
+    <label>描述 <textarea id="editDesc" rows="3"></textarea></label>
+    <label>起拍价（USD） <input id="editStart" type="number" min="0"></label>
+    <label>参考价（USD，可空） <input id="editRef" type="number" min="0"></label>
+    <label>成本价（USD，仅你可见，可空） <input id="editCost" type="number" min="0"></label>
+    <label>最低售出价（USD，仅你可见，可空） <input id="editMin" type="number" min="0"></label>
+    <label>视频链接（可空，Instagram） <input id="editVideo" type="url"></label>
+    <label>微信视频链接（可空，微信视频号；中国大陆访客点视频时打开这个） <input id="editVideoWechat" type="url"></label>
+    <label>添加照片（选的新照片会追加到现有照片后面，总数最多 20 张，第一张为封面） <input id="editPhotos" type="file" accept="image/*" multiple></label>
+    <p class="meta" id="editPhotoInfo"></p>
+    <div id="editPhotoList" class="thumb-row"></div>
+    <label>卖家备注（只有你能看到） <textarea id="editRemarks" rows="2"></textarea></label>
+    <button id="editSaveBtn">保存修改</button>
+    <button id="editCancelBtn" class="btn-secondary">取消</button>
+    <p id="editMsg" class="msg"></p>
+  </div>
+  <h3 class="collapse-head" data-target="sellerBidsWrap">出价管理（作废后买家页不再显示该价格，后台记录保留） <span class="arrow">▸</span></h3>
+  <div id="sellerBidsWrap" class="hidden">
+    <div id="sellerBids"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <h3 class="collapse-head" data-target="sellerBuyersWrap">买家列表（个人信息 · 注册时间 · 浏览 · 购买 · 聊天 · 评价） <span class="arrow">▸</span></h3>
+  <div id="sellerBuyersWrap" class="hidden">
+    <div id="sellerBuyers"><p class="msg">进入卖家视图后加载。</p></div>
+  </div>
+  <div id="addItemBox" class="hidden">
+  <h3>新增藏品（自动编号 Item #002、#003…，自动设上架后 2 个月截止）</h3>
+  <label>名称 <input id="newTitle"></label>
+  <label>英文名（可选，买家切到英文时显示；不填则显示中文名） <input id="newTitleEn"></label>
+  <label>年代 <input id="newEra"></label>
+  <label>类别 <select id="newCategory"><option value="">请选择</option><option>服饰</option><option>配饰</option><option>织绣</option><option>瓷器</option><option>玉器</option><option>书画</option><option>文玩杂项</option></select></label>
+  <label>起拍价（USD） <input id="newStart" type="number" min="0"></label>
+  <label>成本价（USD，仅你可见，可空） <input id="newCost" type="number" min="0"></label>
+  <label>最低售出价（USD，仅你可见，可空） <input id="newMin" type="number" min="0"></label>
+  <p class="meta">到期自动归类（填了最低售出价才生效）：到期时最高出价低于最低售出价 → 进 Unsold；达到或高于 → 进 Inactive，等买家付款后你点「标记已售出」进 Sold。没填最低售出价的，到期按老规则进 Inactive。</p>
+  <label>照片（可多选，最多 20 张，第一张为封面） <input id="newPhotos" type="file" accept="image/*" multiple></label>
+  <label>视频链接（可选，粘贴 Instagram 视频链接，买家会在藏品名下面看到「看视频介绍」） <input id="newVideo" type="url" placeholder="https://www.instagram.com/..."></label>
+  <label>微信视频链接（可选，粘贴微信视频号链接；中国大陆访客点视频时打开这个，其他地区打开 Instagram） <input id="newVideoWechat" type="url" placeholder="https://weixin.qq.com/..."></label>
+  <button id="newItemBtn">上架</button>
+  <p id="sellerMsg" class="msg"></p>
+  </div>
+  <button id="sellerLogout" class="linklike">退出卖家视图（回到买家页）</button>
+</section>
+
+<button id="feedbackBtn" type="button">💬 给网站提建议 · Feedback</button>
+<div id="feedbackPanel" class="hidden">
+  <div id="fbStepAsk">
+    <p>愿意花一分钟回答一份简短问卷，帮我们改进网站吗？<br><span class="meta">Would you like to answer a short questionnaire to help us improve?</span></p>
+    <p><button id="fbYes" type="button">愿意 · Yes</button> <button id="fbNo" type="button">不愿意 · No</button></p>
+  </div>
+  <div id="fbStepOpen" class="hidden">
+    <p>问卷已在新页面打开。答完了吗？<br><span class="meta">The questionnaire is open in a new tab. Have you finished it?</span></p>
+    <p><button id="fbContinue" type="button">继续填写 · Continue</button> <button id="fbDone" type="button">我已答完 · Done</button> <button id="fbLater" type="button">先关闭 · Later</button></p>
+  </div>
+</div>
+<script>
+(function(){
+  var FORM="https://docs.google.com/forms/d/e/1FAIpQLSdNfNCFYjr_QKwwXCr2kLzrlQCZwLuHoaz5Lgw22b2c8l4i7w/viewform";
+  var b=document.getElementById('feedbackBtn'),p=document.getElementById('feedbackPanel');
+  if(!b||!p)return;
+  function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var CYCLE=60*24*3600*1000; // 两个月重问周期（Tracy 2026-12-09 定：答过的、或点了不愿意的，都隔两个月再问一次，做前后对比，不再是永久不再问）
+  var next=parseInt(ls('hgj_feedback_next')||'0',10);
+  if(!next&&ls('hgj_feedback_done')){next=Date.now()+CYCLE;set('hgj_feedback_next',String(next));}
+  if(next&&Date.now()<next){b.style.display='none';return;}
+  if(next){try{localStorage.removeItem('hgj_feedback_started');}catch(e){}}
+  function snooze(){set('hgj_feedback_next',String(Date.now()+CYCLE));try{localStorage.removeItem('hgj_feedback_started');}catch(e){}p.classList.add('hidden');b.style.display='none';}
+  function showStep(open){document.getElementById('fbStepAsk').classList.toggle('hidden',open);document.getElementById('fbStepOpen').classList.toggle('hidden',!open);}
+  b.addEventListener('click',function(){showStep(!!ls('hgj_feedback_started'));p.classList.toggle('hidden');});
+  document.getElementById('fbNo').addEventListener('click',function(){snooze();});
+  document.getElementById('fbYes').addEventListener('click',function(){set('hgj_feedback_started','1');window.open(FORM,'_blank','noopener');showStep(true);});
+  document.getElementById('fbContinue').addEventListener('click',function(){window.open(FORM,'_blank','noopener');});
+  document.getElementById('fbLater').addEventListener('click',function(){p.classList.add('hidden');});
+  document.getElementById('fbDone').addEventListener('click',function(){snooze();});
+})();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
