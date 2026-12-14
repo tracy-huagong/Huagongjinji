@@ -729,7 +729,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const lt = $("langToggle");
     if (lt) { const host = has ? $("userBar") : $("authBar"); if (host && lt.parentElement !== host) host.prepend(lt); }
     $("authBar").classList.toggle("hidden", has);
-    $("userBar").classList.toggle("hidden", !has);
+    $("userBar").classList.toggle("hidden", !has); const uc=$("userCard"); if(uc) uc.classList.toggle("hidden", !has);
     $("buyerBox").classList.toggle("hidden", !has);
     $("pinBox").classList.toggle("hidden", !(has && !buyer.pin_set));
     if (has) {
