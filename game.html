@@ -265,6 +265,27 @@
   .register-note{color:var(--ink-soft);font-size:13.5px;text-align:center;margin:14px 0 0}
   .register-back{display:block;margin:14px auto 0;background:none;border:0;color:var(--ink-soft);
     text-decoration:underline;font-size:14px;padding:8px}
+  /* 访客浏览：注册 / 登录是覆盖在当前页上的弹窗，底层课程 / 论坛不卸载，
+     草稿与题目原样保留，注册成功后继续刚才的动作 */
+  #viewRegister{position:fixed;inset:0;z-index:90;overflow-y:auto;
+    background:rgba(20,38,63,.55);
+    padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #viewRegister .register-wrap{width:min(560px,100%);margin:0 auto;
+    background:linear-gradient(180deg,var(--bg),var(--bg2));
+    border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:26px 22px 18px}
+  @media (max-width:640px){
+    #viewRegister{padding:10px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #viewRegister .register-wrap{padding:20px 14px 14px;border-radius:20px}
+  }
+  /* 首页访客条：代替修改个人信息 / 退出登录，注册与登录入口都在这里 */
+  .guest-strip{background:var(--gold-soft);border:1.5px dashed var(--gold);
+    border-radius:16px;box-shadow:var(--shadow);padding:14px 18px;
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .guest-strip h3{margin:0;font-size:17px}
+  .guest-strip p{margin:0;color:var(--ink-soft);font-size:13.5px;max-width:30em}
+  .guest-actions{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+  .guest-actions .btn{padding:10px 24px;font-size:15px}
   /* 注册 / 登录切换：登录用名字、email 或手机号任一项 */
   .auth-tabs{display:flex;gap:4px;background:var(--panel2);border:1.5px solid var(--line);
     border-radius:999px;padding:4px;margin-bottom:20px}
@@ -811,6 +832,66 @@
   .forum-mod-panel .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .forum-mod-panel .btn{padding:10px 24px;font-size:15px}
   .forum-mod-panel .forum-msg{margin:0}
+
+  /* 会员管理（管理员贾宝玉专属入口 + 管理页） */
+  .admin-strip{width:100%;background:var(--gold-soft);border:1.5px solid var(--gold);
+    border-radius:16px;box-shadow:var(--shadow);color:var(--ink);text-align:left;
+    font-family:"Noto Serif SC",serif;font-size:16.5px;font-weight:700;
+    padding:10px 18px;min-height:2.75rem}
+  .admin-strip:hover{border-color:var(--vermilion);color:var(--vermilion)}
+  .admin-intro{color:var(--ink-soft);margin:4px 0 18px;max-width:44em}
+  .admin-auth,.admin-detail{background:var(--panel);border:1.5px dashed var(--gold);
+    border-radius:20px;padding:18px 22px;margin-bottom:20px}
+  .admin-auth h3,.admin-detail h3{margin:0 0 8px;font-size:20px}
+  .admin-auth p{color:var(--ink-soft);margin:0 0 14px}
+  .admin-auth .field{margin-bottom:12px}
+  .admin-auth .row,.admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .admin-auth .btn,.admin-detail .btn{padding:10px 24px;font-size:15px}
+  .admin-summary{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;margin:0 0 6px}
+  .admin-summary .banned-count{color:var(--vermilion);font-size:16px}
+  .admin-toolbar{margin:14px 0 18px}
+  .admin-toolbar .field{flex:1 1 220px;margin:0}
+  .admin-toolbar .btn{padding:10px 22px;font-size:15px}
+  .admin-msg{display:none;font-weight:700;font-size:14px;margin:10px 0}
+  .admin-msg.show{display:block}
+  .admin-msg.err{color:var(--vermilion)}
+  .admin-msg.ok{color:var(--jade)}
+  .admin-member{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;
+    padding:16px 20px;margin-bottom:12px}
+  .admin-member.is-banned{border-color:var(--vermilion);background:var(--vermilion-soft)}
+  .admin-member-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+  .admin-member-head .who{font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700}
+  .admin-chip{background:var(--gold-soft);color:var(--gold);border-radius:999px;
+    padding:3px 12px;font-weight:700;font-size:13.5px}
+  .admin-chip.banned{background:var(--vermilion);color:#fff7e8}
+  .admin-meta{color:var(--ink-soft);font-size:14.5px;margin:8px 0 0;line-height:1.7;
+    word-break:break-word}
+  .admin-member .btn{padding:9px 22px;font-size:15px;margin-top:12px}
+  .admin-detail{border-style:solid;border-color:var(--gold)}
+  .admin-detail-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .admin-detail-head h3{flex:1 1 200px;margin:0}
+  .admin-ban-box{border-top:1px dashed var(--line);margin-top:16px;padding-top:16px}
+  .admin-ban-box .field{margin-bottom:12px}
+  .admin-ban-box input{width:100%;font:inherit;color:var(--ink);background:var(--panel2);
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 15px;line-height:1.6}
+  .admin-ban-box input:focus{border-color:var(--gold);
+    outline:3px solid var(--gold-soft);outline-offset:1px}
+  .admin-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;
+    background:var(--vermilion-soft);border:1px dashed var(--vermilion);
+    border-radius:14px;padding:12px 14px;margin-top:12px}
+  .admin-confirm p{margin:0;font-weight:700;flex:1 1 220px}
+  .admin-confirm .btn{padding:9px 20px;font-size:15px}
+  .admin-posts-heading{font-size:18px;margin:22px 0 10px}
+  .admin-post{background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:13px 16px;margin-bottom:10px}
+  .admin-post h4{margin:0 0 6px;font-size:17px;line-height:1.45;word-break:break-word}
+  .admin-post .admin-meta{margin:0 0 8px}
+  .admin-post .btn{padding:8px 18px;font-size:14px;margin-top:10px}
+  .admin-empty{color:var(--ink-soft);text-align:center;padding:22px 10px;margin:0}
+  @media (max-width:640px){
+    .admin-auth,.admin-detail{padding:16px}
+    .admin-member{padding:15px 16px}
+  }
 </style>
 </head>
 <body>
@@ -826,7 +907,7 @@
 <div class="wrap">
 
   <!-- ================= 注册 / sign in ================= -->
-  <div id="viewRegister">
+  <div id="viewRegister" hidden role="dialog" aria-modal="true" aria-labelledby="registerTitle">
     <div class="register-wrap">
       <div class="register-head">
         <div class="brand-row">
@@ -868,7 +949,7 @@
         <p class="form-error" id="registerError" role="alert"></p>
         <button type="submit" class="btn" id="registerSubmit">注册，开始玩</button>
         <p class="register-note" id="registerNote" data-i18n="registerNote">先存在这台设备上。已在华工锦集注册的买家，打开游戏会自动登录。</p>
-        <button type="button" class="register-back" id="registerBack" hidden data-i18n="back">← 返回</button>
+        <button type="button" class="register-back" id="registerBack" data-i18n="back">← 返回</button>
       </form>
       <form id="loginForm" novalidate hidden>
         <div class="field">
@@ -885,6 +966,7 @@
         <p class="form-error" id="loginError" role="alert"></p>
         <button type="submit" class="btn" id="loginSubmit" data-i18n="loginSubmit">登录</button>
         <p class="register-note" data-i18n="loginNote">已在华工锦集注册的买家，也可以用注册时的名字、email 或手机号登录；第一次这样登录时会提示设置游戏密码。</p>
+        <button type="button" class="register-back" id="loginBack" data-i18n="back">← 返回</button>
       </form>
       </div>
       <p class="app-version"></p>
@@ -892,7 +974,7 @@
   </div>
 
   <!-- ================= 首页 ================= -->
-  <div id="viewHome" hidden>
+  <div id="viewHome">
     <div class="brand home-brand">
       <p class="brand-name" data-i18n="gameName">仕途雅玩</p>
       <p class="brand-sub" data-i18n="gameSubtitle">边玩边学，步步升官</p>
@@ -952,6 +1034,16 @@
         <button type="button" class="toggle" id="homeSfxToggle" data-sound="sfx" aria-pressed="true"><span data-i18n="sfxToggle">音效</span> <span class="st">开</span></button>
         <button type="button" class="toggle" id="homeMusicToggle" data-sound="music" aria-pressed="true"><span data-i18n="musicToggle">背景音乐</span> <span class="st">开</span></button>
       </div>
+      <section class="guest-strip" id="homeGuestStrip" hidden>
+        <div>
+          <h3 data-i18n="guestStripTitle">访客浏览中</h3>
+          <p data-i18n="guestStripText">课程和论坛都可以先看；答题、翻牌、发帖或回帖时，再注册也不迟。</p>
+        </div>
+        <div class="guest-actions">
+          <button type="button" class="btn" id="homeGuestRegisterBtn" data-i18n="authRegisterTab">注册</button>
+          <button type="button" class="btn ghost" id="homeGuestLoginBtn" data-i18n="authLoginTab">登录</button>
+        </div>
+      </section>
       <section class="profile-strip" id="homeProfileStrip">
         <button type="button" class="profile-strip-head" id="homeEditProfileBtn"
                 aria-expanded="false" aria-controls="homeProfilePanel">
@@ -987,6 +1079,7 @@
           </form>
         </div>
       </section>
+      <button type="button" class="admin-strip" id="homeAdminBtn" data-i18n="adminBtn" hidden>会员管理（管理员）</button>
       <button type="button" class="logout-strip" id="homeLogoutBtn" data-i18n="logoutBtn">退出登录</button>
     </div>
 
@@ -1185,6 +1278,42 @@
     <div id="forumList" aria-live="polite"></div>
   </div>
 
+
+  <!-- ================= 会员管理（管理员） ================= -->
+  <div id="viewAdmin" hidden>
+    <div class="view-bar"><button type="button" class="back-btn" data-go="home" data-i18n="backHome">← 首页</button></div>
+    <h2 class="view-title" data-i18n="adminTitle">会员管理</h2>
+    <p class="admin-intro" data-i18n="adminIntro">看有多少会员注册进来，检查他们的论坛发言；发表不当言论的，可以取消会员资格。</p>
+    <form class="admin-auth" id="adminAuthForm" novalidate>
+      <h3 data-i18n="adminAuthTitle">管理员验证</h3>
+      <p data-i18n="adminAuthIntro">输入华工锦集卖家密码后，才能查看会员名单。密码只留在内存里，刷新或退出登录即失效。</p>
+      <div class="field">
+        <label for="adminPassword" data-i18n="forumModLabel">华工锦集卖家密码</label>
+        <input id="adminPassword" type="password" autocomplete="current-password"
+               placeholder="输入卖家密码" data-i18n-placeholder="forumModPlaceholder">
+      </div>
+      <div class="row">
+        <button type="submit" class="btn" id="adminAuthSubmit" data-i18n="forumModVerify">验证</button>
+        <p class="admin-msg" id="adminAuthMsg" role="status"></p>
+      </div>
+    </form>
+    <div id="adminPanel" hidden>
+      <p class="admin-summary" id="adminSummary"></p>
+      <div class="admin-toolbar">
+        <div class="field">
+          <label for="adminSearch" data-i18n="adminSearchLabel">搜索会员</label>
+          <input id="adminSearch" type="search" autocomplete="off"
+                 placeholder="游戏名 / email / 电话" data-i18n-placeholder="adminSearchPlaceholder">
+        </div>
+        <button type="button" class="btn ghost" id="adminRefreshBtn" data-i18n="adminRefresh">刷新名单</button>
+        <button type="button" class="btn ghost" id="adminExitBtn" data-i18n="adminExit">退出管理</button>
+      </div>
+      <p class="admin-msg" id="adminMsg" role="status"></p>
+      <section class="admin-detail" id="adminDetail" hidden></section>
+      <div id="adminMemberList" aria-live="polite"></div>
+    </div>
+  </div>
+
   <footer data-i18n-html="footerHtml">
     知识点依据明代服饰史常识与上述博物馆藏品说明整理；面料与纹样图为示意绘制，实物请以馆藏照片为准。
     下一站预告：清代——补子、云肩与凤尾裙。<br>
@@ -1250,7 +1379,7 @@ try{
 function isEN(){ return LANG === "en"; }
 /* 版本号：显示在注册页与页脚；版本变化时自动刷新一次（防 PWA 缓存旧版），
    用 localStorage 记录已刷新版本防循环，刷新后仍提示一次手动下拉刷新。 */
-var APP_VERSION = "v2026.12.14-clue";
+var APP_VERSION = "v2026.12.14-guest";
 var VERSION_KEY = "mingdai-game-version-v1";
 var VERSION_RELOADED_KEY = "mingdai-game-version-reloaded-v1";
 function checkAppVersion(){
@@ -1320,9 +1449,19 @@ zh:{
   editProfileIntro:"游戏名必填，email 和电话可选。密码不改就留空，改则至少 4 位。保存后首页名字同步更新，学分、官衔和进度不变。",
   editProfileTitle:"修改个人信息", editProfileSub:"游戏名 · email · 电话 · 密码，进度官衔不变",
   logoutBtn:"退出登录",
+  guestName:"访客",
+  guestStripTitle:"访客浏览中",
+  guestStripText:"课程和论坛都可以先看；答题、翻牌、发帖或回帖时，再注册也不迟。",
+  authGuestTitle:"注册后继续",
+  authGuestIntro:"起个游戏名并设密码（email、电话可选）。注册好就回到刚才那一步——刚才点的答案、写好的草稿都还在。",
+  authGuestLoginIntro:"已经注册过？登录后就回到刚才那一步，刚才点的答案、写好的草稿都还在。",
+  authKeepBrowsing:"← 先逛逛",
+  forumAsGuest:"访客浏览中 · 注册后以你的游戏名发帖 · 当前官衔「{rank}」",
+  forumGuestContinue:"✓ 注册好了，草稿还在——点「发帖」就能发。",
+  forumGuestReplyContinue:"✓ 注册好了，草稿还在——点「回帖」就能发。",
   forumBoxTitle:"雅玩论坛", forumBoxSub:"明清八个版块，发帖讨论、回帖",
   forumTitle:"雅玩论坛",
-  forumIntro:"明代、清代分开，织物、瓷器、玉器、杂项各一个版块，一共八个。发帖自动带上你的游戏名和发帖时的官衔，头像也按官衔显示。发帖、回帖都可以发照片（点「添加照片」选图，或直接粘贴照片）和链接：图片直接显示，普通链接可以点开，大家互相回复讨论。自己发的帖子和回帖可以修改或删除。",
+  forumIntro:"明代、清代分开，织物、瓷器、玉器、杂项各一个版块，一共八个。发帖自动带上你的游戏名和发帖时的官衔，头像也按官衔显示。发帖、回帖都可以发照片（点「添加照片」选图，或直接粘贴照片）和链接：图片直接显示，普通链接可以点开，大家互相回复讨论。自己发的帖子和回帖可以修改或删除。发表不当言论者将被取消会员资格。",
   forumDynastyAria:"朝代", forumTabsAria:"论坛版块", forumMing:"明代", forumQing:"清代",
   forumBoardTitle:"{dyn} · {cat}", forumBoardSub:"{count} 篇帖子 · 最新在最上面",
   forumComposerTitle:"在「{dyn} · {cat}」发帖",
@@ -1368,6 +1507,35 @@ zh:{
   forumModWrong:"密码不对，再检查一下。", forumModErr:"没验证成，检查一下网络，再试一次。",
   forumModOn:"✓ 版主模式已开启，可以删除所有人的帖子和回帖。",
   forumModChip:"版主模式", forumModExit:"退出版主",
+  adminBtn:"会员管理（管理员）", adminTitle:"会员管理",
+  adminIntro:"看有多少会员注册进来，检查他们的论坛发言；发表不当言论的，可以取消会员资格。",
+  adminAuthTitle:"管理员验证",
+  adminAuthIntro:"输入华工锦集卖家密码后，才能查看会员名单。密码只留在内存里，刷新或退出登录即失效。",
+  adminTotal:"已注册会员 {total} 人", adminBannedCount:"已取消资格 {n} 人",
+  adminSearchLabel:"搜索会员", adminSearchPlaceholder:"游戏名 / email / 电话",
+  adminRefresh:"刷新名单", adminExit:"退出管理",
+  adminLoading:"掌柜正在翻会员名册…", adminLoadErr:"会员名单没翻出来，检查一下网络，再点「刷新名单」。",
+  adminNotReady:"会员管理还没开通（后端 SQL 还没运行），稍后再试。",
+  adminEmpty:"还没有会员注册进来。", adminNoMatch:"没有找到符合的会员。",
+  adminViewPosts:"查看发言", adminPostsCount:"帖子 {n} 篇", adminRepliesCount:"回帖 {n} 条",
+  adminRegistered:"注册 {date}", adminLastSeen:"最近活跃 {date}",
+  adminCreditsRank:"{rank} · {credits} 学分", adminNoContact:"未留 email / 电话",
+  adminChipAdmin:"管理员", adminChipBanned:"已取消资格",
+  adminDetailTitle:"{name} 的发言", adminCloseDetail:"收起",
+  adminDetailLoading:"正在翻他的帖子和回帖…", adminDetailErr:"发言没翻出来，稍后再试一次。",
+  adminPostsHeading:"帖子（{n}）", adminRepliesHeading:"回帖（{n}）",
+  adminNoPosts:"还没有发过帖子。", adminNoReplies:"还没有回过帖。",
+  adminPostLabel:"帖子", adminReplyLabel:"回帖",
+  adminBanBtn:"取消会员资格", adminRestoreBtn:"恢复会员资格",
+  adminBanReasonLabel:"取消原因（可选）", adminBanReasonPlaceholder:"比如：发表不当言论",
+  adminBanConfirm:"确定取消「{name}」的会员资格吗？取消后他将不能进入游戏，也不能在论坛发帖、回帖。",
+  adminRestoreConfirm:"确定恢复「{name}」的会员资格吗？恢复后他可以重新进入游戏和发帖。",
+  adminBanDone:"✓ 已取消「{name}」的会员资格。", adminRestoreDone:"✓ 已恢复「{name}」的会员资格。",
+  adminBanErr:"没操作成，稍后再试一次。",
+  adminAdminProtected:"管理员账号不能取消资格。",
+  adminBannedAt:"已于 {date} 取消资格", adminBanReasonShown:"原因：{reason}",
+  memberBannedMsg:"你的会员资格已被取消，不能进入游戏或在论坛发帖。",
+
   registerSubmit:"注册，开始玩", save:"保存修改",
   errName:"先给自己起一个游戏名吧。",
   errEmail:"email 格式看起来不对，检查一下，或者先留空。",
@@ -1532,9 +1700,19 @@ en:{
   editProfileIntro:"A game name is required; email and phone are optional. Leave the password blank to keep it, or enter at least 4 characters to change it. Saving updates your name on the home screen — credits, rank and progress stay the same.",
   editProfileTitle:"Edit Profile", editProfileSub:"Game name · email · phone · password — rank & progress unchanged",
   logoutBtn:"Log out",
+  guestName:"Guest",
+  guestStripTitle:"Browsing as a guest",
+  guestStripText:"Browse the courses and forum first — register when you want to answer, flip cards, post or reply.",
+  authGuestTitle:"Register to continue",
+  authGuestIntro:"Choose a game name and set a password (email and phone are optional). Once registered you will return to exactly where you were — the answer you tapped and any draft you wrote are still there.",
+  authGuestLoginIntro:"Already registered? Log in and you will return to exactly where you were — the answer you tapped and any draft you wrote are still there.",
+  authKeepBrowsing:"← Keep browsing",
+  forumAsGuest:"Browsing as a guest · Register to post under your game name · Rank “{rank}”",
+  forumGuestContinue:"✓ You're registered — your draft is still here. Tap Post when ready.",
+  forumGuestReplyContinue:"✓ You're registered — your draft is still here. Tap Reply when ready.",
   forumBoxTitle:"Yawan Forum", forumBoxSub:"Eight Ming & Qing boards — post & reply",
   forumTitle:"Yawan Forum",
-  forumIntro:"Ming and Qing are kept apart, each with its own Textiles, Porcelain, Jade and Miscellaneous boards — eight in all. Posts automatically carry your game name and your rank at the time of posting, with the matching rank avatar. Posts and replies can include photos (tap “Add photo” or paste one in) and links: pictures show right in the thread, and ordinary links are clickable. You can edit or delete your own posts and replies.",
+  forumIntro:"Ming and Qing are kept apart, each with its own Textiles, Porcelain, Jade and Miscellaneous boards — eight in all. Posts automatically carry your game name and your rank at the time of posting, with the matching rank avatar. Posts and replies can include photos (tap “Add photo” or paste one in) and links: pictures show right in the thread, and ordinary links are clickable. You can edit or delete your own posts and replies. Members who post inappropriate content will have their membership revoked.",
   forumDynastyAria:"Dynasty", forumTabsAria:"Forum boards", forumMing:"Ming", forumQing:"Qing",
   forumBoardTitle:"{dyn} · {cat}", forumBoardSub:"{count} posts · newest first",
   forumComposerTitle:"Post in “{dyn} · {cat}”",
@@ -1584,6 +1762,35 @@ en:{
   forumModErr:"Verification didn't go through — check your connection and try again.",
   forumModOn:"✓ Moderator mode is on — you can delete anyone's posts and replies.",
   forumModChip:"Moderator mode", forumModExit:"Exit moderator mode",
+  adminBtn:"Member Management (Admin)", adminTitle:"Member Management",
+  adminIntro:"See how many members have registered, review their forum posts, and revoke the membership of anyone who posts inappropriate content.",
+  adminAuthTitle:"Admin verification",
+  adminAuthIntro:"Enter the Huagong Jinji seller password to view the member list. The password stays in memory only and is cleared on refresh or log out.",
+  adminTotal:"{total} registered members", adminBannedCount:"{n} revoked",
+  adminSearchLabel:"Search members", adminSearchPlaceholder:"Game name / email / phone",
+  adminRefresh:"Refresh list", adminExit:"Exit admin",
+  adminLoading:"Opening the member register…", adminLoadErr:"The member list didn't load — check your connection and tap “Refresh list.”",
+  adminNotReady:"Member management isn't switched on yet (the backend SQL hasn't been run) — please try again later.",
+  adminEmpty:"No members have registered yet.", adminNoMatch:"No members match that search.",
+  adminViewPosts:"View posts", adminPostsCount:"{n} posts", adminRepliesCount:"{n} replies",
+  adminRegistered:"Registered {date}", adminLastSeen:"Last active {date}",
+  adminCreditsRank:"{rank} · {credits} credits", adminNoContact:"No email / phone on file",
+  adminChipAdmin:"Admin", adminChipBanned:"Membership revoked",
+  adminDetailTitle:"Posts by {name}", adminCloseDetail:"Close",
+  adminDetailLoading:"Loading their posts and replies…", adminDetailErr:"Those posts didn't load — please try again in a moment.",
+  adminPostsHeading:"Posts ({n})", adminRepliesHeading:"Replies ({n})",
+  adminNoPosts:"No posts yet.", adminNoReplies:"No replies yet.",
+  adminPostLabel:"Post", adminReplyLabel:"Reply",
+  adminBanBtn:"Revoke membership", adminRestoreBtn:"Restore membership",
+  adminBanReasonLabel:"Reason (optional)", adminBanReasonPlaceholder:"e.g. Inappropriate content",
+  adminBanConfirm:"Revoke {name}'s membership? They will no longer be able to enter the game or post in the forum.",
+  adminRestoreConfirm:"Restore {name}'s membership? They will be able to enter the game and post again.",
+  adminBanDone:"✓ {name}'s membership has been revoked.", adminRestoreDone:"✓ {name}'s membership has been restored.",
+  adminBanErr:"That didn't go through — please try again in a moment.",
+  adminAdminProtected:"The admin account cannot be revoked.",
+  adminBannedAt:"Revoked on {date}", adminBanReasonShown:"Reason: {reason}",
+  memberBannedMsg:"Your membership has been revoked. You can no longer enter the game or post in the forum.",
+
   registerSubmit:"Register & play", save:"Save changes",
   errName:"Please choose a game name first.",
   errEmail:"That email doesn't look quite right — check it, or leave it blank for now.",
@@ -3661,7 +3868,7 @@ function idMatches(input, rec){
 }
 function playerLabel(){
   var rank = ranks()[rankIndex(totalCredits())].name;
-  return player ? player.name + " · " + rank : rank;
+  return (player ? player.name : t("guestName")) + " · " + rank;
 }
 function resumeChapter(){
   /* 回到上次玩的那一章；已完成则推进到本课下一章或下一门未完成的课 */
@@ -3728,6 +3935,8 @@ function renderPlayer(){
   document.getElementById("homeContinueTitle").textContent = continueTitle();
   document.getElementById("homeContinueBtn").setAttribute("aria-label",
     tf("homeContinueAria", {title:continueTitle()}));
+  syncAdminEntry(); /* 会员管理按钮只在管理员（贾宝玉）首页显示 */
+  syncGuestUI(); /* 访客看注册 / 登录条，玩家看修改个人信息 / 退出登录 */
 }
 
 /* ---------------- local progress (until buyer-account sync) ---------------- */
@@ -4376,6 +4585,9 @@ function renderQuestion(restore, silent){
 }
 function choose(btn, Q){
   if(state.answered) return;
+  if(!player){ /* 访客点了答案：先弹注册框，注册好把这一选生效 */
+    requirePlayer(function(){ choose(btn, Q); }, "course", btn); return;
+  }
   var optIndex = +btn.getAttribute("data-i");
   var opt = Q.options[optIndex];
   var fb = document.getElementById("fb");
@@ -4471,6 +4683,9 @@ function matchStatus(Q){
 function flipCard(btn, Q){
   var m = state.match;
   if(m.lock || btn.disabled || btn.classList.contains("flipped")) return;
+  if(!player){ /* 访客翻牌：先弹注册框，注册好把这张牌翻开 */
+    requirePlayer(function(){ flipCard(btn, Q); }, "course", btn); return;
+  }
   btn.classList.add("flipped");
   btn.setAttribute("aria-label", btn.querySelector(".flip-front").textContent);
   sfxClick();
@@ -4582,18 +4797,28 @@ function renderBuilder(){
     '</div></div></div>';
   Array.prototype.forEach.call(stage.querySelectorAll(".chip"), function(chip){
     chip.addEventListener("click", function(){
-      state.look[chip.getAttribute("data-k")] = chip.getAttribute("data-id");
-      state.lookResult = null; renderBuilder();
+      var k = chip.getAttribute("data-k"), id = chip.getAttribute("data-id");
+      function apply(){
+        state.look[k] = id; state.lookResult = null; renderBuilder();
+      }
+      if(!player){ requirePlayer(apply, "course", chip); return; }
+      apply();
     });
   });
   var judge = document.getElementById("judgeLook");
   if(judge) judge.addEventListener("click", function(){
+    if(!player){
+      requirePlayer(function(){ judge.click(); }, "course", judge); return;
+    }
     state.lookResult = judgeLook(); renderBuilder();
     if(state.lookResult.pass){ sfxCorrect(); speak("look-pass"); }
     else { sfxWrong(); speak("look-fail"); }
   });
   var fin = document.getElementById("finishLook");
   if(fin) fin.addEventListener("click", function(){
+    if(!player){
+      requirePlayer(function(){ fin.click(); }, "course", fin); return;
+    }
     state.levelScore["ming-fabric-3"] = Math.max(state.levelScore["ming-fabric-3"]||0, state.lookResult.score);
     completeLevel(3);
   });
@@ -4613,6 +4838,9 @@ function judgeLook(){
 
 /* ---------------- completion ---------------- */
 function completeLevel(id){
+  if(!player){
+    requirePlayer(function(){ completeLevel(id); }, "course"); return;
+  }
   var L = levels()[id-1];
   var rankBefore = rankIndex(totalCredits());
   var firstTime = !state.creditsEarned[L.key];
@@ -4622,6 +4850,7 @@ function completeLevel(id){
   state.lastChapter = L.key; /* 续玩点由此推进到下一章 / 下一门课 */
   var credits = totalCredits(), rankAfter = rankIndex(credits);
   saveProgress();
+  reportCurrentPlayer(); /* 学分 / 官衔变化上报登记 */
   renderMap(); renderVault(); refreshHeader();
   sfxPass(rankAfter > rankBefore);
   if(firstTime){
@@ -4724,12 +4953,21 @@ function renderWelcome(){
   document.getElementById("welcomeStart").addEventListener("click", function(){ startLevel(target.idx); });
 }
 
-/* replaying a quiz level restarts its score */
+/* replaying a quiz level restarts its score. A guest may view the
+   questions first: their score reset is deferred until they register
+   and actually answer, so merely looking never wipes a saved score. */
+var guestPendingScoreReset = null;
 var _startLevel = startLevel;
 startLevel = function(id){
   var L = levels()[id-1];
-  if(!(state.course === "ming-fabric" && id===3)) state.levelScore[L.key] = 0;
-  state.lastChapter = L.key; saveProgress(); /* 记下玩过，首页下块改显「继续…」 */
+  if(player){
+    if(!(state.course === "ming-fabric" && id===3)) state.levelScore[L.key] = 0;
+    state.lastChapter = L.key; saveProgress(); /* 记下玩过，首页下块改显「继续…」 */
+  } else {
+    guestPendingScoreReset =
+      (state.course === "ming-fabric" && id===3) ? null : L.key;
+    state.lastChapter = L.key; /* 只记在本次浏览里，不落盘 */
+  }
   _startLevel(id); refreshHeader();
 };
 
@@ -4914,13 +5152,64 @@ document.getElementById("phBack").addEventListener("click", function(){
 document.getElementById("courseCatalogBtn").addEventListener("click", openCategories);
 
 /* ---------------- layered views: home -> boxes -> next layer ---------------- */
-var VIEWS = { register:"viewRegister", home:"viewHome", achieve:"viewAchieve", catalog:"viewCatalog", course:"viewCourse", forum:"viewForum" };
-var currentView = "register", catalogView = null;
+var VIEWS = { home:"viewHome", achieve:"viewAchieve", catalog:"viewCatalog", course:"viewCourse", forum:"viewForum", admin:"viewAdmin" };
+var currentView = "home", catalogView = null;
 function showView(name){
-  if(!player && name !== "register") name = "register"; /* 先注册，再进游戏 */
+  /* 访客可直接浏览主页 / 课程 / 论坛；注册框是覆盖层，不占一个页面 */
+  if(name === "register"){ openRegister(currentView); return; }
+  if(name === "admin" && !isAdminPlayer()) name = "home"; /* 会员管理只给管理员 */
   currentView = name;
   for(var k in VIEWS) document.getElementById(VIEWS[k]).hidden = (k !== name);
   window.scrollTo(0, 0);
+}
+/* 访客互动门槛：答题 / 翻牌 / 搭配 / 发帖 / 回帖时暂存刚才的动作并弹出
+   注册框；注册或登录成功后回到原地把动作继续（答案生效、草稿保留）。 */
+var pendingAuthAction = null, pendingAuthKind = null, authTrigger = null;
+function requirePlayer(action, kind, trigger){
+  if(player) return true;
+  pendingAuthAction = action || null;
+  pendingAuthKind = kind || null;
+  authTrigger = trigger || document.activeElement;
+  openRegister(currentView, "register");
+  return false;
+}
+function closeAuthModal(){
+  document.getElementById("viewRegister").hidden = true;
+  document.body.style.overflow = "";
+}
+function cancelAuth(){
+  pendingAuthAction = null; pendingAuthKind = null;
+  closeAuthModal();
+  if(authTrigger && authTrigger.focus) authTrigger.focus();
+  authTrigger = null;
+}
+function finishAuthSuccess(){
+  var action = pendingAuthAction, kind = pendingAuthKind;
+  pendingAuthAction = null; pendingAuthKind = null; authTrigger = null;
+  closeAuthModal();
+  refreshHeader();
+  if(kind === "course" && guestPendingScoreReset){
+    state.levelScore[guestPendingScoreReset] = 0;
+    guestPendingScoreReset = null;
+    saveProgress();
+  }
+  if(currentView === "forum") renderForum(); /* 发帖名义换成刚注册的游戏名 */
+  if(registerReturn && registerReturn !== "register" &&
+     registerReturn !== currentView) showView(registerReturn);
+  if(action) action(); /* 继续刚才的动作：答案生效 / 回到发帖框 */
+}
+function syncGuestUI(){
+  var guest = !player;
+  var strip = document.getElementById("homeGuestStrip");
+  if(strip) strip.hidden = !guest;
+  var profile = document.getElementById("homeProfileStrip");
+  if(profile) profile.hidden = guest;
+  var logout = document.getElementById("homeLogoutBtn");
+  if(logout) logout.hidden = guest;
+  var edit = document.getElementById("editProfileBtn");
+  if(edit) edit.hidden = guest;
+  var reset = document.getElementById("resetBtn");
+  if(reset) reset.hidden = guest;
 }
 function collapseLearned(){
   /* 学过的内容每次进官衔层都自动收起来 */
@@ -4932,10 +5221,17 @@ var authMode = "register"; /* 注册页两种模式：register 注册 / login �
 var loginSetPwPending = false; /* 登录时发现还没设密码：先提示设置，设好再进 */
 function syncRegisterHead(){
   var editing = !!player, login = !editing && authMode === "login";
+  var prompted = !editing && !!pendingAuthAction;
   document.getElementById("registerTitle").textContent =
-    editing ? t("editNameTitle") : login ? t("loginTitle") : t("chooseNameTitle");
+    editing ? t("editNameTitle") : login ? t("loginTitle")
+    : prompted ? t("authGuestTitle") : t("chooseNameTitle");
   document.getElementById("registerIntro").textContent =
-    editing ? t("editProfileIntro") : login ? t("loginIntro") : t("registerIntro");
+    editing ? t("editProfileIntro")
+    : login ? t(prompted ? "authGuestLoginIntro" : "loginIntro")
+    : prompted ? t("authGuestIntro") : t("registerIntro");
+  var backText = editing ? t("back") : t("authKeepBrowsing");
+  document.getElementById("registerBack").textContent = backText;
+  document.getElementById("loginBack").textContent = backText;
   document.getElementById("registerSubmit").textContent = editing ? t("save") : t("registerSubmit");
   /* 注册表单兼作修改个人信息：注册时密码必填，改资料时留空不改 */
   document.getElementById("playerPasswordLabel").textContent =
@@ -4970,25 +5266,32 @@ function setAuthMode(mode){
   loginSetPwPending = false; /* 切走再回来，重新走登录校验 */
   syncRegisterHead();
 }
-function openRegister(returnTo){
-  registerReturn = returnTo || "home";
+function openRegister(returnTo, mode){
+  registerReturn = returnTo || currentView || "home";
   var editing = !!player;
+  if(editing){ pendingAuthAction = null; pendingAuthKind = null; }
   /* 修改个人信息时不显示注册 / 登录切换，只留编辑表单 */
   document.getElementById("authTabs").hidden = editing;
-  setAuthMode("register");
-  document.getElementById("registerBack").hidden = !editing;
-  document.getElementById("playerName").value = editing ? player.name : "";
+  setAuthMode(editing ? "register" : (mode === "login" ? "login" : "register"));
+  document.getElementById("registerBack").hidden = false;
+  document.getElementById("loginBack").hidden = false;
+  if(editing){
+    document.getElementById("playerName").value = player.name;
+    document.getElementById("playerEmail").value = player.email;
+    document.getElementById("playerPhone").value = player.phone;
+  } /* 访客已填的名字 / email / 电话保留，关掉再打开不用重填 */
   document.getElementById("playerPassword").value = "";
-  document.getElementById("playerEmail").value = editing ? player.email : "";
-  document.getElementById("playerPhone").value = editing ? player.phone : "";
   document.getElementById("registerError").className = "form-error";
   ["playerName","playerPassword","playerEmail","playerPhone"].forEach(function(id){
     document.getElementById(id).removeAttribute("aria-invalid");
   });
-  /* bypass the gate while editing */
-  currentView = "register";
-  for(var k in VIEWS) document.getElementById(VIEWS[k]).hidden = (k !== "register");
-  window.scrollTo(0, 0);
+  /* 弹窗覆盖在当前页上：底层视图、题目与论坛草稿都不动 */
+  stopVoicePlayback();
+  document.getElementById("viewRegister").hidden = false;
+  document.body.style.overflow = "hidden";
+  syncRegisterHead();
+  var focusEl = document.getElementById(authMode === "login" ? "loginId" : "playerName");
+  if(focusEl) focusEl.focus();
 }
 document.getElementById("registerForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -5028,22 +5331,59 @@ document.getElementById("registerForm").addEventListener("submit", function(e){
       if(!phone) phone = stored.phone || "";
     }
   }
-  player = { name:name, email:email, phone:phone };
-  if(pwHash) player.pwHash = pwHash;
-  pwEl.value = "";
-  savePlayer();
-  refreshHeader();
-  showView(registerReturn);
-  if(isNew){
-    setCustomBubble("Registered", name);
-    scheduleCollapse(9000);
-  } else {
-    /* 只改个人信息：进度 / 学分 / 官衔原样保留，首页名字已由 refreshHeader 同步 */
-    setCustomBubble("ProfileSaved", name);
-    scheduleCollapse(9000);
+  var candidate = { name:name, email:email, phone:phone };
+  if(pwHash) candidate.pwHash = pwHash;
+  /* 上报登记到服务端；已被取消资格的不能靠重新注册 / 改名进来。
+     后端 SQL 还没运行时不挡正常玩家。 */
+  var submitBtn = document.getElementById("registerSubmit");
+  submitBtn.disabled = true;
+  checkCandidateBanned(candidate).then(function(banned){
+    submitBtn.disabled = false;
+    if(banned){ fail(nameEl, t("memberBannedMsg")); return; }
+    player = candidate;
+    pwEl.value = "";
+    savePlayer();
+    if(isNew){
+      setCustomBubble("Registered", name);
+      scheduleCollapse(9000);
+    } else {
+      /* 只改个人信息：进度 / 学分 / 官衔原样保留，首页名字已由 refreshHeader 同步 */
+      setCustomBubble("ProfileSaved", name);
+      scheduleCollapse(9000);
+    }
+    finishAuthSuccess(); /* 关弹窗、回原地、继续刚才的动作 */
+  });
+});
+document.getElementById("registerBack").addEventListener("click", cancelAuth);
+document.getElementById("loginBack").addEventListener("click", cancelAuth);
+document.getElementById("viewRegister").addEventListener("click", function(e){
+  if(e.target === this) cancelAuth(); /* 点弹窗外：先逛逛 */
+});
+document.addEventListener("keydown", function(e){
+  var overlay = document.getElementById("viewRegister");
+  if(overlay.hidden) return;
+  if(e.key === "Escape"){ cancelAuth(); return; }
+  if(e.key === "Tab"){
+    var focusables = Array.prototype.filter.call(
+      overlay.querySelectorAll("button, input, [href]"),
+      function(el){ return !el.hidden && !el.disabled && el.offsetParent !== null; });
+    if(!focusables.length) return;
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if(e.shiftKey && document.activeElement === first){
+      e.preventDefault(); last.focus();
+    } else if(!e.shiftKey && document.activeElement === last){
+      e.preventDefault(); first.focus();
+    }
   }
 });
-document.getElementById("registerBack").addEventListener("click", function(){ showView(registerReturn); });
+document.getElementById("homeGuestRegisterBtn").addEventListener("click", function(){
+  pendingAuthAction = null; pendingAuthKind = null; authTrigger = this;
+  openRegister("home", "register");
+});
+document.getElementById("homeGuestLoginBtn").addEventListener("click", function(){
+  pendingAuthAction = null; pendingAuthKind = null; authTrigger = this;
+  openRegister("home", "login");
+});
 document.getElementById("authTabRegister").addEventListener("click", function(){
   setAuthMode("register");
   document.getElementById("playerName").focus();
@@ -5101,15 +5441,21 @@ document.getElementById("loginForm").addEventListener("submit", function(e){
     if(pw.length < 4){ fail(pwEl, t("errPasswordShort")); return; }
     candidate.pwHash = hashPassword(pw);
   }
-  player = candidate;
-  loginSetPwPending = false;
-  pwEl.value = "";
-  savePlayer();
-  syncRegisterHead();
-  refreshHeader();
-  showView("home");
-  setCustomBubble("WelcomeBack", player.name);
-  scheduleCollapse(9000);
+  /* 上报登记到服务端；已被取消资格的不能登录进来。
+     后端 SQL 还没运行时不挡正常玩家。 */
+  var loginBtn = document.getElementById("loginSubmit");
+  loginBtn.disabled = true;
+  checkCandidateBanned(candidate).then(function(banned){
+    loginBtn.disabled = false;
+    if(banned){ fail(idEl, t("memberBannedMsg")); return; }
+    player = candidate;
+    loginSetPwPending = false;
+    pwEl.value = "";
+    savePlayer();
+    setCustomBubble("WelcomeBack", player.name);
+    scheduleCollapse(9000);
+    finishAuthSuccess(); /* 关弹窗、回原地、继续刚才的动作 */
+  });
 });
 document.getElementById("loginId").addEventListener("input", function(){
   if(!loginSetPwPending) return;
@@ -5117,7 +5463,10 @@ document.getElementById("loginId").addEventListener("input", function(){
   document.getElementById("loginPassword").value = "";
   syncRegisterHead();
 });
-document.getElementById("editProfileBtn").addEventListener("click", function(){ openRegister("achieve"); });
+document.getElementById("editProfileBtn").addEventListener("click", function(){
+  if(!player){ requirePlayer(null, null, this); return; }
+  openRegister("achieve");
+});
 /* 首页「修改个人信息」小条：点开才显示说明和表单，保存后收回小条 */
 function syncHomeProfileForm(){
   if(!player) return;
@@ -5140,6 +5489,7 @@ document.getElementById("homeEditProfileBtn").addEventListener("click", function
 });
 document.getElementById("homeProfileForm").addEventListener("submit", function(e){
   e.preventDefault();
+  if(!player){ requirePlayer(null, null, document.getElementById("homeGuestRegisterBtn")); return; }
   var nameEl = document.getElementById("homeProfileName"),
       emailEl = document.getElementById("homeProfileEmail"),
       phoneEl = document.getElementById("homeProfilePhone"),
@@ -5157,14 +5507,18 @@ document.getElementById("homeProfileForm").addEventListener("submit", function(e
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ fail(emailEl, t("errEmail")); return; }
   if(phone && !/^[+()\-\s\d]{7,20}$/.test(phone)){ fail(phoneEl, t("errPhone")); return; }
   var pwHash = pw ? hashPassword(pw) : (player && player.pwHash) || "";
-  player = { name:name, email:email, phone:phone };
-  if(pwHash) player.pwHash = pwHash;
-  pwEl.value = "";
-  savePlayer();
-  refreshHeader();
-  setHomeProfileOpen(false);
-  setCustomBubble("ProfileSaved", name);
-  scheduleCollapse(9000);
+  var candidate = { name:name, email:email, phone:phone };
+  if(pwHash) candidate.pwHash = pwHash;
+  checkCandidateBanned(candidate).then(function(banned){
+    if(banned){ fail(nameEl, t("memberBannedMsg")); return; }
+    player = candidate;
+    pwEl.value = "";
+    savePlayer();
+    refreshHeader();
+    setHomeProfileOpen(false);
+    setCustomBubble("ProfileSaved", name);
+    scheduleCollapse(9000);
+  });
 });
 /* 首页「退出登录」小条：只退出登录状态，玩家记录和进度都留在这台设备上，
    重新用名字 / email / 手机号任一项加密码登录即可恢复；退出后刷新也不会自动登录回来 */
@@ -5172,19 +5526,25 @@ document.getElementById("homeLogoutBtn").addEventListener("click", function(){
   saveProgress();
   try{ localStorage.setItem(LOGGED_OUT_KEY, "1"); }catch(e){}
   player = null;
+  memberBanned = false;
+  clearAdminSession(); /* 退出登录一并退出会员管理 */
   forumState.moderator = false; forumModPassword = ""; /* 退出登录一并退出版主 */
   forumState.modPanelOpen = false;
   forumState.editingPost = ""; forumState.editingReply = ""; forumState.confirmDelete = "";
   setHomeProfileOpen(false);
   collapseHomeRanks();
   stopVoicePlayback();
-  refreshHeader();
-  openRegister("home");
-  setAuthMode("login"); /* 回到注册 / 登录页，停在登录一侧方便重新登录 */
+  pendingAuthAction = null; pendingAuthKind = null; authTrigger = null;
+  closeAuthModal();
   document.getElementById("loginId").value = "";
   document.getElementById("loginPassword").value = "";
+  document.getElementById("playerName").value = "";
+  document.getElementById("playerPassword").value = "";
+  document.getElementById("playerEmail").value = "";
+  document.getElementById("playerPhone").value = "";
   document.getElementById("homeProfilePassword").value = "";
-  document.getElementById("authTabLogin").focus();
+  refreshHeader();
+  showView("home"); /* 退出后回到访客浏览，不挡在登录页 */
   setCustomBubble("LoggedOut");
   scheduleCollapse(9000);
 });
@@ -5264,6 +5624,7 @@ document.getElementById("keeperAvatar").addEventListener("click", function(){
 var resetArmed = false, resetTimer = null;
 document.getElementById("resetBtn").addEventListener("click", function(){
   var btn = this;
+  if(!player){ requirePlayer(null, null, btn); return; }
   if(!resetArmed){
     resetArmed = true; btn.classList.add("armed");
     btn.textContent = t("resetConfirm");
@@ -5743,6 +6104,15 @@ function forumUploadPhoto(file){
   });
 }
 function addForumPhotos(key, files){
+  if(!player){ /* 访客粘贴 / 选照片：先注册，文字草稿保留，照片注册后再加 */
+    requirePlayer(function(){
+      var b = key === "composer"
+        ? document.getElementById("forumAddPhotoBtn")
+        : document.querySelector('[data-photo-add="' + key + '"]');
+      if(b) b.focus();
+    }, "forum");
+    return;
+  }
   var imgs = Array.prototype.filter.call(files || [], function(f){
     return f && (/^image\//.test(f.type) || /\.(?:heic|heif)$/i.test(f.name || ""));
   });
@@ -5815,12 +6185,14 @@ function renderForumChrome(){
   document.getElementById("forumComposerTitle").textContent = tf("forumComposerTitle", vars);
   var rank = ranks()[rankIndex(totalCredits())];
   document.getElementById("forumAs").innerHTML = avatarImg(rank, "", true) +
-    '<span>' + tf("forumAs", {name:escHtml(player ? player.name : ""), rank:escHtml(rank.name)}) + '</span>';
+    '<span>' + (player
+      ? tf("forumAs", {name:escHtml(player.name), rank:escHtml(rank.name)})
+      : tf("forumAsGuest", {rank:escHtml(rank.name)})) + '</span>';
   document.getElementById("forumNotice").hidden = !forumState.unavailable;
   document.getElementById("forumComposer").hidden = forumState.unavailable;
   var modRow = document.getElementById("forumModRow");
   if(modRow){
-    modRow.innerHTML = forumState.moderator
+    modRow.innerHTML = !player ? "" : forumState.moderator
       ? '<span class="forum-mod-chip">' + escHtml(t("forumModChip")) + '</span>' +
         '<button type="button" class="forum-mod-entry" id="forumModExitBtn">' +
         escHtml(t("forumModExit")) + '</button>'
@@ -6035,6 +6407,17 @@ document.getElementById("forumTabs").addEventListener("click", function(e){
 });
 document.getElementById("forumComposer").addEventListener("submit", function(e){
   e.preventDefault();
+  if(!player){ /* 访客点发帖：弹注册框，草稿原样保留，注册后回到发帖框 */
+    requirePlayer(function(){
+      var titleEl2 = document.getElementById("forumPostTitle");
+      var bodyEl2 = document.getElementById("forumPostBody");
+      forumMsg(t("forumGuestContinue"), "ok");
+      if(titleEl2.value.trim() || bodyEl2.value.trim())
+        document.getElementById("forumSubmitBtn").focus();
+      else titleEl2.focus();
+    }, "forum", document.getElementById("forumSubmitBtn"));
+    return;
+  }
   var titleEl = document.getElementById("forumPostTitle");
   var bodyEl = document.getElementById("forumPostBody");
   var title = titleEl.value.trim(), body = bodyEl.value.trim();
@@ -6043,6 +6426,7 @@ document.getElementById("forumComposer").addEventListener("submit", function(e){
   if(!body && !forumPhotoUrls("composer").length){
     forumMsg(t("forumErrBody"), "err"); bodyEl.focus(); return;
   }
+  if(memberBanned){ forumMsg(t("memberBannedMsg"), "err"); return; }
   var btn = document.getElementById("forumSubmitBtn");
   btn.disabled = true; btn.textContent = t("forumPosting"); forumMsg("");
   forumInsert("game_forum_posts", {
@@ -6062,7 +6446,8 @@ document.getElementById("forumComposer").addEventListener("submit", function(e){
     forumMsg(t("forumPosted"), "ok");
   }).catch(function(err){
     btn.disabled = false; btn.textContent = t("forumSubmit");
-    if(err.tableMissing){ forumState.unavailable = true; renderForum(); }
+    if(isMemberBannedError(err)){ memberBanned = true; forumMsg(t("memberBannedMsg"), "err"); }
+    else if(err.tableMissing){ forumState.unavailable = true; renderForum(); }
     else forumMsg(t("forumPostErr"), "err");
   });
 });
@@ -6075,6 +6460,9 @@ document.getElementById("forumList").addEventListener("error", function(e){
 }, true);
 /* ---- 改帖 / 删帖：自己的走作者凭证，版主删别人的走卖家密码 ---- */
 function forumSavePostEdit(form){
+  if(!player){
+    requirePlayer(function(){ forumSavePostEdit(form); }, "forum"); return;
+  }
   var id = form.getAttribute("data-edit-post-form");
   var titleEl = form.querySelector("[data-edit-title]");
   var bodyEl = form.querySelector("[data-edit-body]");
@@ -6108,6 +6496,9 @@ function forumSavePostEdit(form){
   });
 }
 function forumSaveReplyEdit(form){
+  if(!player){
+    requirePlayer(function(){ forumSaveReplyEdit(form); }, "forum"); return;
+  }
   var id = form.getAttribute("data-edit-reply-form");
   var bodyEl = form.querySelector("[data-edit-body]");
   var msg = form.querySelector(".forum-msg");
@@ -6192,8 +6583,31 @@ document.getElementById("forumList").addEventListener("click", function(e){
   var closest = function(sel){ return e.target.closest ? e.target.closest(sel) : null; };
   var addBtn = closest("[data-photo-add]");
   if(addBtn){
+    if(!player){
+      var photoTarget = addBtn.getAttribute("data-photo-add");
+      requirePlayer(function(){
+        var b = document.querySelector('[data-photo-add="' + photoTarget + '"]');
+        if(b) b.focus();
+      }, "forum", addBtn);
+      return;
+    }
     forumPhotoTarget = addBtn.getAttribute("data-photo-add");
     document.getElementById("forumPhotoInput").click();
+    return;
+  }
+  var writeBtn = closest("[data-edit-post],[data-edit-reply],[data-delete-post],[data-delete-reply],[data-confirm-delete]");
+  if(writeBtn && !player){
+    var writeSel = null;
+    ["data-edit-post","data-edit-reply","data-delete-post","data-delete-reply","data-confirm-delete"]
+      .forEach(function(attr){
+        if(writeBtn.hasAttribute(attr))
+          writeSel = "[" + attr + '="' + writeBtn.getAttribute(attr) + '"]';
+      });
+    requirePlayer(function(){
+      renderForumList();
+      var b = writeSel && document.querySelector(writeSel);
+      if(b) b.click();
+    }, "forum", writeBtn);
     return;
   }
   var rmBtn = closest("[data-photo-remove]");
@@ -6292,6 +6706,22 @@ document.getElementById("forumList").addEventListener("submit", function(e){
   var area = form.querySelector("textarea");
   var msg = form.querySelector(".forum-msg");
   var body = area.value.trim();
+  if(!player){ /* 访客点回帖：弹注册框，草稿保留，注册后回到回帖框 */
+    var replyPostId = postId, hadDraft = !!body || !!forumPhotoUrls(postId).length;
+    forumState.replyDrafts[postId] = area.value;
+    requirePlayer(function(){
+      forumState.openReplies[replyPostId] = true;
+      renderForumList();
+      var f = document.querySelector('[data-reply-form="' + replyPostId + '"]');
+      if(!f) return;
+      var m = f.querySelector(".forum-msg");
+      if(m){ m.textContent = t("forumGuestReplyContinue"); m.className = "forum-msg show ok"; }
+      var target = hadDraft ? f.querySelector('button[type="submit"]')
+                            : f.querySelector("textarea");
+      if(target) target.focus();
+    }, "forum", form.querySelector('button[type="submit"]'));
+    return;
+  }
   if(forumPhotosUploading(postId)){
     msg.textContent = t("forumPhotoWait");
     msg.className = "forum-msg show err";
@@ -6301,6 +6731,11 @@ document.getElementById("forumList").addEventListener("submit", function(e){
     msg.textContent = t("forumErrReply");
     msg.className = "forum-msg show err";
     area.focus(); return;
+  }
+  if(memberBanned){
+    msg.textContent = t("memberBannedMsg");
+    msg.className = "forum-msg show err";
+    return;
   }
   var btn = form.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = t("forumReplying");
@@ -6320,7 +6755,12 @@ document.getElementById("forumList").addEventListener("submit", function(e){
     } else loadForum();
   }).catch(function(err){
     btn.disabled = false; btn.textContent = t("forumReplySubmit");
-    if(err.tableMissing){ forumState.unavailable = true; renderForum(); }
+    if(isMemberBannedError(err)){
+      memberBanned = true;
+      msg.textContent = t("memberBannedMsg");
+      msg.className = "forum-msg show err";
+    }
+    else if(err.tableMissing){ forumState.unavailable = true; renderForum(); }
     else { msg.textContent = t("forumReplyErr"); msg.className = "forum-msg show err"; }
   });
 });
@@ -6340,6 +6780,11 @@ function forumRemovePhoto(btn){
   renderForumPhotoPreviews(key);
 }
 document.getElementById("forumAddPhotoBtn").addEventListener("click", function(){
+  if(!player){
+    var btn = this;
+    requirePlayer(function(){ btn.focus(); }, "forum", btn);
+    return;
+  }
   forumPhotoTarget = "composer";
   document.getElementById("forumPhotoInput").click();
 });
@@ -6378,6 +6823,491 @@ document.getElementById("forumList").addEventListener("input", function(e){
   if(editReply && e.target.hasAttribute("data-edit-body")){
     var rid = editReply.getAttribute("data-edit-reply-form");
     forumState.editDrafts["reply:" + rid] = { body:e.target.value };
+  }
+});
+
+
+/* ---------------- 会员管理（管理员） ----------------
+   管理员是游戏名「贾宝玉」；主页下方「修改个人信息 / 退出登录」附近
+   显示「会员管理」按钮，其他玩家看不到。进管理页仍须输入华工锦集
+   卖家密码，调 game_admin_check 在服务端核对（不硬编码任何密码），
+   密码只存内存，刷新 / 退出登录 / 退出管理即失效。
+   注册 / 登录 / 改资料 / 学分官衔变化时调 game_register_player 上报
+   登记；返回 banned 时提示会员资格已被取消并阻止进入 / 发帖。
+   后端 SQL 还没运行时 RPC 会失败，一律不挡正常玩家。 */
+var ADMIN_NAME = "贾宝玉";
+var adminPassword = ""; /* 卖家密码只留在内存里，不存本机 */
+var adminState = { members:[], total:0, loaded:false, loading:false,
+                   selected:"", detail:null, detailLoading:false,
+                   confirmBan:"", confirmDelete:"", banReason:"",
+                   busy:"", msg:"", msgKind:"" };
+var memberBanned = false; /* 本人已被取消会员资格 */
+function isAdminPlayer(){
+  return !!(player && String(player.name || "").trim() === ADMIN_NAME);
+}
+function syncAdminEntry(){
+  var btn = document.getElementById("homeAdminBtn");
+  if(btn) btn.hidden = !isAdminPlayer();
+}
+function clearAdminSession(){
+  adminPassword = "";
+  adminState.members = []; adminState.total = 0; adminState.loaded = false;
+  adminState.loading = false; adminState.selected = ""; adminState.detail = null;
+  adminState.detailLoading = false; adminState.confirmBan = "";
+  adminState.confirmDelete = ""; adminState.banReason = "";
+  adminState.busy = ""; adminState.msg = ""; adminState.msgKind = "";
+  forumState.moderator = false; forumModPassword = "";
+  var pwEl = document.getElementById("adminPassword");
+  if(pwEl) pwEl.value = "";
+  renderAdmin();
+}
+/* 上报登记：学分为 0 时官衔传 null，避免新设备登录把服务端已记录的
+   官衔冲低（学分在服务端取最大值，官衔显示时也可按学分推算）。 */
+function registerPlayerRpc(rec){
+  var credits = totalCredits();
+  return forumRpc("game_register_player", {
+    p_name: rec.name,
+    p_email: rec.email || null,
+    p_phone: rec.phone || null,
+    p_credits: credits,
+    p_rank: credits > 0 ? RANKS[rankIndex(credits)].name : null
+  });
+}
+/* 注册 / 登录 / 改资料前查封禁（同时完成上报登记）；
+   RPC 不存在 / 网络失败时返回 false，不挡正常玩家。 */
+function checkCandidateBanned(rec){
+  if(!rec || !rec.name) return Promise.resolve(false);
+  return registerPlayerRpc(rec).then(function(res){
+    return !!(res && res.banned);
+  }).catch(function(){ return false; });
+}
+function isMemberBannedError(err){
+  if(!err) return false;
+  var d = err.data || {};
+  return /member_banned/.test(String(d.message || "") + " " +
+                              String(d.details || "") + " " +
+                              String(err.message || ""));
+}
+/* 已在游戏里时上报登记；发现已被取消资格就请出去，停在登录页提示。 */
+function reportCurrentPlayer(){
+  if(!player || !player.name) return;
+  registerPlayerRpc(player).then(function(res){
+    if(res && res.banned) kickOutBanned();
+  }).catch(function(){ /* SQL 还没运行 / 网络问题：不打扰正常玩家 */ });
+}
+function kickOutBanned(){
+  memberBanned = true;
+  saveProgress();
+  try{ localStorage.setItem(LOGGED_OUT_KEY, "1"); }catch(e){}
+  player = null;
+  clearAdminSession();
+  forumState.moderator = false; forumModPassword = "";
+  forumState.modPanelOpen = false;
+  setHomeProfileOpen(false);
+  collapseHomeRanks();
+  stopVoicePlayback();
+  pendingAuthAction = null; pendingAuthKind = null; authTrigger = null;
+  refreshHeader();
+  showView("home");
+  openRegister("home", "login");
+  var err = document.getElementById("loginError");
+  err.textContent = t("memberBannedMsg");
+  err.className = "form-error show";
+}
+function adminDate(iso){
+  var d = new Date(iso);
+  if(!d.getTime()) return "";
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+         " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function adminRankName(member){
+  if(member.rank_title) return forumRankObj(member.rank_title).name;
+  return ranks()[rankIndex(member.credits || 0)].name;
+}
+function adminBoardLabel(category){
+  var parts = String(category || "").split("-");
+  var dyn = parts[0] === "qing" ? t("forumQing") : t("forumMing");
+  var cat = FORUM_CATS.filter(function(c){ return c.key === parts[1]; })[0];
+  return dyn + " · " + (cat ? (isEN() ? cat.en : cat.zh) : (parts[1] || ""));
+}
+function adminMsg(text, kind){
+  adminState.msg = text || ""; adminState.msgKind = kind || "";
+  var el = document.getElementById("adminMsg");
+  if(el){
+    el.textContent = adminState.msg;
+    el.className = "admin-msg" + (adminState.msg ? " show " + adminState.msgKind : "");
+  }
+}
+function adminAuthMsg(text){
+  var el = document.getElementById("adminAuthMsg");
+  if(el){
+    el.textContent = text || "";
+    el.className = "admin-msg" + (text ? " show err" : "");
+  }
+}
+function adminMemberMetaHTML(member){
+  var contact = [member.email, member.phone].filter(Boolean).join(" · ");
+  var lines = [
+    escHtml(contact || t("adminNoContact")),
+    escHtml(tf("adminCreditsRank", {rank:adminRankName(member),
+                                    credits:member.credits || 0})) +
+      " · " + escHtml(tf("adminPostsCount", {n:member.post_count || 0})) +
+      " · " + escHtml(tf("adminRepliesCount", {n:member.reply_count || 0})),
+    escHtml(tf("adminRegistered", {date:adminDate(member.created_at)})) +
+      (member.last_seen_at
+        ? " · " + escHtml(tf("adminLastSeen", {date:adminDate(member.last_seen_at)}))
+        : "")
+  ];
+  if(member.banned){
+    lines.push(escHtml(tf("adminBannedAt", {date:adminDate(member.banned_at)})) +
+      (member.ban_reason
+        ? " · " + escHtml(tf("adminBanReasonShown", {reason:member.ban_reason}))
+        : ""));
+  }
+  return '<p class="admin-meta">' + lines.join("<br>") + '</p>';
+}
+function adminChipsHTML(member){
+  var html = "";
+  if(member.is_admin)
+    html += '<span class="admin-chip">' + escHtml(t("adminChipAdmin")) + '</span>';
+  if(member.banned)
+    html += '<span class="admin-chip banned">' + escHtml(t("adminChipBanned")) + '</span>';
+  return html;
+}
+function renderAdminList(){
+  var list = document.getElementById("adminMemberList");
+  if(!list) return;
+  if(adminState.loading){
+    list.innerHTML = '<p class="admin-empty">' + escHtml(t("adminLoading")) + '</p>';
+    return;
+  }
+  if(!adminState.loaded){ list.innerHTML = ""; return; }
+  if(!adminState.members.length){
+    list.innerHTML = '<p class="admin-empty">' + escHtml(t("adminEmpty")) + '</p>';
+    return;
+  }
+  var q = String((document.getElementById("adminSearch") || {}).value || "")
+            .trim().toLowerCase();
+  var shown = adminState.members.filter(function(m){
+    if(!q) return true;
+    return [m.name, m.email, m.phone, m.rank_title].join(" ")
+             .toLowerCase().indexOf(q) >= 0;
+  });
+  if(!shown.length){
+    list.innerHTML = '<p class="admin-empty">' + escHtml(t("adminNoMatch")) + '</p>';
+    return;
+  }
+  list.innerHTML = shown.map(function(m){
+    return '<article class="admin-member' + (m.banned ? ' is-banned' : '') + '">' +
+      '<div class="admin-member-head"><span class="who">' + escHtml(m.name) + '</span>' +
+      adminChipsHTML(m) + '</div>' +
+      adminMemberMetaHTML(m) +
+      '<button type="button" class="btn ghost" data-admin-member="' +
+      escHtml(m.name) + '">' + escHtml(t("adminViewPosts")) + '</button>' +
+      '</article>';
+  }).join("");
+}
+function adminPostHTML(kind, row){
+  var key = kind + ":" + row.id;
+  var busy = adminState.busy === key;
+  var head = kind === "post"
+    ? '<h4>' + forumRichHTML(row.title) + '</h4>'
+    : "";
+  var meta = (kind === "post"
+      ? escHtml(t("adminPostLabel")) + " · " + escHtml(adminBoardLabel(row.category))
+      : escHtml(t("adminReplyLabel"))) +
+    " · " + escHtml(adminDate(row.created_at));
+  var html = '<article class="admin-post">' + head +
+    '<p class="admin-meta">' + meta + '</p>' +
+    '<div class="forum-body">' + forumRichHTML(row.body) + '</div>';
+  if(adminState.confirmDelete === key){
+    html += '<div class="admin-confirm"><p>' +
+      escHtml(t(kind === "post" ? "forumConfirmModDeletePost"
+                                : "forumConfirmModDeleteReply")) + '</p>' +
+      '<button type="button" class="btn" data-admin-confirm-delete="' + escHtml(key) + '"' +
+      (busy ? ' disabled' : '') + '>' +
+      escHtml(t(busy ? "forumDeleting" : "forumConfirmDelete")) + '</button>' +
+      '<button type="button" class="btn ghost" data-admin-cancel-delete' +
+      (busy ? ' disabled' : '') + '>' + escHtml(t("forumCancel")) + '</button></div>';
+  } else {
+    html += '<button type="button" class="btn ghost" data-admin-delete="' +
+      escHtml(key) + '">' + escHtml(t("forumModDelete")) + '</button>';
+  }
+  return html + '</article>';
+}
+function renderAdminDetail(){
+  var box = document.getElementById("adminDetail");
+  if(!box) return;
+  var detail = adminState.detail;
+  if(!detail){ box.hidden = true; box.innerHTML = ""; return; }
+  var m = detail.member;
+  box.hidden = false;
+  var html = '<div class="admin-detail-head"><h3>' +
+    escHtml(tf("adminDetailTitle", {name:m.name})) + '</h3>' +
+    adminChipsHTML(m) +
+    '<button type="button" class="btn ghost" data-admin-close-detail>' +
+    escHtml(t("adminCloseDetail")) + '</button></div>' +
+    adminMemberMetaHTML(m);
+  /* 取消 / 恢复会员资格（管理员本人不可取消，二次确认） */
+  html += '<div class="admin-ban-box">';
+  if(m.is_admin){
+    html += '<p class="admin-meta" style="margin:0">' +
+      escHtml(t("adminAdminProtected")) + '</p>';
+  } else if(adminState.confirmBan){
+    var restoring = adminState.confirmBan === "restore";
+    var banBusy = adminState.busy === "ban";
+    html += '<div class="admin-confirm" style="margin-top:0"><p>' +
+      escHtml(tf(restoring ? "adminRestoreConfirm" : "adminBanConfirm",
+                 {name:m.name})) + '</p>' +
+      '<button type="button" class="btn" data-admin-confirm-ban' +
+      (banBusy ? ' disabled' : '') + '>' +
+      escHtml(t(restoring ? "adminRestoreBtn" : "adminBanBtn")) + '</button>' +
+      '<button type="button" class="btn ghost" data-admin-cancel-ban' +
+      (banBusy ? ' disabled' : '') + '>' + escHtml(t("forumCancel")) + '</button></div>';
+  } else if(m.banned){
+    html += '<button type="button" class="btn" data-admin-restore>' +
+      escHtml(t("adminRestoreBtn")) + '</button>';
+  } else {
+    html += '<div class="field"><label for="adminBanReason">' +
+      escHtml(t("adminBanReasonLabel")) + '</label>' +
+      '<input id="adminBanReason" type="text" maxlength="120" autocomplete="off" ' +
+      'placeholder="' + escHtml(t("adminBanReasonPlaceholder")) + '" value="' +
+      escHtml(adminState.banReason) + '"></div>' +
+      '<button type="button" class="btn" data-admin-ban>' +
+      escHtml(t("adminBanBtn")) + '</button>';
+  }
+  html += '</div>';
+  if(adminState.detailLoading){
+    html += '<p class="admin-empty">' + escHtml(t("adminDetailLoading")) + '</p>';
+  } else {
+    html += '<h4 class="admin-posts-heading">' +
+      escHtml(tf("adminPostsHeading", {n:detail.posts.length})) + '</h4>' +
+      (detail.posts.length
+        ? detail.posts.map(function(row){ return adminPostHTML("post", row); }).join("")
+        : '<p class="admin-empty">' + escHtml(t("adminNoPosts")) + '</p>') +
+      '<h4 class="admin-posts-heading">' +
+      escHtml(tf("adminRepliesHeading", {n:detail.replies.length})) + '</h4>' +
+      (detail.replies.length
+        ? detail.replies.map(function(row){ return adminPostHTML("reply", row); }).join("")
+        : '<p class="admin-empty">' + escHtml(t("adminNoReplies")) + '</p>');
+  }
+  box.innerHTML = html;
+}
+function renderAdmin(){
+  syncAdminEntry();
+  var auth = document.getElementById("adminAuthForm");
+  var panel = document.getElementById("adminPanel");
+  if(!auth || !panel) return;
+  auth.hidden = !!adminPassword;
+  panel.hidden = !adminPassword;
+  if(adminPassword){
+    var bannedCount = adminState.members.filter(function(m){ return m.banned; }).length;
+    document.getElementById("adminSummary").innerHTML =
+      escHtml(tf("adminTotal", {total:adminState.total})) +
+      (bannedCount
+        ? ' <span class="banned-count">' +
+          escHtml(tf("adminBannedCount", {n:bannedCount})) + '</span>'
+        : "");
+    adminMsg(adminState.msg, adminState.msgKind);
+    renderAdminDetail();
+    renderAdminList();
+  }
+}
+function loadAdminMembers(){
+  if(!adminPassword) return;
+  adminState.loading = true;
+  renderAdmin();
+  forumRpc("game_admin_list_members", { p_password: adminPassword })
+  .then(function(res){
+    adminState.loading = false;
+    if(!res || res.ok !== true){
+      clearAdminSession();
+      adminAuthMsg(t("forumModWrong"));
+      return;
+    }
+    adminState.members = res.members || [];
+    adminState.total = res.total != null ? res.total : adminState.members.length;
+    adminState.loaded = true;
+    if(adminState.detail){
+      var fresh = adminState.members.filter(function(m){
+        return m.name === adminState.detail.member.name;
+      })[0];
+      if(fresh) adminState.detail.member = fresh;
+    }
+    renderAdmin();
+  }).catch(function(err){
+    adminState.loading = false;
+    renderAdmin();
+    adminMsg(err.rpcMissing ? t("adminNotReady") : t("adminLoadErr"), "err");
+  });
+}
+function openAdmin(){
+  if(!isAdminPlayer()) return;
+  showView("admin");
+  renderAdmin();
+  if(adminPassword) loadAdminMembers();
+  else document.getElementById("adminPassword").focus();
+}
+function openAdminMember(name){
+  var member = adminState.members.filter(function(m){ return m.name === name; })[0];
+  if(!member) return;
+  adminState.selected = name;
+  adminState.detail = { member:member, posts:[], replies:[] };
+  adminState.detailLoading = true;
+  adminState.confirmBan = ""; adminState.confirmDelete = "";
+  adminState.banReason = "";
+  adminMsg("", "");
+  renderAdmin();
+  var box = document.getElementById("adminDetail");
+  if(box && box.scrollIntoView) box.scrollIntoView({block:"start"});
+  forumRpc("game_admin_member_posts", { p_password: adminPassword, p_name: name })
+  .then(function(res){
+    adminState.detailLoading = false;
+    if(!res || res.ok !== true) throw new Error("not-ok");
+    if(adminState.detail && adminState.selected === name){
+      adminState.detail.posts = res.posts || [];
+      adminState.detail.replies = res.replies || [];
+    }
+    renderAdmin();
+  }).catch(function(err){
+    adminState.detailLoading = false;
+    renderAdmin();
+    adminMsg(err.rpcMissing ? t("adminNotReady") : t("adminDetailErr"), "err");
+  });
+}
+function adminSetBanned(banned){
+  var detail = adminState.detail;
+  if(!detail) return;
+  var member = detail.member;
+  adminState.busy = "ban";
+  renderAdminDetail();
+  forumRpc("game_admin_set_banned", {
+    p_password: adminPassword,
+    p_name: member.name,
+    p_banned: banned,
+    p_reason: banned ? (adminState.banReason.trim() || null) : null
+  }).then(function(res){
+    adminState.busy = "";
+    if(!res || res.ok !== true) throw new Error("not-ok");
+    member.banned = banned;
+    member.banned_at = banned ? new Date().toISOString() : null;
+    member.ban_reason = banned ? (adminState.banReason.trim() || null) : null;
+    adminState.confirmBan = ""; adminState.banReason = "";
+    renderAdmin();
+    adminMsg(tf(banned ? "adminBanDone" : "adminRestoreDone",
+                {name:member.name}), "ok");
+    loadAdminMembers(); /* 名单与总数同步刷新 */
+  }).catch(function(err){
+    adminState.busy = "";
+    renderAdminDetail();
+    adminMsg(err.rpcMissing ? t("adminNotReady") : t("adminBanErr"), "err");
+  });
+}
+function adminDeletePost(kind, id){
+  var detail = adminState.detail;
+  if(!detail) return;
+  var key = kind + ":" + id;
+  adminState.busy = key;
+  renderAdminDetail();
+  forumRpc(kind === "post" ? "forum_moderator_delete_post"
+                           : "forum_moderator_delete_reply",
+           { p_password: adminPassword, p_id: id })
+  .then(function(ok){
+    adminState.busy = "";
+    if(ok !== true) throw new Error("not-allowed");
+    if(kind === "post"){
+      detail.posts = detail.posts.filter(function(x){
+        return String(x.id) !== String(id);
+      });
+      detail.member.post_count = Math.max(0, (detail.member.post_count || 1) - 1);
+    } else {
+      detail.replies = detail.replies.filter(function(x){
+        return String(x.id) !== String(id);
+      });
+      detail.member.reply_count = Math.max(0, (detail.member.reply_count || 1) - 1);
+    }
+    adminState.confirmDelete = "";
+    renderAdmin();
+    adminMsg(t("forumDeletedOk"), "ok");
+  }).catch(function(err){
+    adminState.busy = "";
+    renderAdminDetail();
+    adminMsg(err.rpcMissing ? t("forumNotReady") : t("forumDeleteErr"), "err");
+  });
+}
+document.getElementById("homeAdminBtn").addEventListener("click", openAdmin);
+document.getElementById("adminAuthForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!isAdminPlayer()) return;
+  var pwEl = document.getElementById("adminPassword");
+  var pw = pwEl.value;
+  if(!pw){ adminAuthMsg(t("forumModWrong")); pwEl.focus(); return; }
+  var btn = document.getElementById("adminAuthSubmit");
+  btn.disabled = true; btn.textContent = t("forumModVerifying"); adminAuthMsg("");
+  forumRpc("game_admin_check", { p_password: pw }).then(function(ok){
+    btn.disabled = false; btn.textContent = t("forumModVerify");
+    if(ok === true){
+      adminPassword = pw; pwEl.value = "";
+      /* 同一卖家密码顺带开启论坛版主模式，方便配合删帖 */
+      forumModPassword = pw; forumState.moderator = true;
+      adminMsg("", "");
+      loadAdminMembers();
+    } else {
+      adminAuthMsg(t("forumModWrong"));
+      pwEl.focus(); pwEl.select();
+    }
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = t("forumModVerify");
+    adminAuthMsg(err.rpcMissing ? t("adminNotReady") : t("forumModErr"));
+  });
+});
+document.getElementById("adminRefreshBtn").addEventListener("click", loadAdminMembers);
+document.getElementById("adminExitBtn").addEventListener("click", function(){
+  clearAdminSession();
+  showView("home");
+});
+document.getElementById("adminSearch").addEventListener("input", renderAdminList);
+document.getElementById("adminMemberList").addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-admin-member]") : null;
+  if(btn) openAdminMember(btn.getAttribute("data-admin-member"));
+});
+document.getElementById("adminDetail").addEventListener("input", function(e){
+  if(e.target.id === "adminBanReason") adminState.banReason = e.target.value;
+});
+document.getElementById("adminDetail").addEventListener("click", function(e){
+  var closest = function(sel){ return e.target.closest ? e.target.closest(sel) : null; };
+  if(closest("[data-admin-close-detail]")){
+    adminState.detail = null; adminState.selected = "";
+    adminState.confirmBan = ""; adminState.confirmDelete = "";
+    renderAdmin();
+    return;
+  }
+  if(closest("[data-admin-ban]")){
+    adminState.confirmBan = "ban"; renderAdminDetail(); return;
+  }
+  if(closest("[data-admin-restore]")){
+    adminState.confirmBan = "restore"; renderAdminDetail(); return;
+  }
+  if(closest("[data-admin-cancel-ban]")){
+    adminState.confirmBan = ""; renderAdminDetail(); return;
+  }
+  if(closest("[data-admin-confirm-ban]")){
+    adminSetBanned(adminState.confirmBan === "ban"); return;
+  }
+  var del = closest("[data-admin-delete]");
+  if(del){
+    adminState.confirmDelete = del.getAttribute("data-admin-delete");
+    renderAdminDetail(); return;
+  }
+  if(closest("[data-admin-cancel-delete]")){
+    adminState.confirmDelete = ""; renderAdminDetail(); return;
+  }
+  var confirmDel = closest("[data-admin-confirm-delete]");
+  if(confirmDel){
+    var key = confirmDel.getAttribute("data-admin-confirm-delete");
+    var sep = key.indexOf(":");
+    adminDeletePost(key.slice(0, sep), key.slice(sep + 1));
   }
 });
 
@@ -6425,6 +7355,7 @@ function applyLanguage(lang){
   showCourseView();
   renderMap(); renderVault(); refreshHeader();
   renderForum();
+  renderAdmin();
   if(currentView === "catalog" && catalogView){
     if(catalogView.kind === "dynasty") openDynasty(catalogView.id);
     else if(catalogView.kind === "categories") openCategories();
@@ -6467,9 +7398,11 @@ applyLanguage(LANG);
 if(player){
   showView("home");
   setCustomBubble("WelcomeBack", player.name);
+  reportCurrentPlayer(); /* 已登录玩家上报登记；被取消资格会被请出去 */
 } else {
-  openRegister("home");
+  showView("home"); /* 首次访问者直接进主页浏览，不挡在注册页 */
   setCustomBubble("Initial");
+  document.getElementById("shopkeeper").classList.add("collapsed");
 }
 </script>
 </body>
