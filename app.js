@@ -740,7 +740,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       const addr = [buyer.address_street, buyer.address_city, buyer.address_state, buyer.address_postal, buyer.address_country].filter(Boolean).join(", ");
       const bi=$("buyerInfo");
       bi.innerHTML="";
-      const hi=document.createElement("button"); hi.className="btn-secondary"; hi.textContent="Hi, "+buyer.name;
+      const hi=document.createElement("button"); hi.style.cssText="background:none;border:none;padding:4px 2px;font:inherit;cursor:pointer"; hi.textContent="Hi, "+buyer.name;
       const detail=document.createElement("span"); detail.className="hidden";
       detail.textContent=` ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}` + (addr ? ` · ${t("addrLabel")}：${addr}` : "");
       hi.onclick=()=>detail.classList.toggle("hidden");
@@ -1661,56 +1661,99 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   };
   async function loadSellerBuyers() {
     const box = $("sellerBuyers");
-    if (!live) { box.innerHTML = "<p class='msg'>演示模式：买家列表只在正式站可用。</p>"; return; }
-    const { data, error } = await sb.rpc("seller_list_buyers", { p_password: sellerPw });
-    if (error) { box.innerHTML = "<p class='msg'>读取买家失败：" + error.message + "</p>"; return; }
-    if (!data || !data.length) { box.innerHTML = "<p class='msg'>还没有注册买家。</p>"; return; }
-    box.innerHTML = "";
+    if (!live) { box.innerHTML = "<p class='msg'>演示模式：会员列表只在正式站可用。</p>"; return; }
+    let { data, error } = await sb.rpc("seller_list_members", { p_password: sellerPw });
+    let needSql = false;
+    if (error) { // 未跑新 SQL 时回退旧 RPC（无收藏/关注类别）
+      const old = await sb.rpc("seller_list_buyers", { p_password: sellerPw });
+      if (old.error) { box.innerHTML = "<p class='msg'>读取会员失败：" + esc(error.message) + "</p>"; return; }
+      data = old.data; needSql = true;
+    }
+    data = data || [];
     const fmtTime = (v) => v ? new Date(v).toLocaleString() : "";
-    for (const b of data) {
-      const div = document.createElement("div"); div.className = "thread-box";
-      const bids = Array.isArray(b.bids) ? b.bids : [];
-      const viewed = Array.isArray(b.viewed_items) ? b.viewed_items : [];
-      const purchases = Array.isArray(b.purchases) ? b.purchases : [];
-      const chats = Array.isArray(b.chats) ? b.chats : [];
+    const arr = (v) => Array.isArray(v) ? v : [];
+    const catsOf = (b) => [...new Set([...arr(b.favorites).map(x => x.category), ...arr(b.followed_categories)].filter(Boolean))];
+    const now = Date.now(), day = 864e5;
+    const regIn = (n) => data.filter(b => b.registered_at && now - new Date(b.registered_at) <= n * day).length;
+    const allCats = [...new Set(data.flatMap(catsOf))].sort();
+    let filterCat = "", query = "", openId = null;
+    box.innerHTML = `
+      <p><strong>会员总数：${data.length}</strong> · 近 7 天注册 ${regIn(7)} · 近 30 天注册 ${regIn(30)}</p>
+      ${needSql ? "<p class='msg'>收藏/关注类别需先在 Supabase 运行 fix-seller-members.sql 后显示。</p>" : ""}
+      <p class="searchbar"><input type="search" class="memberSearch" placeholder="🔍 搜索会员：名字、编号、邮箱、电话…"></p>
+      <p class="memberCats"></p><div class="memberList"></div><div class="memberDetail"></div>`;
+    const listEl = box.querySelector(".memberList"), detailEl = box.querySelector(".memberDetail"), catsEl = box.querySelector(".memberCats");
+    function renderCats() {
+      catsEl.innerHTML = "";
+      ["", ...allCats].forEach(c => {
+        const n = c ? data.filter(b => catsOf(b).includes(c)).length : data.length;
+        const btn = document.createElement("button"); btn.className = "btn-secondary";
+        btn.textContent = (c || "全部类别") + "（" + n + "）";
+        if (filterCat === c) btn.style.cssText = "background:#7a2e1f;color:#fff";
+        btn.onclick = () => { filterCat = c; renderCats(); renderList(); };
+        catsEl.appendChild(btn); catsEl.appendChild(document.createTextNode(" "));
+      });
+    }
+    function renderList() {
+      const q = query.toLowerCase();
+      const rows = data.filter(b => (!filterCat || catsOf(b).includes(filterCat)) &&
+        (!q || [b.buyer_name, b.email, b.phone, paddleLabel(b.paddle_no || 0)].join(" ").toLowerCase().includes(q)));
+      listEl.innerHTML = rows.length ? "" : "<p class='msg'>没有符合的会员。</p>";
+      for (const b of rows) {
+        const div = document.createElement("div"); div.className = "thread-box"; div.style.cursor = "pointer";
+        const tags = catsOf(b).map(c => `<span class="new-tag">${esc(c)}</span>`).join(" ");
+        div.innerHTML = `<h4>${paddleLabel(b.paddle_no || 0)} ${esc(b.buyer_name || "")} ${tags}</h4>
+          <p class="meta">注册时间：${b.registered_at ? fmtTime(b.registered_at) : "—"} · 收藏 ${arr(b.favorites).length} · 正在出价/购买中 ${arr(b.in_progress).length} · 已购买 ${arr(b.purchases).length} · 出价 ${Number(b.total_bids) || 0} 笔 · 对话 ${arr(b.chats).length} 条</p>
+          <p class="meta">点开查看详情 ▸</p>`;
+        div.onclick = () => { openId = openId === b.buyer_id ? null : b.buyer_id; renderDetail(); };
+        listEl.appendChild(div);
+      }
+    }
+    function section(title, rows, empty) {
+      return `<h4>${title}</h4>` + (rows.length ? `<ul>${rows.join("")}</ul>` : `<p class="meta">${empty}</p>`);
+    }
+    function renderDetail() {
+      const b = data.find(x => x.buyer_id === openId);
+      if (!b) { detailEl.innerHTML = ""; return; }
       const addr = [b.address_street, b.address_city, b.address_state, b.address_postal, b.address_country].filter(Boolean).join(", ");
-      div.innerHTML = `<h4>${paddleLabel(b.paddle_no || 0)} ${esc(b.buyer_name || "")}</h4>
-        <p class="meta">个人信息：${esc(b.email || "")} · ${esc(b.phone || "")}${addr ? " · 地址：" + esc(addr) : ""}</p>
-        <p class="meta">注册时间：${b.registered_at ? fmtTime(b.registered_at) : "（运行 fix-buyer-list.sql 后显示）"}</p>
-        <p class="meta">出价汇总：共 ${Number(b.total_bids) || 0} 笔（待确认 ${Number(b.pending_count) || 0} · 已确认 ${Number(b.confirmed_count) || 0} · 已作废 ${Number(b.void_count) || 0}）${b.max_amount != null ? " · 最高出价 $" + Number(b.max_amount).toLocaleString("en-US") : ""}</p>
-        ${bids.length ? `<p class="meta">出价明细：</p><ul>${bids.map(x => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")} — $${Number(x.amount).toLocaleString("en-US")} · ${statusZhFull[x.status] || x.status} · ${fmtTime(x.created_at)}</li>`).join("")}</ul>` : "<p class='meta'>暂无出价记录。</p>"}
-        <p class="meta">浏览过的藏品（停留超过 3 秒）：</p>
-        ${viewed.length ? `<ul>${viewed.map(x => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")} · 看过 ${Number(x.view_count) || 1} 次 · 最近 ${fmtTime(x.last_viewed_at)}${x.max_dwell_seconds != null ? " · 最长停留 " + Number(x.max_dwell_seconds) + " 秒" : ""}</li>`).join("")}</ul>` : "<p class='meta'>暂无记录。注：浏览记录从本功能上线后开始积累，且只记录登录状态下的浏览；未登录浏览无法归属到具体买家。</p>"}
-        <p class="meta">曾购买过的藏品：</p>
-        ${purchases.length ? `<ul>${purchases.map(x => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")}${x.amount != null ? " — 成交出价 $" + Number(x.amount).toLocaleString("en-US") : ""}</li>`).join("")}</ul>` : "<p class='meta'>暂无。注：藏品标记为已成交后，若该买家是这件藏品出价最高且已确认（confirmed）的买家，或卖家在后台把藏品的成交买家指定为他，会显示在这里。</p>"}
-        <p class="meta">聊天记录：</p>
-        ${chats.length ? `<ul>${chats.map(x => `<li>[${x.sender === "seller" ? "卖家" : "买家"}] ${x.item_no != null ? itemLabel(x.item_no) + " " + esc(x.title || "") : "通用咨询"} · ${fmtTime(x.created_at)}<br>${esc(x.body || "")}</li>`).join("")}</ul>` : "<p class='meta'>暂无聊天记录。</p>"}
-        <label>评分
-          <select class="revRating">
-            <option value="">未评</option>
-            ${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${b.rating === n ? "selected" : ""}>${n} 分</option>`).join("")}
-          </select>
-        </label>
+      const itemLine = (x, extra) => `<li>${itemLabel(x.item_no)} ${esc(x.title || "")}${x.category ? " · " + esc(x.category) : ""}${extra || ""}</li>`;
+      detailEl.innerHTML = `<div class="thread-box">
+        <h3>${paddleLabel(b.paddle_no || 0)} ${esc(b.buyer_name || "")} · 会员详情</h3>
+        <h4>个人信息</h4>
+        <p class="meta">${esc(b.email || "")} · ${esc(b.phone || "")}${addr ? " · 地址：" + esc(addr) : ""}</p>
+        <p class="meta">注册时间：${b.registered_at ? fmtTime(b.registered_at) : "—"}${arr(b.followed_categories).length ? " · 关注类别：" + arr(b.followed_categories).map(esc).join("、") : ""}</p>
+        ${section("正在出价 / 购买中", arr(b.in_progress).map(x => itemLine(x, ` — $${Number(x.amount).toLocaleString("en-US")} · ${statusZhFull[x.status] || x.status}${x.is_highest ? " · 当前最高" : ""}${x.deadline ? " · 截止 " + esc(x.deadline) : ""}`)), "暂无正在进行中的出价。")}
+        ${section("收藏的藏品", arr(b.favorites).map(x => itemLine(x, x.created_at ? " · 收藏于 " + fmtTime(x.created_at) : "")), needSql ? "运行 fix-seller-members.sql 后显示。" : "暂无收藏。")}
+        ${section("购买记录", arr(b.purchases).map(x => itemLine(x, x.amount != null ? " — 成交出价 $" + Number(x.amount).toLocaleString("en-US") : "")), "暂无已完成购买。")}
+        <h4>出价记录</h4>
+        <p class="meta">共 ${Number(b.total_bids) || 0} 笔（待确认 ${Number(b.pending_count) || 0} · 已确认 ${Number(b.confirmed_count) || 0} · 已作废 ${Number(b.void_count) || 0}）${b.max_amount != null ? " · 最高 $" + Number(b.max_amount).toLocaleString("en-US") : ""}</p>
+        ${arr(b.bids).length ? `<ul>${arr(b.bids).map(x => itemLine(x, ` — $${Number(x.amount).toLocaleString("en-US")} · ${statusZhFull[x.status] || x.status} · ${fmtTime(x.created_at)}`)).join("")}</ul>` : "<p class='meta'>暂无出价记录。</p>"}
+        ${section("历史对话记录", arr(b.chats).map(x => `<li>[${x.sender === "seller" ? "卖家" : "买家"}] ${x.item_no != null ? itemLabel(x.item_no) + " " + esc(x.title || "") : "通用咨询"} · ${fmtTime(x.created_at)}<br>${esc(x.body || "")}</li>`), "暂无对话记录。")}
+        ${section("浏览过的藏品（停留超过 3 秒）", arr(b.viewed_items).map(x => itemLine(x, ` · 看过 ${Number(x.view_count) || 1} 次 · 最近 ${fmtTime(x.last_viewed_at)}`)), "暂无记录。")}
+        <label>评分 <select class="revRating"><option value="">未评</option>
+          ${[1,2,3,4,5].map(n => `<option value="${n}" ${b.rating === n ? "selected" : ""}>${n} 分</option>`).join("")}</select></label>
         <label>评价 <textarea class="revComment" rows="2" placeholder="只有你能看到">${esc(b.review_comment || "")}</textarea></label>
         <button class="btn-secondary revSave">保存评价</button> <span class="msg revMsg"></span>
-        <p><button class="btn-secondary pinResetBtn">重置该买家 PIN（买家忘记 PIN 时用）</button> <span class="msg pinResetMsg"></span></p>`;
-      div.querySelector(".pinResetBtn").onclick = async () => {
-        if (!confirm("确定重置这个买家的 PIN？重置前请先核对对方身份。重置后该买家可用邮箱/电话直接登录（免 PIN），再自行设置新 PIN。")) return;
+        <p><button class="btn-secondary pinResetBtn">重置该会员 PIN</button> <span class="msg pinResetMsg"></span></p>
+      </div>`;
+      detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      detailEl.querySelector(".pinResetBtn").onclick = async () => {
+        if (!confirm("确定重置这个会员的 PIN？重置前请先核对对方身份。")) return;
         const { data: r, error: e2 } = await sb.rpc("seller_reset_buyer_pin", { p_password: sellerPw, p_buyer_id: b.buyer_id });
-        div.querySelector(".pinResetMsg").textContent = (e2 || r !== "ok") ? ("重置失败：" + (e2 ? e2.message : r)) : "已重置。请通知买家用邮箱/电话直接登录并设置新 PIN。";
+        detailEl.querySelector(".pinResetMsg").textContent = (e2 || r !== "ok") ? ("重置失败：" + (e2 ? e2.message : r)) : "已重置。请通知会员用邮箱/电话直接登录并设置新 PIN。";
         if (!e2 && r === "ok") loadPinResets();
       };
-      div.querySelector(".revSave").onclick = async () => {
-        const rating = div.querySelector(".revRating").value;
-        const comment = div.querySelector(".revComment").value.trim();
+      detailEl.querySelector(".revSave").onclick = async () => {
+        const rating = detailEl.querySelector(".revRating").value;
         const { data: r, error: e2 } = await sb.rpc("seller_set_buyer_review", {
           p_password: sellerPw, p_buyer_id: b.buyer_id,
-          p_rating: rating === "" ? null : Number(rating), p_comment: comment
+          p_rating: rating === "" ? null : Number(rating), p_comment: detailEl.querySelector(".revComment").value.trim()
         });
-        div.querySelector(".revMsg").textContent = (e2 || r !== "ok") ? ("保存失败：" + (e2 ? e2.message : r)) : "评价已保存。";
+        detailEl.querySelector(".revMsg").textContent = (e2 || r !== "ok") ? ("保存失败：" + (e2 ? e2.message : r)) : "评价已保存。";
       };
-      box.appendChild(div);
     }
+    box.querySelector(".memberSearch").oninput = (e) => { query = e.target.value.trim(); renderList(); };
+    renderCats(); renderList();
   }
 
   // ---------------- 我的出价 / 我的收藏 ----------------
