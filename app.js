@@ -174,7 +174,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const url = itemShareUrl(it);
     const title = itemLabel(it.item_no) + " " + itemTitle(it) + " · 华工锦集";
     if (navigator.share) {
-      try { await navigator.share({ title, text: title + " · " + t("refPrice") + fmt(it.reference_price), url }); return; }
+      try { await navigator.share({ title, text: title + " · " + t("refPrice") + fmt(it.reference_price) + "\n" + url, url }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
     const ok = await copyText(url);
