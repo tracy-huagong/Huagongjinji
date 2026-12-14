@@ -740,7 +740,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
       const addr = [buyer.address_street, buyer.address_city, buyer.address_state, buyer.address_postal, buyer.address_country].filter(Boolean).join(", ");
       const bi=$("buyerInfo");
       bi.innerHTML="";
-      const hi=document.createElement("button"); hi.style.cssText="background:none;border:none;padding:4px 2px;font:inherit;cursor:pointer"; hi.textContent="Hi, "+buyer.name;
+      const hi=document.createElement("button"); hi.style.cssText="background:none;border:none;color:#3a2a1a;padding:4px 2px;font:inherit;cursor:pointer"; hi.textContent="Hi, "+buyer.name;
       const detail=document.createElement("span"); detail.className="hidden";
       detail.textContent=` ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}` + (addr ? ` · ${t("addrLabel")}：${addr}` : "");
       hi.onclick=()=>detail.classList.toggle("hidden");
