@@ -727,14 +727,24 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const has = !!buyer;
     // 语言切换按钮排在注册按钮前面；登录后 authBar 隐藏，把按钮移到 userBar 最前面，保证登录后也能切换
     const lt = $("langToggle");
-    if (lt) { const host = has ? $("userBar") : $("authBar"); if (host && lt.parentElement !== host) host.prepend(lt); }
-    $("authBar").classList.toggle("hidden", has);
+    if (lt) { const host = $("authBar"); if (host && lt.parentElement !== host) host.prepend(lt); }
+    $("authBar").classList.toggle("hidden", false);
+    const reg=$("openRegBtn"), log=$("openLoginBtn");
+    if(reg) reg.classList.toggle("hidden", has);
+    if(log) log.classList.toggle("hidden", has);
+    ["openEditInfoBtn","logoutBuyer"].forEach(id=>{const b=$(id); if(b){ if(has){$("authBar").appendChild(b);} else {$("userBar").appendChild(b);} }});
     $("userBar").classList.toggle("hidden", !has); const uc=$("userCard"); if(uc) uc.classList.toggle("hidden", !has);
     $("buyerBox").classList.toggle("hidden", !has);
     $("pinBox").classList.toggle("hidden", !(has && !buyer.pin_set));
     if (has) {
       const addr = [buyer.address_street, buyer.address_city, buyer.address_state, buyer.address_postal, buyer.address_country].filter(Boolean).join(", ");
-      $("buyerInfo").textContent = `${buyer.name} · ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}` + (addr ? ` · ${t("addrLabel")}：${addr}` : "");
+      const bi=$("buyerInfo");
+      bi.innerHTML="";
+      const hi=document.createElement("button"); hi.className="btn-secondary"; hi.textContent="Hi, "+buyer.name;
+      const detail=document.createElement("span"); detail.className="hidden";
+      detail.textContent=` ${paddleLabel(buyer.paddle_no)} · ${buyer.email} · ${buyer.phone}` + (addr ? ` · ${t("addrLabel")}：${addr}` : "");
+      hi.onclick=()=>detail.classList.toggle("hidden");
+      bi.appendChild(hi); bi.appendChild(detail);
     }
   }
   function setBuyer(b) { buyer = b; localStorage.setItem("hgj_buyer", JSON.stringify(b)); closeModal("regModal"); closeModal("loginModal"); showBuyer(); loadMyFavs(); renderReviews(); loadMySubs(); }
