@@ -2311,7 +2311,7 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
     const isIOS = /iphone|ipad|ipod/i.test(ua);
     const isAndroid = /android/i.test(ua);
     if (!isIOS && !isAndroid && !deferredInstallPrompt) return;
-    $("installText").textContent = lang === "en" ? "Add Huagong Jinji to your home screen — open it like an app." : "把「华工锦集」放到手机桌面，下次点图标直接打开。";
+    $("installText").textContent = "";
     const btn = $("installBtn");
     if (isIOS) {
       btn.textContent = lang === "en" ? "Add to Home Screen" : "加到主屏幕";
