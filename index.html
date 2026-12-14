@@ -163,10 +163,12 @@
       <div id="soldGrid" class="grid"></div>
     </div>
     <div id="museumSection">
-      <h3 data-i18n="museumTitle">华工锦集博物馆</h3>
-      <p class="meta" id="museumOverview"></p>
-      <div id="museumCats" class="museum-cats"></div>
-      <div id="museumGrid" class="grid"></div>
+      <button id="museumToggle" type="button" aria-expanded="false"><span data-i18n="museumTitle">华工锦集博物馆</span><span id="museumArrow">▾</span></button>
+      <div id="museumBody" class="hidden">
+        <p class="meta" id="museumOverview"></p>
+        <div id="museumCats" class="museum-cats"></div>
+        <div id="museumGrid" class="grid"></div>
+      </div>
     </div>
   </section>
 

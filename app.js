@@ -511,6 +511,16 @@ if (document.addEventListener) document.addEventListener("click", (e) => {
   // 四大分类框框同仕途雅玩：织物 / 瓷器 / 玉器 / 杂项，映射现有类别：
   // 服饰·配饰·织绣 -> 织物；瓷器 -> 瓷器；玉器 -> 玉器；书画·文玩杂项·其他/未分类 -> 杂项。
   let museumFilter = "all";
+  let museumOpen = false;
+  function syncMuseumToggle() {
+    const btn = $("museumToggle"), body = $("museumBody"), arrow = $("museumArrow");
+    if (!btn || !body) return;
+    body.classList.toggle("hidden", !museumOpen);
+    btn.setAttribute("aria-expanded", museumOpen ? "true" : "false");
+    if (arrow) arrow.textContent = museumOpen ? "▴" : "▾";
+  }
+  if ($("museumToggle")) $("museumToggle").onclick = () => { museumOpen = !museumOpen; syncMuseumToggle(); if (museumOpen) renderMuseum(); };
+  syncMuseumToggle();
   function museumCatOf(it) {
     const c = (it.category || "").trim();
     if (["服饰", "配饰", "织绣", "织物"].includes(c)) return "textile";
