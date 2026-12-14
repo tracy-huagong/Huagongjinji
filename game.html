@@ -715,6 +715,25 @@
     text-decoration:underline;word-break:break-all}
   .forum-link-hint{color:var(--ink-soft);font-size:13px;margin:-4px 0 14px}
   .reply-form .forum-link-hint{margin:0}
+  /* 论坛发照片：添加照片按钮 + 预览缩略图 */
+  .forum-photo-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+  .reply-form .forum-photo-row{margin:0}
+  .forum-photo-btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);
+    border:1.5px solid var(--line);border-radius:999px;padding:9px 17px;min-height:2.75rem;
+    font:inherit;font-weight:700;font-size:15px;color:var(--vermilion);cursor:pointer;
+    transition:border-color .15s}
+  .forum-photo-btn:hover{border-color:var(--gold)}
+  .forum-photo-btn svg{flex:none}
+  .forum-photo-previews{display:flex;flex-wrap:wrap;gap:10px}
+  .forum-photo-previews:empty{display:none}
+  .forum-photo-thumb{position:relative;width:88px;height:88px;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel2)}
+  .forum-photo-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+  .forum-photo-status{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;text-align:center;
+    background:rgba(38,28,18,.72);color:#fff7e8;font-size:12px;font-weight:700}
+  .forum-photo-remove{position:absolute;top:5px;right:5px;width:26px;height:26px;border:0;
+    border-radius:50%;background:rgba(38,28,18,.72);color:#fff7e8;font-size:16px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -1031,11 +1050,16 @@
         <textarea id="forumPostBody" rows="4" maxlength="2000"
                   placeholder="把你的看法、疑问或者收藏心得写下来，大家一起聊。" data-i18n-placeholder="forumBodyPlaceholder"></textarea>
       </div>
-      <p class="forum-link-hint" data-i18n="forumLinkHint">可以粘贴链接一起讨论：图片链接（.jpg / .png 等）会直接显示图片，普通链接可以点开。回帖也一样。</p>
+      <div class="forum-photo-row">
+        <button type="button" class="forum-photo-btn" id="forumAddPhotoBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h2.6L9 5h6l2.4 3H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span data-i18n="forumAddPhoto">添加照片</span></button>
+        <div class="forum-photo-previews" id="forumPhotoPreviews"></div>
+      </div>
+      <p class="forum-link-hint" data-i18n="forumLinkHint">点「添加照片」从相册选图，或把照片直接粘贴到内容框里；也可以粘贴链接：图片链接会直接显示图片，普通链接可以点开。回帖也一样。</p>
       <button type="submit" class="btn" id="forumSubmitBtn" data-i18n="forumSubmit">发帖</button>
       <p class="forum-msg" id="forumMsg" role="status"></p>
     </form>
 
+    <input type="file" id="forumPhotoInput" accept="image/*" multiple hidden>
     <div id="forumList" aria-live="polite"></div>
   </div>
 
@@ -1126,14 +1150,20 @@ zh:{
   editProfileTitle:"修改个人信息", editProfileSub:"游戏名 · email · 电话，进度官衔不变",
   forumBoxTitle:"雅玩论坛", forumBoxSub:"明清八个版块，发帖讨论、回帖",
   forumTitle:"雅玩论坛",
-  forumIntro:"明代、清代分开，织物、瓷器、玉器、杂项各一个版块，一共八个。发帖自动带上你的游戏名和发帖时的官衔，头像也按官衔显示。发帖、回帖都可以粘贴链接：图片链接直接显示图片，普通链接可以点开，大家互相回复讨论。",
+  forumIntro:"明代、清代分开，织物、瓷器、玉器、杂项各一个版块，一共八个。发帖自动带上你的游戏名和发帖时的官衔，头像也按官衔显示。发帖、回帖都可以发照片（点「添加照片」选图，或直接粘贴照片）和链接：图片直接显示，普通链接可以点开，大家互相回复讨论。",
   forumDynastyAria:"朝代", forumTabsAria:"论坛版块", forumMing:"明代", forumQing:"清代",
   forumBoardTitle:"{dyn} · {cat}", forumBoardSub:"{count} 篇帖子 · 最新在最上面",
   forumComposerTitle:"在「{dyn} · {cat}」发帖",
   forumAs:"以 <b>{name}</b> 的名义发帖 · 当前官衔「{rank}」",
   forumTitleLabel:"标题 *", forumTitlePlaceholder:"比如：这块妆花缎的金线是织的还是绣的？",
-  forumBodyLabel:"内容 *", forumBodyPlaceholder:"把你的看法、疑问或者收藏心得写下来，也可以粘贴图片链接或普通链接，大家一起聊。",
-  forumLinkHint:"可以粘贴链接一起讨论：图片链接（.jpg / .png 等）会直接显示图片，普通链接可以点开。回帖也一样。", forumImageAlt:"帖子里的图片",
+  forumBodyLabel:"内容 *", forumBodyPlaceholder:"把你的看法、疑问或者收藏心得写下来，也可以直接粘贴照片或链接，大家一起聊。",
+  forumLinkHint:"点「添加照片」从相册选图，或把照片直接粘贴到内容框里；也可以粘贴链接：图片链接会直接显示图片，普通链接可以点开。回帖也一样。", forumImageAlt:"帖子里的图片",
+  forumAddPhoto:"添加照片", forumPhotoUploading:"上传中…", forumPhotoFailed:"没传上",
+  forumPhotoErr:"这张照片没传上去，点 × 去掉它，再试一次。",
+  forumPhotoTooBig:"这张照片太大了，换一张小一点的。",
+  forumPhotoTypeErr:"这张照片的格式打不开，换 JPG 或 PNG 再试。",
+  forumPhotoMax:"一次最多发 {n} 张照片。", forumPhotoWait:"照片还在上传，等传完再发。",
+  forumRemovePhoto:"移除这张照片",
   forumSubmit:"发帖", forumPosting:"发帖中…",
   forumErrTitle:"先给帖子起个标题吧。", forumErrBody:"内容还没写，写两句再发。",
   forumPosted:"✓ 帖子发好了，就在下面。",
@@ -1145,7 +1175,7 @@ zh:{
   forumPostErr:"这帖没发出去，稍后再试一次。",
   forumReplies:"回帖（{count}）", forumReplyShow:"看回帖（{count}）▾", forumReplyHide:"收起回帖 ▴",
   forumNoReplies:"还没有回帖，来接第一句。",
-  forumReplyPlaceholder:"回一句：你的看法、补充或者疑问，也可以粘贴图片链接…",
+  forumReplyPlaceholder:"回一句：你的看法、补充或者疑问，也可以粘贴照片或链接…",
   forumReplySubmit:"回帖", forumReplying:"回帖中…",
   forumErrReply:"回帖内容还没写。",
   forumReplyErr:"这条回帖没发出去，稍后再试一次。",
@@ -1301,14 +1331,20 @@ en:{
   editProfileTitle:"Edit Profile", editProfileSub:"Game name · email · phone — rank & progress unchanged",
   forumBoxTitle:"Yawan Forum", forumBoxSub:"Eight Ming & Qing boards — post & reply",
   forumTitle:"Yawan Forum",
-  forumIntro:"Ming and Qing are kept apart, each with its own Textiles, Porcelain, Jade and Miscellaneous boards — eight in all. Posts automatically carry your game name and your rank at the time of posting, with the matching rank avatar. Posts and replies can include links: image links show the picture right in the thread, and ordinary links are clickable.",
+  forumIntro:"Ming and Qing are kept apart, each with its own Textiles, Porcelain, Jade and Miscellaneous boards — eight in all. Posts automatically carry your game name and your rank at the time of posting, with the matching rank avatar. Posts and replies can include photos (tap “Add photo” or paste one in) and links: pictures show right in the thread, and ordinary links are clickable.",
   forumDynastyAria:"Dynasty", forumTabsAria:"Forum boards", forumMing:"Ming", forumQing:"Qing",
   forumBoardTitle:"{dyn} · {cat}", forumBoardSub:"{count} posts · newest first",
   forumComposerTitle:"Post in “{dyn} · {cat}”",
   forumAs:"Posting as <b>{name}</b> · current rank {rank}",
   forumTitleLabel:"Title *", forumTitlePlaceholder:"e.g. Is the gold thread in this zhuanghua satin woven or embroidered?",
-  forumBodyLabel:"Post *", forumBodyPlaceholder:"Share your view, a question, or a collecting note — image links and ordinary links are welcome too.",
-  forumLinkHint:"Links are welcome: an image link (.jpg / .png etc.) shows the picture right here, and ordinary links are clickable. Replies work the same way.", forumImageAlt:"Image in this post",
+  forumBodyLabel:"Post *", forumBodyPlaceholder:"Share your view, a question, or a collecting note — you can also paste a photo or a link right in.",
+  forumLinkHint:"Tap “Add photo” to pick from your album, or paste a photo straight into the box. Links work too: image links show the picture, ordinary links are clickable. Replies work the same way.", forumImageAlt:"Image in this post",
+  forumAddPhoto:"Add photo", forumPhotoUploading:"Uploading…", forumPhotoFailed:"Failed",
+  forumPhotoErr:"That photo didn't upload — tap × to remove it and try again.",
+  forumPhotoTooBig:"That photo is too large — try a smaller one.",
+  forumPhotoTypeErr:"That photo format can't be opened — try a JPG or PNG.",
+  forumPhotoMax:"Up to {n} photos at a time.", forumPhotoWait:"Photos are still uploading — wait for them to finish, then post.",
+  forumRemovePhoto:"Remove this photo",
   forumSubmit:"Post", forumPosting:"Posting…",
   forumErrTitle:"Please give your post a title first.", forumErrBody:"Your post is still empty — write a line or two, then post.",
   forumPosted:"✓ Posted — it's right below.",
@@ -1320,7 +1356,7 @@ en:{
   forumPostErr:"That post didn't go through — please try again in a moment.",
   forumReplies:"Replies ({count})", forumReplyShow:"See replies ({count}) ▾", forumReplyHide:"Hide replies ▴",
   forumNoReplies:"No replies yet — be the first to answer.",
-  forumReplyPlaceholder:"Reply with your view, an addition, or a question — image links welcome…",
+  forumReplyPlaceholder:"Reply with your view, an addition, or a question — photos and links welcome…",
   forumReplySubmit:"Reply", forumReplying:"Replying…",
   forumErrReply:"Your reply is still empty.",
   forumReplyErr:"That reply didn't go through — please try again in a moment.",
@@ -4648,7 +4684,8 @@ var FORUM_CATS = [
   {key:"misc",      zh:"杂项", en:"Miscellaneous", char:"杂"}
 ];
 var forumState = { dynasty:"ming", category:"fabric", posts:[], replies:{},
-                   openReplies:{}, loaded:false, unavailable:false, loading:false };
+                   openReplies:{}, replyDrafts:{}, replyMsgs:{},
+                   loaded:false, unavailable:false, loading:false };
 function forumBoardKey(){ return forumState.dynasty + "-" + forumState.category; }
 function forumDynName(){ return t(forumState.dynasty === "ming" ? "forumMing" : "forumQing"); }
 function forumCatName(){
@@ -4760,6 +4797,184 @@ function forumMsg(text, kind){
   el.textContent = text || "";
   el.className = "forum-msg" + (text ? " show " + (kind || "") : "");
 }
+/* ---- 论坛照片：选图 / 粘贴 -> 上传到 Supabase Storage bucket items 的 forum/ 前缀，
+   成功后把公开链接以图片形式附在帖子正文末尾，显示走 forumRichHTML ---- */
+var FORUM_PHOTO_MAX = 6;
+var forumPhotos = { composer:[], replies:{} };
+var forumPhotoTarget = "composer"; /* 隐藏 file input 当前服务于发帖框还是某条回帖 */
+function forumPhotoList(key){
+  if(key === "composer") return forumPhotos.composer;
+  if(!forumPhotos.replies[key]) forumPhotos.replies[key] = [];
+  return forumPhotos.replies[key];
+}
+function forumPhotosUploading(key){
+  return forumPhotoList(key).some(function(x){ return x.status === "uploading"; });
+}
+function forumPhotoUrls(key){
+  return forumPhotoList(key).filter(function(x){ return x.status === "done"; })
+    .map(function(x){ return x.url; });
+}
+function forumBodyWithPhotos(body, key){
+  var md = forumPhotoUrls(key).map(function(u){ return "![](" + u + ")"; }).join("\n");
+  return body && md ? body + "\n\n" + md : (body || md);
+}
+function forumClearPhotos(key){
+  forumPhotoList(key).forEach(function(x){
+    if(x.previewUrl) try{ URL.revokeObjectURL(x.previewUrl); }catch(e){}
+  });
+  if(key === "composer") forumPhotos.composer = [];
+  else forumPhotos.replies[key] = [];
+}
+function forumPhotoPreviewsHTML(key){
+  return forumPhotoList(key).map(function(x){
+    var status = x.status === "uploading"
+      ? '<span class="forum-photo-status">' + escHtml(t("forumPhotoUploading")) + '</span>'
+      : x.status === "error"
+      ? '<span class="forum-photo-status">' + escHtml(t("forumPhotoFailed")) + '</span>' : "";
+    return '<span class="forum-photo-thumb"><img src="' + escHtml(x.previewUrl || x.url) +
+      '" alt="' + escHtml(t("forumImageAlt")) + '">' + status +
+      '<button type="button" class="forum-photo-remove" data-photo-remove="' + escHtml(x.id) +
+      '" data-photo-key="' + escHtml(key) + '" aria-label="' + escHtml(t("forumRemovePhoto")) +
+      '">×</button></span>';
+  }).join("");
+}
+function renderForumPhotoPreviews(key){
+  if(key === "composer"){
+    document.getElementById("forumPhotoPreviews").innerHTML = forumPhotoPreviewsHTML("composer");
+    var btn = document.getElementById("forumSubmitBtn");
+    if(btn.textContent === t("forumSubmit")) btn.disabled = forumPhotosUploading("composer");
+  } else {
+    renderForumList(); /* 回帖草稿在 renderForumList 里先存后填，不会丢 */
+  }
+}
+function forumPhotoMsg(key, text){
+  if(key === "composer"){ forumMsg(text, "err"); return; }
+  forumState.replyMsgs[key] = text;
+  renderForumList();
+}
+/* 手机照片先在浏览器里缩小转 JPG 再传：省流量，也把 HEIC 等格式统一掉 */
+function forumPreparePhoto(file){
+  return new Promise(function(resolve, reject){
+    if(file.size > 25 * 1024 * 1024){ reject(new Error("tooBig")); return; }
+    if(file.type === "image/gif"){
+      if(file.size > 8 * 1024 * 1024){ reject(new Error("tooBig")); return; }
+      resolve({blob:file, ext:"gif", type:"image/gif"}); return;
+    }
+    var fallback = function(){
+      var map = {"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp"};
+      if(map[file.type] && file.size <= 10 * 1024 * 1024)
+        resolve({blob:file, ext:map[file.type], type:file.type});
+      else reject(new Error("typeErr"));
+    };
+    var draw = function(src, w, h){
+      var scale = Math.min(1, 1600 / Math.max(w, h));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      canvas.getContext("2d").drawImage(src, 0, 0, canvas.width, canvas.height);
+      if(canvas.toBlob){
+        canvas.toBlob(function(blob){
+          if(blob) resolve({blob:blob, ext:"jpg", type:"image/jpeg"});
+          else fallback();
+        }, "image/jpeg", 0.85);
+      } else fallback();
+    };
+    if(window.createImageBitmap){
+      var opts;
+      try{ opts = {imageOrientation:"from-image"}; }catch(e){}
+      createImageBitmap(file, opts).then(function(bmp){
+        draw(bmp, bmp.width, bmp.height);
+        if(bmp.close) bmp.close();
+      }).catch(function(){
+        createImageBitmap(file).then(function(bmp){
+          draw(bmp, bmp.width, bmp.height);
+          if(bmp.close) bmp.close();
+        }).catch(fallback);
+      });
+    } else {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){ draw(img, img.naturalWidth, img.naturalHeight);
+                               URL.revokeObjectURL(url); };
+      img.onerror = function(){ URL.revokeObjectURL(url); fallback(); };
+      img.src = url;
+    }
+  });
+}
+function forumUploadPhoto(file){
+  return forumPreparePhoto(file).then(function(prep){
+    var path = "forum/" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2, 10) + "." + prep.ext;
+    return fetch(FORUM_SUPABASE_URL + "/storage/v1/object/items/" + path, {
+      method:"POST",
+      headers:{
+        "apikey": FORUM_SUPABASE_KEY,
+        "Authorization": "Bearer " + FORUM_SUPABASE_KEY,
+        "Content-Type": prep.type,
+        "x-upsert": "false"
+      },
+      body: prep.blob
+    }).then(function(res){
+      if(!res.ok) throw new Error("upload " + res.status);
+      return FORUM_SUPABASE_URL + "/storage/v1/object/public/items/" + path;
+    });
+  });
+}
+function addForumPhotos(key, files){
+  var imgs = Array.prototype.filter.call(files || [], function(f){
+    return f && (/^image\//.test(f.type) || /\.(?:heic|heif)$/i.test(f.name || ""));
+  });
+  if(!imgs.length) return;
+  var list = forumPhotoList(key);
+  var room = FORUM_PHOTO_MAX - list.length;
+  if(room <= 0){ forumPhotoMsg(key, tf("forumPhotoMax", {n:FORUM_PHOTO_MAX})); return; }
+  if(imgs.length > room){
+    imgs = imgs.slice(0, room);
+    forumPhotoMsg(key, tf("forumPhotoMax", {n:FORUM_PHOTO_MAX}));
+  }
+  imgs.forEach(function(file){
+    var item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+                 status:"uploading", url:"", previewUrl:"" };
+    try{ item.previewUrl = URL.createObjectURL(file); }catch(e){}
+    list.push(item);
+    forumUploadPhoto(file).then(function(url){
+      item.status = "done"; item.url = url;
+      renderForumPhotoPreviews(key);
+    }).catch(function(err){
+      item.status = "error";
+      renderForumPhotoPreviews(key);
+      forumPhotoMsg(key, err && err.message === "tooBig" ? t("forumPhotoTooBig")
+        : err && err.message === "typeErr" ? t("forumPhotoTypeErr")
+        : t("forumPhotoErr"));
+    });
+  });
+  renderForumPhotoPreviews(key);
+}
+/* 粘贴：剪贴板里有图片就当照片发；同时有文字则把文字照常插入光标处 */
+function forumPastePhotos(e, key){
+  var cd = e.clipboardData;
+  if(!cd) return;
+  var files = [];
+  if(cd.files && cd.files.length) files = Array.prototype.slice.call(cd.files);
+  else if(cd.items){
+    Array.prototype.forEach.call(cd.items, function(it){
+      if(it.kind === "file"){ var f = it.getAsFile(); if(f) files.push(f); }
+    });
+  }
+  files = files.filter(function(f){ return /^image\//.test(f.type); });
+  if(!files.length) return; /* 纯文字粘贴走浏览器默认 */
+  e.preventDefault();
+  var text = cd.getData ? cd.getData("text/plain") : "";
+  var el = e.target;
+  if(text && el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT") &&
+     typeof el.selectionStart === "number"){
+    el.setRangeText(text, el.selectionStart, el.selectionEnd, "end");
+    el.dispatchEvent(new Event("input", {bubbles:true}));
+  }
+  addForumPhotos(key, files);
+}
+var FORUM_CAMERA_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" ' +
+  'stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4 8h2.6L9 5h6l2.4 3H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 function renderForumChrome(){
   document.getElementById("forumDynMing").setAttribute("aria-pressed", forumState.dynasty === "ming");
   document.getElementById("forumDynQing").setAttribute("aria-pressed", forumState.dynasty === "qing");
@@ -4780,9 +4995,15 @@ function renderForumChrome(){
     '<span>' + tf("forumAs", {name:escHtml(player ? player.name : ""), rank:escHtml(rank.name)}) + '</span>';
   document.getElementById("forumNotice").hidden = !forumState.unavailable;
   document.getElementById("forumComposer").hidden = forumState.unavailable;
+  renderForumPhotoPreviews("composer");
 }
 function renderForumList(){
   var list = document.getElementById("forumList");
+  /* 重绘前先把正在写的回帖存下来（传照片、切语言都不会丢草稿） */
+  Array.prototype.forEach.call(list.querySelectorAll("[data-reply-form]"), function(form){
+    var area = form.querySelector("textarea");
+    if(area) forumState.replyDrafts[form.getAttribute("data-reply-form")] = area.value;
+  });
   if(forumState.unavailable){ list.innerHTML = ""; return; }
   if(forumState.loading){
     list.innerHTML = '<p class="forum-status">' + escHtml(t("forumLoading")) + '</p>';
@@ -4815,10 +5036,18 @@ function renderForumList(){
         '</div>' +
         '<form class="reply-form" data-reply-form="' + escHtml(post.id) + '">' +
         '<textarea rows="3" maxlength="1000" placeholder="' + escHtml(t("forumReplyPlaceholder")) + '"' +
-        ' aria-label="' + escHtml(t("forumReplySubmit")) + '"></textarea>' +
+        ' aria-label="' + escHtml(t("forumReplySubmit")) + '">' +
+        escHtml(forumState.replyDrafts[post.id] || "") + '</textarea>' +
+        '<div class="forum-photo-row">' +
+        '<button type="button" class="forum-photo-btn" data-photo-add="' + escHtml(post.id) + '">' +
+        FORUM_CAMERA_SVG + '<span>' + escHtml(t("forumAddPhoto")) + '</span></button>' +
+        '<div class="forum-photo-previews">' + forumPhotoPreviewsHTML(post.id) + '</div></div>' +
         '<p class="forum-link-hint">' + escHtml(t("forumLinkHint")) + '</p>' +
-        '<div class="row"><button type="submit" class="btn">' + escHtml(t("forumReplySubmit")) + '</button>' +
-        '<span class="forum-msg" role="status"></span></div></form>';
+        '<div class="row"><button type="submit" class="btn"' +
+        (forumPhotosUploading(post.id) ? ' disabled' : '') + '>' +
+        escHtml(t("forumReplySubmit")) + '</button>' +
+        '<span class="forum-msg' + (forumState.replyMsgs[post.id] ? ' show err' : '') +
+        '" role="status">' + escHtml(forumState.replyMsgs[post.id] || "") + '</span></div></form>';
     }
     return html + '</div></article>';
   }).join("");
@@ -4880,19 +5109,23 @@ document.getElementById("forumComposer").addEventListener("submit", function(e){
   var bodyEl = document.getElementById("forumPostBody");
   var title = titleEl.value.trim(), body = bodyEl.value.trim();
   if(!title){ forumMsg(t("forumErrTitle"), "err"); titleEl.focus(); return; }
-  if(!body){ forumMsg(t("forumErrBody"), "err"); bodyEl.focus(); return; }
+  if(forumPhotosUploading("composer")){ forumMsg(t("forumPhotoWait"), "err"); return; }
+  if(!body && !forumPhotoUrls("composer").length){
+    forumMsg(t("forumErrBody"), "err"); bodyEl.focus(); return;
+  }
   var btn = document.getElementById("forumSubmitBtn");
   btn.disabled = true; btn.textContent = t("forumPosting"); forumMsg("");
   forumFetch("game_forum_posts", {
     method:"POST",
     body: JSON.stringify({
-      category: forumBoardKey(), title:title, body:body,
+      category: forumBoardKey(), title:title, body:forumBodyWithPhotos(body, "composer"),
       author_name: player.name,
       author_rank: RANKS[rankIndex(totalCredits())].name
     })
   }).then(function(rows){
     btn.disabled = false; btn.textContent = t("forumSubmit");
     titleEl.value = ""; bodyEl.value = "";
+    forumClearPhotos("composer"); renderForumPhotoPreviews("composer");
     if(rows && rows[0]){
       forumState.posts.unshift(rows[0]);
       forumState.replies[rows[0].id] = forumState.replies[rows[0].id] || [];
@@ -4914,6 +5147,14 @@ document.getElementById("forumList").addEventListener("error", function(e){
   }
 }, true);
 document.getElementById("forumList").addEventListener("click", function(e){
+  var addBtn = e.target.closest ? e.target.closest("[data-photo-add]") : null;
+  if(addBtn){
+    forumPhotoTarget = addBtn.getAttribute("data-photo-add");
+    document.getElementById("forumPhotoInput").click();
+    return;
+  }
+  var rmBtn = e.target.closest ? e.target.closest("[data-photo-remove]") : null;
+  if(rmBtn){ forumRemovePhoto(rmBtn); return; }
   var btn = e.target.closest ? e.target.closest("[data-reply-toggle]") : null;
   if(!btn) return;
   var id = btn.getAttribute("data-reply-toggle");
@@ -4928,7 +5169,12 @@ document.getElementById("forumList").addEventListener("submit", function(e){
   var area = form.querySelector("textarea");
   var msg = form.querySelector(".forum-msg");
   var body = area.value.trim();
-  if(!body){
+  if(forumPhotosUploading(postId)){
+    msg.textContent = t("forumPhotoWait");
+    msg.className = "forum-msg show err";
+    return;
+  }
+  if(!body && !forumPhotoUrls(postId).length){
     msg.textContent = t("forumErrReply");
     msg.className = "forum-msg show err";
     area.focus(); return;
@@ -4938,11 +5184,14 @@ document.getElementById("forumList").addEventListener("submit", function(e){
   forumFetch("game_forum_replies", {
     method:"POST",
     body: JSON.stringify({
-      post_id: postId, body:body,
+      post_id: postId, body:forumBodyWithPhotos(body, postId),
       author_name: player.name,
       author_rank: RANKS[rankIndex(totalCredits())].name
     })
   }).then(function(rows){
+    forumClearPhotos(postId);
+    delete forumState.replyDrafts[postId];
+    delete forumState.replyMsgs[postId];
     if(rows && rows[0]){
       if(!forumState.replies[postId]) forumState.replies[postId] = [];
       forumState.replies[postId].push(rows[0]);
@@ -4954,6 +5203,45 @@ document.getElementById("forumList").addEventListener("submit", function(e){
     if(err.tableMissing){ forumState.unavailable = true; renderForum(); }
     else { msg.textContent = t("forumReplyErr"); msg.className = "forum-msg show err"; }
   });
+});
+
+/* ---- 发照片：按钮选图、粘贴照片、移除预览 ---- */
+function forumRemovePhoto(btn){
+  var key = btn.getAttribute("data-photo-key");
+  var id = btn.getAttribute("data-photo-remove");
+  var list = forumPhotoList(key);
+  for(var i=0;i<list.length;i++){
+    if(list[i].id === id){
+      if(list[i].previewUrl) try{ URL.revokeObjectURL(list[i].previewUrl); }catch(e){}
+      list.splice(i, 1);
+      break;
+    }
+  }
+  renderForumPhotoPreviews(key);
+}
+document.getElementById("forumAddPhotoBtn").addEventListener("click", function(){
+  forumPhotoTarget = "composer";
+  document.getElementById("forumPhotoInput").click();
+});
+document.getElementById("forumPhotoInput").addEventListener("change", function(){
+  addForumPhotos(forumPhotoTarget, this.files);
+  this.value = "";
+});
+document.getElementById("forumComposer").addEventListener("click", function(e){
+  var rmBtn = e.target.closest ? e.target.closest("[data-photo-remove]") : null;
+  if(rmBtn) forumRemovePhoto(rmBtn);
+});
+document.getElementById("forumComposer").addEventListener("paste", function(e){
+  forumPastePhotos(e, "composer");
+});
+document.getElementById("forumList").addEventListener("paste", function(e){
+  var form = e.target.closest ? e.target.closest("[data-reply-form]") : null;
+  if(form) forumPastePhotos(e, form.getAttribute("data-reply-form"));
+});
+document.getElementById("forumList").addEventListener("input", function(e){
+  var form = e.target.closest ? e.target.closest("[data-reply-form]") : null;
+  if(form && e.target.tagName === "TEXTAREA")
+    forumState.replyDrafts[form.getAttribute("data-reply-form")] = e.target.value;
 });
 
 /* ---------------- apply language everywhere, in place ---------------- */
