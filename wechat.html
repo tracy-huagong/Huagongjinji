@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>华工锦集 · 仕途雅玩</title>
+<meta name="description" content="华工锦集一口价拍卖 · 仕途雅玩边玩边学，升官发财">
+<meta property="og:title" content="华工锦集 · 仕途雅玩">
+<meta property="og:description" content="中国古董一口价拍卖，不收买家佣金；明清古董边玩边学。">
+<meta property="og:image" content="https://huagongjinji.vercel.app/image.jpeg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f7f2e9;color:#2b2118;padding-bottom:env(safe-area-inset-bottom)}
+header{background:#7a1f1f;color:#f5e6c8;text-align:center;padding:22px 16px 18px}
+header h1{margin:0;font-size:26px;letter-spacing:4px}
+header p{margin:6px 0 0;font-size:13px;opacity:.9}
+.entries{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.entry{border-radius:14px;padding:18px 12px;text-align:center;text-decoration:none;color:#fff;min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.entry b{font-size:20px;letter-spacing:2px}.entry span{font-size:12px;opacity:.92;line-height:1.5}
+.e-auction{background:linear-gradient(145deg,#8c2b1d,#5e1710)}
+.e-game{background:linear-gradient(145deg,#b3541e,#7a3410)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 10px;font-size:14px}
+button{font:inherit;border:0;border-radius:999px;padding:9px 16px;background:#7a1f1f;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#7a1f1f;border:1px solid #d8c3a5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 20px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px rgba(60,40,20,.12)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#e9dfcf}
+.card .in{padding:10px}.card h3{margin:0 0 6px;font-size:15px;line-height:1.4}
+.meta{font-size:12px;color:#7a6a58;line-height:1.6}.price{color:#8c2b1d;font-weight:700}
+.note{margin:0 14px 18px;background:#fff;border:1px solid #e3d3b8;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:9}
+.modal.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet img.hero{width:100%;border-radius:12px;max-height:46vh;object-fit:cover}
+input{width:100%;padding:12px;border:1px solid #d8c3a5;border-radius:10px;margin:6px 0 12px;font-size:16px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.close{float:right;background:#f1e7d7;color:#5e4630}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(30,20,12,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none;z-index:20;max-width:88vw;text-align:center}
+.empty{grid-column:1/-1;text-align:center;color:#7a6a58;padding:30px 0}
+</style>
+</head>
+<body>
+<header><h1>华工锦集</h1><p>一口价拍卖 · 不收买家佣金 · 验货满意后再付款</p></header>
+<div class="entries">
+  <a class="entry e-auction" href="#items"><b>华工锦集</b><span>中国古董一口价拍卖<br>注册即可出价</span></a>
+  <a class="entry e-game" href="game.html"><b>仕途雅玩</b><span>边玩边学，升官发财<br>明清古董答题闯关</span></a>
+</div>
+<div class="bar"><b id="items">正在拍卖</b><span id="who"><button class="ghost" onclick="openAuth()">登录 / 注册</button></span></div>
+<div class="grid" id="grid"><div class="empty">加载中…</div></div>
+<div class="note">分享给朋友：点微信右上角「···」→ 发送给朋友 / 分享到朋友圈。<br>出价只是意向，卖家联系确认后才正式生效；48 小时未回复视为放弃。</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+var cfg=window.HGJ_CONFIG||{};
+var live=cfg.SUPABASE_URL&&cfg.SUPABASE_URL.indexOf("YOUR-PROJECT-REF")<0;
+var sb=live?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+var buyer=null;try{buyer=JSON.parse(localStorage.getItem("hgj_buyer")||"null")}catch(e){}
+var items=[];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2600)}
+function money(n){return n==null?"—":"$"+Number(n).toLocaleString()}
+function photo(it){return (Array.isArray(it.photos)&&it.photos[0])||it.cover_url||""}
+function renderWho(){
+  $("who").innerHTML=buyer?("<span>Hi "+esc(buyer.name||"")+" </span><button class='ghost' onclick='logout()'>退出</button>")
+    :"<button class='ghost' onclick='openAuth()'>登录 / 注册</button>";
+}
+function logout(){buyer=null;localStorage.removeItem("hgj_buyer");renderWho();toast("已退出")}
+async function load(){
+  renderWho();
+  if(!sb){$("grid").innerHTML="<div class='empty'>配置未就绪，请从正式网站打开。</div>";return}
+  var r=await sb.from("items").select("*").order("item_no");
+  if(r.error){$("grid").innerHTML="<div class='empty'>加载失败，请下拉刷新重试。</div>";return}
+  items=(r.data||[]).filter(function(it){return it.status!=="sold"&&it.status!=="delisted"});
+  $("grid").innerHTML=items.length?items.map(function(it,i){
+    return "<div class='card' onclick='openItem("+i+")'>"+(photo(it)?"<img src='"+esc(photo(it))+"' alt=''>":"<img alt=''>")+
+    "<div class='in'><h3>#"+String(it.item_no).padStart(3,"0")+" "+esc(it.title)+"</h3>"+
+    "<div class='meta'>参考价 <span class='price'>"+money(it.reference_price)+"</span><br>"+
+    (it.top_amount?"当前出价 "+money(it.top_amount)+"+ · ":"")+"截止 "+esc(it.deadline||"")+"</div></div></div>";
+  }).join(""):"<div class='empty'>暂无正在拍卖的藏品</div>";
+}
+function openItem(i){
+  var it=items[i];
+  $("sheet").innerHTML="<button class='close' onclick='closeModal()'>关闭</button>"+
+   (photo(it)?"<img class='hero' src='"+esc(photo(it))+"'>":"")+
+   "<h2>#"+String(it.item_no).padStart(3,"0")+" "+esc(it.title)+"</h2>"+
+   "<p class='meta'>"+esc(it.era||"")+" "+esc(it.category||"")+" "+esc(it.size||"")+"<br>参考价 "+money(it.reference_price)+" · 截止 "+esc(it.deadline||"")+"</p>"+
+   "<p>"+esc(it.description||"")+"</p>"+
+   "<label>你的出价（美元）</label><input id='bidAmt' type='number' inputmode='numeric' placeholder='例如 300'>"+
+   "<button style='width:100%' onclick='placeBid("+i+")'>出价</button>"+
+   "<p class='meta'>出价只是意向，卖家联系确认后才正式生效。</p>";
+  $("modal").className="modal on";
+}
+function closeModal(){$("modal").className="modal"}
+$("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+async function placeBid(i){
+  if(!buyer){openAuth();toast("请先登录或注册");return}
+  var amt=Number($("bidAmt").value);
+  if(!amt||amt<=0){toast("请输入出价金额");return}
+  var r=await sb.rpc("place_bid",{p_buyer_id:buyer.id,p_item_id:items[i].id,p_amount:amt});
+  if(r.error){toast("出价失败："+r.error.message);return}
+  closeModal();toast("出价已提交，卖家会联系你确认");load();
+}
+function openAuth(){
+  $("sheet").innerHTML="<button class='close' onclick='closeModal()'>关闭</button><h2>登录 / 注册</h2>"+
+   "<label>姓名（注册必填）</label><input id='aName' autocomplete='name'>"+
+   "<label>邮箱</label><input id='aEmail' type='email' autocomplete='email'>"+
+   "<label>手机</label><input id='aPhone' type='tel' autocomplete='tel'>"+
+   "<label>PIN（4–6 位数字）</label><input id='aPin' type='password' inputmode='numeric'>"+
+   "<div class='row'><button onclick='doLogin()'>登录</button><button class='ghost' onclick='doRegister()'>注册</button></div>"+
+   "<p class='meta'>与华工锦集网站同一账号，数据自动同步；登录后进仕途雅玩也会自动认出你。</p>";
+  $("modal").className="modal on";
+}
+async function doRegister(){
+  var name=$("aName").value.trim(),email=$("aEmail").value.trim(),phone=$("aPhone").value.trim(),pin=$("aPin").value.trim();
+  if(!name||!email||!phone||!/^\d{4,6}$/.test(pin)){toast("注册请填姓名、邮箱、手机和 4–6 位 PIN");return}
+  var r=await sb.rpc("register_buyer",{p_name:name,p_phone:phone,p_email:email,p_pin:pin});
+  if(r.error){toast("注册失败："+r.error.message);return}
+  if(!r.data||!r.data.length){toast("这个邮箱或手机已注册，请直接登录");return}
+  buyer=r.data[0];
+  localStorage.setItem("hgj_buyer",JSON.stringify(buyer));
+  closeModal();renderWho();toast("注册成功");
+}
+async function doLogin(){
+  var id=$("aEmail").value.trim()||$("aPhone").value.trim(),pin=$("aPin").value.trim();
+  if(!id||!pin){toast("请填邮箱或手机和 PIN");return}
+  var r=await sb.rpc("get_buyer",{p_identifier:id,p_pin:pin});
+  var b=Array.isArray(r.data)?r.data[0]:r.data;
+  if(r.error||!b){toast("登录失败，请检查邮箱/手机和 PIN");return}
+  buyer=b;localStorage.setItem("hgj_buyer",JSON.stringify(buyer));
+  closeModal();renderWho();toast("登录成功");
+}
+load();
+</script>
+</body>
+</html>
