@@ -276,6 +276,11 @@
   .form-error.show{display:block}
   .form-notice{background:var(--gold-soft);border:1px solid var(--line);border-radius:14px;
     padding:11px 14px;font-size:14px;margin:0 0 18px}
+  .form-notice.ok{color:var(--ink);font-weight:700}
+  .admin-reset-box{margin:14px 0;padding:14px;border:1px solid var(--line);
+    border-radius:14px;background:var(--panel2)}
+  .admin-reset-box h4{margin:0 0 8px}
+  .admin-reset-box p{margin:0 0 12px}
   .register-card .btn{width:100%;justify-content:center;padding:14px 26px;font-size:17px}
   .register-note{color:var(--ink-soft);font-size:13.5px;text-align:center;margin:14px 0 0}
   .register-back{display:block;margin:14px auto 0;background:none;border:0;color:var(--ink-soft);
@@ -980,8 +985,32 @@
         </div>
         <p class="form-error" id="loginError" role="alert"></p>
         <button type="submit" class="btn" id="loginSubmit" data-i18n="loginSubmit">登录</button>
+        <button type="button" class="register-back" id="forgotPwBtn" data-i18n="forgotPw">忘记密码？</button>
         <p class="register-note" data-i18n="loginNote">已在华工锦集注册的买家，也可以用注册时的名字、email 或手机号登录；第一次这样登录时会提示设置游戏密码。</p>
         <button type="button" class="register-back" id="loginBack" data-i18n="back">← 返回</button>
+      </form>
+      <form id="resetForm" novalidate hidden>
+        <div class="field">
+          <label for="resetId" data-i18n="loginLabel">名字 / Email / 手机号</label>
+          <input id="resetId" name="resetId" type="text" autocomplete="username"
+                 placeholder="输入任一项即可" data-i18n-placeholder="loginPlaceholder" aria-describedby="resetError">
+        </div>
+        <button type="button" class="btn ghost" id="resetSendBtn" data-i18n="resetSendBtn">发送重置邮件</button>
+        <p class="form-notice" id="resetSentNote" role="status" hidden></p>
+        <div class="field">
+          <label for="resetCode" data-i18n="resetCodeLabel">重置码（邮件里）</label>
+          <input id="resetCode" name="resetCode" type="text" autocomplete="one-time-code"
+                 placeholder="输入邮件里的重置码" data-i18n-placeholder="resetCodePlaceholder" aria-describedby="resetError">
+        </div>
+        <div class="field">
+          <label for="resetNewPassword" data-i18n="resetNewPasswordLabel">新密码 *</label>
+          <input id="resetNewPassword" name="resetNewPassword" type="password" autocomplete="new-password"
+                 placeholder="自设至少 4 位" data-i18n-placeholder="passwordPlaceholder" aria-describedby="resetError">
+        </div>
+        <p class="form-error" id="resetError" role="alert"></p>
+        <button type="submit" class="btn" id="resetSubmit" data-i18n="resetSubmit">重置密码并登录</button>
+        <p class="register-note" data-i18n="resetNote">重置邮件会发到注册时留的 email，重置码 60 分钟内有效，只能用一次。没留 email 的账号，请联系卖家人工重置。</p>
+        <button type="button" class="register-back" id="resetBack" data-i18n="resetBackToLogin">← 回到登录</button>
       </form>
       </div>
       <p class="app-version"></p>
@@ -1463,6 +1492,21 @@ zh:{
   promptSellerPassword:"请输入华工锦集卖家密码，验证后为管理员账号设置游戏密码：",
   errSellerPassword:"卖家密码不对，管理员账号还没认领。再检查一下，或换个名字注册。",
   errLoginNotFound:"没找到这个名字 / email / 手机号。检查一下，或者切换到「注册」先注册。",
+  forgotPw:"忘记密码？", resetTitle:"找回密码",
+  resetIntro:"输入游戏名、email 或手机号，我们把重置码发到注册时留的 email；收到后在下面输入重置码并设新密码。",
+  resetSendBtn:"发送重置邮件", resetSending:"发送中…",
+  resetSent:"✓ 重置邮件已申请，几分钟内会发到注册时留的 email（也看一下垃圾箱）。收到后把重置码填在下面。",
+  resetNoEmail:"这个账号没留 email，没法邮件找回。请联系卖家人工重置密码。",
+  resetNotRegistered:"没找到这个名字 / email / 手机号。检查一下，或者切换到「注册」先注册。",
+  resetCodeLabel:"重置码（邮件里）", resetCodePlaceholder:"输入邮件里的重置码",
+  resetNewPasswordLabel:"新密码 *", resetSubmit:"重置密码并登录", resetSubmitting:"重置中…",
+  resetNote:"重置邮件会发到注册时留的 email，重置码 60 分钟内有效，只能用一次。没留 email 的账号，请联系卖家人工重置。",
+  resetBackToLogin:"← 回到登录",
+  errResetCodeEmpty:"先输入邮件里的重置码吧。先点「发送重置邮件」，等邮件到了再填。",
+  errResetCodeInvalid:"重置码不对或已失效。检查一下，或者重新发送重置邮件。",
+  errResetCodeExpired:"重置码已过期（60 分钟）。重新点「发送重置邮件」再试。",
+  errResetNotReady:"密码找回还没开通（后端 SQL 还没运行），稍后再试，或联系卖家人工重置。",
+  errResetFailed:"没重置成，检查一下网络，再试一次。",
   back:"← 返回", chooseNameTitle:"起个游戏名", editNameTitle:"修改个人信息",
   editProfileIntro:"游戏名必填，email 和电话可选。密码不改就留空，改则至少 4 位。保存后首页名字同步更新，学分、官衔和进度不变。",
   editProfileTitle:"修改个人信息", editProfileSub:"游戏名 · email · 电话 · 密码，进度官衔不变",
@@ -1550,6 +1594,13 @@ zh:{
   adminRestoreConfirm:"确定恢复「{name}」的会员资格吗？恢复后他可以重新进入游戏和发帖。",
   adminBanDone:"✓ 已取消「{name}」的会员资格。", adminRestoreDone:"✓ 已恢复「{name}」的会员资格。",
   adminBanErr:"没操作成，稍后再试一次。",
+  adminResetPwTitle:"人工重置密码",
+  adminResetPwIntro:"会员忘了密码、又没留 email 时，在这里给他设一个新密码，再把新密码告诉他本人。",
+  adminResetPwLabel:"新密码（至少 4 位）", adminResetPwPlaceholder:"给会员设的新密码",
+  adminResetPwBtn:"重置密码", adminResetPwBusy:"重置中…",
+  adminResetPwConfirm:"确定把「{name}」的游戏密码重置为刚输入的新密码吗？他原来的密码将失效。",
+  adminResetPwDone:"✓ 已重置「{name}」的游戏密码。把新密码告诉他本人，他用新密码登录即可。",
+  adminResetPwErr:"没重置成，稍后再试一次。",
   adminAdminProtected:"管理员账号不能取消资格。",
   adminBannedAt:"已于 {date} 取消资格", adminBanReasonShown:"原因：{reason}",
   memberBannedMsg:"你的会员资格已被取消，不能进入游戏或在论坛发帖。",
@@ -1717,6 +1768,21 @@ en:{
   promptSellerPassword:"Enter the Huagong Jinji seller password to set the game password for the admin account:",
   errSellerPassword:"That seller password is not right, so the admin account was not claimed. Check it, or register under another name.",
   errLoginNotFound:"We couldn't find that name / email / phone. Check it, or switch to Register to sign up first.",
+  forgotPw:"Forgot password?", resetTitle:"Reset password",
+  resetIntro:"Enter your game name, email or phone and we will send a reset code to the email on your account. Then enter the code below and choose a new password.",
+  resetSendBtn:"Send reset email", resetSending:"Sending…",
+  resetSent:"✓ Reset email requested — it should reach the email on your account within a few minutes (check spam too). Enter the code below when it arrives.",
+  resetNoEmail:"This account has no email on file, so email reset isn't possible. Please contact the seller to reset your password manually.",
+  resetNotRegistered:"We couldn't find that name / email / phone. Check it, or switch to Register to sign up first.",
+  resetCodeLabel:"Reset code (from the email)", resetCodePlaceholder:"Enter the code from the email",
+  resetNewPasswordLabel:"New password *", resetSubmit:"Reset password & log in", resetSubmitting:"Resetting…",
+  resetNote:"The reset email goes to the email on your account; the code is valid for 60 minutes and can be used once. Accounts with no email on file: please contact the seller for a manual reset.",
+  resetBackToLogin:"← Back to log in",
+  errResetCodeEmpty:"Please enter the reset code from the email first. Tap “Send reset email” and wait for it to arrive.",
+  errResetCodeInvalid:"That reset code isn't right or is no longer valid. Check it, or send a new reset email.",
+  errResetCodeExpired:"That reset code has expired (60 minutes). Tap “Send reset email” and try again.",
+  errResetNotReady:"Password reset isn't switched on yet (the backend SQL hasn't been run) — please try again later, or contact the seller for a manual reset.",
+  errResetFailed:"That didn't go through — check your connection and try again.",
   back:"← Back", chooseNameTitle:"Choose a game name", editNameTitle:"Edit Profile",
   editProfileIntro:"A game name is required; email and phone are optional. Leave the password blank to keep it, or enter at least 4 characters to change it. Saving updates your name on the home screen — credits, rank and progress stay the same.",
   editProfileTitle:"Edit Profile", editProfileSub:"Game name · email · phone · password — rank & progress unchanged",
@@ -1808,6 +1874,13 @@ en:{
   adminRestoreConfirm:"Restore {name}'s membership? They will be able to enter the game and post again.",
   adminBanDone:"✓ {name}'s membership has been revoked.", adminRestoreDone:"✓ {name}'s membership has been restored.",
   adminBanErr:"That didn't go through — please try again in a moment.",
+  adminResetPwTitle:"Reset password manually",
+  adminResetPwIntro:"When a member forgets their password and has no email on file, set a new password here and tell it to the member directly.",
+  adminResetPwLabel:"New password (at least 4 characters)", adminResetPwPlaceholder:"New password for this member",
+  adminResetPwBtn:"Reset password", adminResetPwBusy:"Resetting…",
+  adminResetPwConfirm:"Reset {name}'s game password to the new password you just entered? Their old password will stop working.",
+  adminResetPwDone:"✓ {name}'s game password has been reset. Tell them the new password — they can log in with it.",
+  adminResetPwErr:"That didn't go through — please try again in a moment.",
   adminAdminProtected:"The admin account cannot be revoked.",
   adminBannedAt:"Revoked on {date}", adminBanReasonShown:"Reason: {reason}",
   memberBannedMsg:"Your membership has been revoked. You can no longer enter the game or post in the forum.",
@@ -5242,16 +5315,19 @@ function collapseLearned(){
     document.querySelectorAll("#viewAchieve details"), function(d){ d.open = false; });
 }
 var registerReturn = "home";
-var authMode = "register"; /* 注册页两种模式：register 注册 / login 登录 */
+var authMode = "register"; /* 注册页模式：register 注册 / login 登录 / reset 找回密码 */
 var loginSetPwPending = false; /* 登录时发现还没设密码：先提示设置，设好再进 */
 function syncRegisterHead(){
   var editing = !!player, login = !editing && authMode === "login";
+  var resetting = !editing && authMode === "reset";
   var prompted = !editing && !!pendingAuthAction;
   document.getElementById("registerTitle").textContent =
-    editing ? t("editNameTitle") : login ? t("loginTitle")
+    editing ? t("editNameTitle") : resetting ? t("resetTitle")
+    : login ? t("loginTitle")
     : prompted ? t("authGuestTitle") : t("chooseNameTitle");
   document.getElementById("registerIntro").textContent =
     editing ? t("editProfileIntro")
+    : resetting ? t("resetIntro")
     : login ? t(prompted ? "authGuestLoginIntro" : "loginIntro")
     : prompted ? t("authGuestIntro") : t("registerIntro");
   var backText = editing ? t("back") : t("authKeepBrowsing");
@@ -5277,17 +5353,20 @@ function syncRegisterHead(){
     loginSetPwPending ? t("loginSetPasswordSubmit") : t("loginSubmit");
 }
 function setAuthMode(mode){
-  authMode = mode === "login" ? "login" : "register";
+  authMode = mode === "login" ? "login" : mode === "reset" ? "reset" : "register";
   document.getElementById("authTabRegister").setAttribute("aria-pressed", authMode === "register");
   document.getElementById("authTabLogin").setAttribute("aria-pressed", authMode === "login");
   document.getElementById("registerForm").hidden = authMode !== "register";
   document.getElementById("loginForm").hidden = authMode !== "login";
+  document.getElementById("resetForm").hidden = authMode !== "reset";
   document.getElementById("registerError").className = "form-error";
   document.getElementById("loginError").className = "form-error";
+  document.getElementById("resetError").className = "form-error";
   document.getElementById("loginId").removeAttribute("aria-invalid");
   document.getElementById("loginPassword").removeAttribute("aria-invalid");
   document.getElementById("playerPassword").value = ""; /* 切换模式不留密码 */
   document.getElementById("loginPassword").value = "";
+  document.getElementById("resetNewPassword").value = "";
   loginSetPwPending = false; /* 切走再回来，重新走登录校验 */
   syncRegisterHead();
 }
@@ -5297,7 +5376,8 @@ function openRegister(returnTo, mode){
   if(editing){ pendingAuthAction = null; pendingAuthKind = null; }
   /* 修改个人信息时不显示注册 / 登录切换，只留编辑表单 */
   document.getElementById("authTabs").hidden = editing;
-  setAuthMode(editing ? "register" : (mode === "login" ? "login" : "register"));
+  setAuthMode(editing ? "register"
+    : (mode === "login" || mode === "reset" ? mode : "register"));
   document.getElementById("registerBack").hidden = false;
   document.getElementById("loginBack").hidden = false;
   if(editing){
@@ -5315,7 +5395,8 @@ function openRegister(returnTo, mode){
   document.getElementById("viewRegister").hidden = false;
   document.body.style.overflow = "hidden";
   syncRegisterHead();
-  var focusEl = document.getElementById(authMode === "login" ? "loginId" : "playerName");
+  var focusEl = document.getElementById(
+    authMode === "login" ? "loginId" : authMode === "reset" ? "resetId" : "playerName");
   if(focusEl) focusEl.focus();
 }
 document.getElementById("registerForm").addEventListener("submit", function(e){
@@ -5612,6 +5693,100 @@ document.getElementById("loginId").addEventListener("input", function(){
   loginSetPwPending = false; /* 改了名字 / email / 手机号，重新走登录校验 */
   document.getElementById("loginPassword").value = "";
   syncRegisterHead();
+});
+/* 忘记密码：邮件找回。输入游戏名 / email / 手机号，服务端把重置码发到
+   账号留的 email（页面不显示那个 email）；没留 email 的提示联系卖家
+   人工重置。输码 + 新密码重置成功后直接用新密码登录并回填学分进度。 */
+document.getElementById("forgotPwBtn").addEventListener("click", function(){
+  var id = document.getElementById("loginId").value.trim();
+  setAuthMode("reset");
+  if(id) document.getElementById("resetId").value = id;
+  document.getElementById("resetId").focus();
+});
+document.getElementById("resetBack").addEventListener("click", function(){
+  setAuthMode("login");
+  document.getElementById("loginId").focus();
+});
+function resetFail(el, msg){
+  var err = document.getElementById("resetError");
+  err.textContent = msg; err.className = "form-error show";
+  if(el){ el.setAttribute("aria-invalid", "true"); el.focus(); }
+}
+document.getElementById("resetSendBtn").addEventListener("click", function(){
+  var idEl = document.getElementById("resetId");
+  var input = idEl.value.trim();
+  idEl.removeAttribute("aria-invalid");
+  document.getElementById("resetError").className = "form-error";
+  if(!input){ resetFail(idEl, t("errLoginEmpty")); return; }
+  var btn = document.getElementById("resetSendBtn");
+  btn.disabled = true; btn.textContent = t("resetSending");
+  forumRpc("request_game_password_reset", { p_id: input }).then(function(res){
+    btn.disabled = false; btn.textContent = t("resetSendBtn");
+    if(res === "sent"){
+      var note = document.getElementById("resetSentNote");
+      note.textContent = t("resetSent"); note.className = "form-notice ok";
+      note.hidden = false;
+      document.getElementById("resetCode").focus();
+    } else if(res === "no_email"){
+      resetFail(idEl, t("resetNoEmail"));
+    } else if(res === "banned"){
+      resetFail(idEl, t("memberBannedMsg"));
+    } else {
+      resetFail(idEl, t("resetNotRegistered"));
+    }
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = t("resetSendBtn");
+    resetFail(idEl, err.rpcMissing ? t("errResetNotReady") : t("errResetFailed"));
+  });
+});
+document.getElementById("resetForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var idEl = document.getElementById("resetId"),
+      codeEl = document.getElementById("resetCode"),
+      pwEl = document.getElementById("resetNewPassword");
+  var input = idEl.value.trim(), code = codeEl.value.trim(), pw = pwEl.value;
+  [idEl, codeEl, pwEl].forEach(function(el){ el.removeAttribute("aria-invalid"); });
+  document.getElementById("resetError").className = "form-error";
+  if(!input){ resetFail(idEl, t("errLoginEmpty")); return; }
+  if(!code){ resetFail(codeEl, t("errResetCodeEmpty")); return; }
+  if(pw.length < 4){ resetFail(pwEl, t("errPasswordShort")); return; }
+  var btn = document.getElementById("resetSubmit");
+  btn.disabled = true; btn.textContent = t("resetSubmitting");
+  var pwHash = hashPassword(pw);
+  forumRpc("reset_game_password_with_code", {
+    p_id: input, p_code: code, p_new_pw_hash: pwHash
+  }).then(function(res){
+    if(res !== "ok"){
+      btn.disabled = false; btn.textContent = t("resetSubmit");
+      if(res === "expired") resetFail(codeEl, t("errResetCodeExpired"));
+      else if(res === "banned") resetFail(idEl, t("memberBannedMsg"));
+      else resetFail(codeEl, t("errResetCodeInvalid"));
+      return;
+    }
+    /* 重置成功：用新密码登录，回填资料 / 学分 / 进度 */
+    serverLogin(input, pwHash).then(function(r2){
+      btn.disabled = false; btn.textContent = t("resetSubmit");
+      if(r2 && r2.ok){
+        applyServerProgress(r2);
+        player = { name: r2.name, email: r2.email || "",
+                   phone: r2.phone || "", pwHash: pwHash };
+      } else {
+        player = { name: input, email: "", phone: "", pwHash: pwHash };
+      }
+      pwEl.value = ""; codeEl.value = "";
+      savePlayer();
+      setCustomBubble("WelcomeBack", player.name);
+      scheduleCollapse(9000);
+      finishAuthSuccess();
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = t("resetSubmit");
+      setAuthMode("login");
+      document.getElementById("loginId").value = input;
+    });
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = t("resetSubmit");
+    resetFail(codeEl, err.rpcMissing ? t("errResetNotReady") : t("errResetFailed"));
+  });
 });
 document.getElementById("editProfileBtn").addEventListener("click", function(){
   if(!player){ requirePlayer(null, null, this); return; }
@@ -7334,6 +7509,18 @@ function renderAdminDetail(){
       escHtml(t("adminBanBtn")) + '</button>';
   }
   html += '</div>';
+  /* 人工重置密码：没留 email 的会员忘密码时，管理员在这里设新密码 */
+  html += '<div class="admin-reset-box"><h4>' +
+    escHtml(t("adminResetPwTitle")) + '</h4><p class="admin-meta">' +
+    escHtml(t("adminResetPwIntro")) + '</p>' +
+    '<div class="field"><label for="adminResetPw">' +
+    escHtml(t("adminResetPwLabel")) + '</label>' +
+    '<input id="adminResetPw" type="password" autocomplete="new-password" ' +
+    'placeholder="' + escHtml(t("adminResetPwPlaceholder")) + '"></div>' +
+    '<button type="button" class="btn" data-admin-reset-pw' +
+    (adminState.busy === "resetPw" ? ' disabled' : '') + '>' +
+    escHtml(t(adminState.busy === "resetPw"
+      ? "adminResetPwBusy" : "adminResetPwBtn")) + '</button></div>';
   if(adminState.detailLoading){
     html += '<p class="admin-empty">' + escHtml(t("adminDetailLoading")) + '</p>';
   } else {
@@ -7492,6 +7679,39 @@ function adminDeletePost(kind, id){
     adminMsg(err.rpcMissing ? t("forumNotReady") : t("forumDeleteErr"), "err");
   });
 }
+function adminResetPassword(){
+  var detail = adminState.detail;
+  if(!detail) return;
+  var member = detail.member;
+  var pwEl = document.getElementById("adminResetPw");
+  var pw = pwEl ? pwEl.value : "";
+  if(pw.length < 4){
+    adminMsg(t("errPasswordShort"), "err");
+    if(pwEl) pwEl.focus();
+    return;
+  }
+  if(window.confirm && !window.confirm(
+       tf("adminResetPwConfirm", {name:member.name}))) return;
+  adminState.busy = "resetPw";
+  renderAdminDetail();
+  var pwHash = hashPassword(pw);
+  forumRpc("game_admin_reset_password", {
+    p_password: adminPassword, p_name: member.name, p_new_pw_hash: pwHash
+  }).then(function(res){
+    adminState.busy = "";
+    if(!res || res.ok !== true) throw new Error("not-ok");
+    /* 重置的是自己（贾宝玉）时，本机哈希同步更新，免得下次登录对不上 */
+    if(player && player.name === member.name){
+      player.pwHash = pwHash; savePlayer();
+    }
+    renderAdmin();
+    adminMsg(tf("adminResetPwDone", {name:member.name}), "ok");
+  }).catch(function(err){
+    adminState.busy = "";
+    renderAdminDetail();
+    adminMsg(err.rpcMissing ? t("adminNotReady") : t("adminResetPwErr"), "err");
+  });
+}
 document.getElementById("homeAdminBtn").addEventListener("click", openAdmin);
 document.getElementById("adminAuthForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -7551,6 +7771,7 @@ document.getElementById("adminDetail").addEventListener("click", function(e){
   if(closest("[data-admin-confirm-ban]")){
     adminSetBanned(adminState.confirmBan === "ban"); return;
   }
+  if(closest("[data-admin-reset-pw]")){ adminResetPassword(); return; }
   var del = closest("[data-admin-delete]");
   if(del){
     adminState.confirmDelete = del.getAttribute("data-admin-delete");
@@ -7646,6 +7867,24 @@ document.getElementById("langEn").addEventListener("click", function(){
   if(LANG !== "en") applyLanguage("en");
 });
 
+/* 邮件重置链接：game.html?reset=重置码&email=邮箱，打开直接进找回密码，
+   预填邮箱和重置码，玩家只需设新密码。参数用完从地址栏清掉。 */
+(function(){
+  try{
+    var q = new URLSearchParams(window.location.search);
+    var code = q.get("reset"), email = q.get("email");
+    if(code){
+      setTimeout(function(){
+        openRegister("home", "reset");
+        if(email) document.getElementById("resetId").value = email;
+        document.getElementById("resetCode").value = code;
+        document.getElementById("resetNewPassword").focus();
+      }, 0);
+      if(window.history && history.replaceState)
+        history.replaceState(null, "", window.location.pathname);
+    }
+  }catch(e){}
+})();
 checkAppVersion();
 loadPlayer();
 autoLoginFromHuagong(); /* 已在华工锦集注册：自动登录，跳过注册直接进首页 */
